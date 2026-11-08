@@ -1,0 +1,450 @@
+2026-10-30T11:14:30 ==========================================================================================
+2026-10-30T11:14:30 ProjectEEG 4.4 pool c build (code release 4.4.0) - data environment
+2026-10-30T11:14:30   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-10-30T11:14:30   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-10-30T11:14:30   pymatreader  required installed | found 1.3.2 | ok
+2026-10-30T11:14:30 data-environment check (plan 3.2): rebuilding subjects 1-2 of Weibo2014 and Brandl2020 ...
+2026-10-30T11:14:30 STOP: the data-environment check FAILED (table V44_env_check.csv). No pool c data were downloaded. Send results/logs/poolc_build.log and data/v44_manifest.json.
+2026-10-30T11:18:36 ==========================================================================================
+2026-10-30T11:18:36 ProjectEEG 4.4 pool c build (code release 4.4.0) - data environment
+2026-10-30T11:18:36   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-10-30T11:18:36   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-10-30T11:18:36   pymatreader  required installed | found 1.3.2 | ok
+2026-10-30T11:18:36 data-environment check (plan 3.2): rebuilding subjects 1-2 of Weibo2014 and Brandl2020 ...
+2026-10-30T11:19:28 data-environment check Weibo2014 S1: equal within tolerance <= 0.001 x SD (largest difference 9.54e-07 uV)
+2026-10-30T11:20:27 data-environment check Weibo2014 S2: equal within tolerance <= 0.001 x SD (largest difference 1.49e-08 uV)
+2026-10-30T11:24:34 data-environment check Brandl2020 S1: equal within tolerance <= 0.001 x SD (largest difference 3.81e-06 uV)
+2026-10-30T11:29:58 data-environment check Brandl2020 S2: equal within tolerance <= 0.001 x SD (largest difference 1.91e-06 uV)
+2026-10-30T11:29:59 data-environment check passed
+2026-10-30T11:29:59 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-10-30T11:29:59 Kumar2024: probe (first subject: channels, events, trial count)
+2026-10-30T11:52:57 Kumar2024: probe ok - 11 grid channels, first subject 80 trials; 80 class events (annotations); 0 of 80 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T11:52:57 Kumar2024: building 17 of 18 subjects (one set of files for all subjects, deleted after the last one)
+2026-10-30T11:53:05 Kumar2024 S2: ok, 80 trials (0.1 min) | 2/18 subjects | about 2 min left for this dataset | 284 GB free
+2026-10-30T11:53:12 Kumar2024 S3: ok, 80 trials (0.1 min) | 3/18 subjects | about 2 min left for this dataset | 284 GB free
+2026-10-30T11:53:20 Kumar2024 S4: ok, 80 trials (0.1 min) | 4/18 subjects | about 2 min left for this dataset | 284 GB free
+2026-10-30T11:53:27 Kumar2024 S5: ok, 80 trials (0.1 min) | 5/18 subjects | about 2 min left for this dataset | 284 GB free
+2026-10-30T11:53:35 Kumar2024 S6: ok, 80 trials (0.1 min) | 6/18 subjects | about 2 min left for this dataset | 284 GB free
+2026-10-30T11:53:43 Kumar2024 S7: ok, 80 trials (0.1 min) | 7/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:53:50 Kumar2024 S8: ok, 80 trials (0.1 min) | 8/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:53:58 Kumar2024 S9: ok, 80 trials (0.1 min) | 9/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:06 Kumar2024 S10: ok, 80 trials (0.1 min) | 10/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:14 Kumar2024 S11: ok, 80 trials (0.1 min) | 11/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:22 Kumar2024 S12: ok, 80 trials (0.1 min) | 12/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:29 Kumar2024 S13: ok, 80 trials (0.1 min) | 13/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:37 Kumar2024 S14: ok, 80 trials (0.1 min) | 14/18 subjects | about 1 min left for this dataset | 284 GB free
+2026-10-30T11:54:45 Kumar2024 S15: ok, 80 trials (0.1 min) | 15/18 subjects | about 0 min left for this dataset | 284 GB free
+2026-10-30T11:54:52 Kumar2024 S16: ok, 80 trials (0.1 min) | 16/18 subjects | about 0 min left for this dataset | 284 GB free
+2026-10-30T11:55:00 Kumar2024 S17: ok, 80 trials (0.1 min) | 17/18 subjects | about 0 min left for this dataset | 284 GB free
+2026-10-30T11:55:08 Kumar2024 S18: ok, 80 trials (0.1 min) | 18/18 subjects | about 0 min left for this dataset | 284 GB free
+2026-10-30T11:55:08 Kumar2024: included (primary) - 18 subjects, 1440 trials, 11 channels -> checkpoint_v3_4_Kumar2024_sensorimotor_21_5e49c6a49c.npz
+2026-10-30T11:55:10 Kumar2024: deleted 27.4 GB of downloads
+2026-10-30T11:55:10 Ma2022: probe (first subject: channels, events, trial count)
+2026-10-30T11:55:10 Ma2022: probe attempt 1 FAILED - NemarDownloadError: Could not download NEMAR dataset nm000288.
+2026-10-30T11:55:30 Ma2022: probe (first subject: channels, events, trial count) - attempt 2
+2026-10-30T11:55:31 Ma2022: probe attempt 2 FAILED - NemarDownloadError: Could not download NEMAR dataset nm000288.
+2026-10-30T11:55:31 Ma2022: probe failed in this run; it is tried again in the next run (after a second failing run the candidate is excluded as 'build failed')
+2026-10-30T11:55:31 Batista2022: probe (first subject: channels, events, trial count)
+2026-10-30T11:56:02 Batista2022: deleted 0.39 GB of downloads
+2026-10-30T11:56:02 Batista2022: probe ok - 11 grid channels, first subject 210 trials; 210 class events (annotations); 0 of 210 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T11:56:02 Batista2022: building 19 of 20 subjects (about 0.20 GB download each, deleted after each subject)
+2026-10-30T11:56:33 Batista2022 S2: ok, 210 trials (0.5 min) | 2/20 subjects | about 9 min left for this dataset | 307 GB free
+2026-10-30T11:57:01 Batista2022 S3: ok, 210 trials (0.5 min) | 3/20 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T11:57:33 Batista2022 S4: ok, 210 trials (0.5 min) | 4/20 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T11:58:13 Batista2022 S5: ok, 210 trials (0.7 min) | 5/20 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T11:58:48 Batista2022 S6: ok, 210 trials (0.6 min) | 6/20 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T11:59:35 Batista2022 S7: ok, 210 trials (0.8 min) | 7/20 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:00:10 Batista2022 S8: ok, 210 trials (0.6 min) | 8/20 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:00:47 Batista2022 S9: ok, 210 trials (0.6 min) | 9/20 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:01:26 Batista2022 S12: ok, 210 trials (0.7 min) | 10/20 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:02:00 Batista2022 S13: ok, 168 trials (0.6 min) | 11/20 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:02:42 Batista2022 S14: ok, 210 trials (0.7 min) | 12/20 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:03:14 Batista2022 S15: ok, 210 trials (0.5 min) | 13/20 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:03:49 Batista2022 S16: ok, 210 trials (0.6 min) | 14/20 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:04:26 Batista2022 S17: ok, 210 trials (0.6 min) | 15/20 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:05:08 Batista2022 S18: ok, 210 trials (0.7 min) | 16/20 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:05:49 Batista2022 S19: ok, 210 trials (0.7 min) | 17/20 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:06:20 Batista2022 S20: ok, 200 trials (0.5 min) | 18/20 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:06:51 Batista2022 S21: ok, 200 trials (0.5 min) | 19/20 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:07:22 Batista2022 S22: ok, 199 trials (0.5 min) | 20/20 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:07:23 Batista2022: included (primary) - 20 subjects, 4127 trials, 11 channels -> checkpoint_v3_4_Batista2022_sensorimotor_21_0c35a8795f.npz
+2026-10-30T12:07:23 Farabbi2020: probe (first subject: channels, events, trial count)
+2026-10-30T12:08:12 Farabbi2020: deleted 0.85 GB of downloads
+2026-10-30T12:08:12 Farabbi2020: probe ok - 11 grid channels, first subject 160 trials; 160 class events (annotations); 0 of 160 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T12:08:12 Farabbi2020: building 11 of 12 subjects (about 0.25 GB download each, deleted after each subject)
+2026-10-30T12:08:59 Farabbi2020 S2: ok, 160 trials (0.8 min) | 2/12 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:09:45 Farabbi2020 S3: ok, 160 trials (0.8 min) | 3/12 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:10:36 Farabbi2020 S4: ok, 160 trials (0.9 min) | 4/12 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:11:27 Farabbi2020 S5: ok, 160 trials (0.8 min) | 5/12 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:12:21 Farabbi2020 S6: ok, 160 trials (0.9 min) | 6/12 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:13:14 Farabbi2020 S7: ok, 160 trials (0.9 min) | 7/12 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:14:11 Farabbi2020 S8: ok, 160 trials (1.0 min) | 8/12 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:14:56 Farabbi2020 S9: ok, 160 trials (0.7 min) | 9/12 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:15:55 Farabbi2020 S10: ok, 160 trials (1.0 min) | 10/12 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:16:48 Farabbi2020 S11: ok, 160 trials (0.9 min) | 11/12 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:17:41 Farabbi2020 S12: ok, 160 trials (0.9 min) | 12/12 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:17:42 Farabbi2020: included (primary) - 12 subjects, 1920 trials, 11 channels -> checkpoint_v3_4_Farabbi2020_sensorimotor_21_aa659ce2a0.npz
+2026-10-30T12:17:42 Leeuwis2021: probe (first subject: channels, events, trial count)
+2026-10-30T12:18:09 Leeuwis2021: deleted 0.19 GB of downloads
+2026-10-30T12:18:09 Leeuwis2021: probe ok - 11 grid channels, first subject 160 trials; 160 class events (annotations); 0 of 160 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T12:18:09 Leeuwis2021: building 54 of 55 subjects (about 0.15 GB download each, deleted after each subject)
+2026-10-30T12:18:34 Leeuwis2021 S2: ok, 160 trials (0.4 min) | 2/55 subjects | about 22 min left for this dataset | 307 GB free
+2026-10-30T12:18:58 Leeuwis2021 S3: ok, 160 trials (0.4 min) | 3/55 subjects | about 21 min left for this dataset | 307 GB free
+2026-10-30T12:19:20 Leeuwis2021 S4: ok, 160 trials (0.4 min) | 4/55 subjects | about 20 min left for this dataset | 307 GB free
+2026-10-30T12:19:42 Leeuwis2021 S5: ok, 160 trials (0.4 min) | 5/55 subjects | about 19 min left for this dataset | 307 GB free
+2026-10-30T12:20:01 Leeuwis2021 S6: ok, 160 trials (0.3 min) | 6/55 subjects | about 18 min left for this dataset | 307 GB free
+2026-10-30T12:20:21 Leeuwis2021 S7: ok, 160 trials (0.3 min) | 7/55 subjects | about 17 min left for this dataset | 307 GB free
+2026-10-30T12:20:41 Leeuwis2021 S8: ok, 160 trials (0.3 min) | 8/55 subjects | about 17 min left for this dataset | 307 GB free
+2026-10-30T12:21:07 Leeuwis2021 S9: ok, 160 trials (0.4 min) | 9/55 subjects | about 17 min left for this dataset | 307 GB free
+2026-10-30T12:21:24 Leeuwis2021 S10: ok, 160 trials (0.3 min) | 10/55 subjects | about 16 min left for this dataset | 307 GB free
+2026-10-30T12:21:44 Leeuwis2021 S11: ok, 160 trials (0.3 min) | 11/55 subjects | about 16 min left for this dataset | 307 GB free
+2026-10-30T12:22:02 Leeuwis2021 S12: ok, 160 trials (0.3 min) | 12/55 subjects | about 15 min left for this dataset | 307 GB free
+2026-10-30T12:22:26 Leeuwis2021 S13: ok, 160 trials (0.4 min) | 13/55 subjects | about 15 min left for this dataset | 307 GB free
+2026-10-30T12:22:43 Leeuwis2021 S14: ok, 160 trials (0.3 min) | 14/55 subjects | about 14 min left for this dataset | 307 GB free
+2026-10-30T12:23:03 Leeuwis2021 S15: ok, 160 trials (0.3 min) | 15/55 subjects | about 14 min left for this dataset | 307 GB free
+2026-10-30T12:23:40 Leeuwis2021 S16: ok, 160 trials (0.6 min) | 16/55 subjects | about 14 min left for this dataset | 307 GB free
+2026-10-30T12:23:58 Leeuwis2021 S17: ok, 160 trials (0.3 min) | 17/55 subjects | about 14 min left for this dataset | 307 GB free
+2026-10-30T12:24:20 Leeuwis2021 S18: ok, 160 trials (0.4 min) | 18/55 subjects | about 13 min left for this dataset | 307 GB free
+2026-10-30T12:24:41 Leeuwis2021 S19: ok, 160 trials (0.3 min) | 19/55 subjects | about 13 min left for this dataset | 307 GB free
+2026-10-30T12:25:03 Leeuwis2021 S20: ok, 160 trials (0.4 min) | 20/55 subjects | about 13 min left for this dataset | 307 GB free
+2026-10-30T12:25:21 Leeuwis2021 S21: ok, 160 trials (0.3 min) | 21/55 subjects | about 12 min left for this dataset | 307 GB free
+2026-10-30T12:25:40 Leeuwis2021 S22: ok, 160 trials (0.3 min) | 22/55 subjects | about 12 min left for this dataset | 307 GB free
+2026-10-30T12:26:02 Leeuwis2021 S23: ok, 160 trials (0.4 min) | 23/55 subjects | about 11 min left for this dataset | 307 GB free
+2026-10-30T12:26:23 Leeuwis2021 S24: ok, 160 trials (0.3 min) | 24/55 subjects | about 11 min left for this dataset | 307 GB free
+2026-10-30T12:26:42 Leeuwis2021 S25: ok, 160 trials (0.3 min) | 25/55 subjects | about 11 min left for this dataset | 307 GB free
+2026-10-30T12:27:00 Leeuwis2021 S26: ok, 160 trials (0.3 min) | 26/55 subjects | about 10 min left for this dataset | 307 GB free
+2026-10-30T12:27:21 Leeuwis2021 S27: ok, 160 trials (0.4 min) | 27/55 subjects | about 10 min left for this dataset | 307 GB free
+2026-10-30T12:27:43 Leeuwis2021 S28: ok, 160 trials (0.4 min) | 28/55 subjects | about 10 min left for this dataset | 307 GB free
+2026-10-30T12:28:00 Leeuwis2021 S29: ok, 160 trials (0.3 min) | 29/55 subjects | about 9 min left for this dataset | 307 GB free
+2026-10-30T12:28:25 Leeuwis2021 S30: ok, 160 trials (0.4 min) | 30/55 subjects | about 9 min left for this dataset | 307 GB free
+2026-10-30T12:28:48 Leeuwis2021 S31: ok, 160 trials (0.4 min) | 31/55 subjects | about 9 min left for this dataset | 307 GB free
+2026-10-30T12:29:09 Leeuwis2021 S32: ok, 160 trials (0.4 min) | 32/55 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:29:32 Leeuwis2021 S33: ok, 160 trials (0.4 min) | 33/55 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:29:54 Leeuwis2021 S34: ok, 160 trials (0.4 min) | 34/55 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:30:13 Leeuwis2021 S35: ok, 160 trials (0.3 min) | 35/55 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:30:36 Leeuwis2021 S36: ok, 160 trials (0.4 min) | 36/55 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:30:57 Leeuwis2021 S37: ok, 160 trials (0.4 min) | 37/55 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:31:17 Leeuwis2021 S38: ok, 160 trials (0.3 min) | 38/55 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:31:42 Leeuwis2021 S39: ok, 160 trials (0.4 min) | 39/55 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:31:58 Leeuwis2021 S40: ok, 160 trials (0.3 min) | 40/55 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:32:17 Leeuwis2021 S41: ok, 160 trials (0.3 min) | 41/55 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:32:36 Leeuwis2021 S42: ok, 160 trials (0.3 min) | 42/55 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:32:57 Leeuwis2021 S43: ok, 160 trials (0.4 min) | 43/55 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:33:18 Leeuwis2021 S44: ok, 160 trials (0.4 min) | 44/55 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:33:38 Leeuwis2021 S45: ok, 160 trials (0.3 min) | 45/55 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:33:58 Leeuwis2021 S46: ok, 160 trials (0.3 min) | 46/55 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:34:15 Leeuwis2021 S47: ok, 160 trials (0.3 min) | 47/55 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:34:34 Leeuwis2021 S48: ok, 160 trials (0.3 min) | 48/55 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:34:56 Leeuwis2021 S49: ok, 160 trials (0.4 min) | 49/55 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:35:16 Leeuwis2021 S50: ok, 160 trials (0.3 min) | 50/55 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:35:40 Leeuwis2021 S51: ok, 160 trials (0.4 min) | 51/55 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:36:04 Leeuwis2021 S52: ok, 160 trials (0.4 min) | 52/55 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:36:22 Leeuwis2021 S53: ok, 160 trials (0.3 min) | 53/55 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:36:40 Leeuwis2021 S54: ok, 160 trials (0.3 min) | 54/55 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:37:04 Leeuwis2021 S55: ok, 160 trials (0.4 min) | 55/55 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:37:05 Leeuwis2021: included (primary) - 55 subjects, 8800 trials, 11 channels -> checkpoint_v3_4_Leeuwis2021_sensorimotor_21_b6a78b53fb.npz
+2026-10-30T12:37:05 Pan2023: probe (first subject: channels, events, trial count)
+2026-10-30T12:37:21 Pan2023: deleted 0.10 GB of downloads
+2026-10-30T12:37:21 Pan2023: probe ok - 21 grid channels, first subject 120 trials; 120 class events (annotations); 0 of 120 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T12:37:21 Pan2023: building 13 of 14 subjects (about 0.15 GB download each, deleted after each subject)
+2026-10-30T12:37:35 Pan2023 S2: ok, 120 trials (0.2 min) | 2/14 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:37:53 Pan2023 S3: ok, 120 trials (0.3 min) | 3/14 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:38:08 Pan2023 S4: ok, 120 trials (0.3 min) | 4/14 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:38:25 Pan2023 S5: ok, 120 trials (0.3 min) | 5/14 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:38:37 Pan2023 S6: ok, 120 trials (0.2 min) | 6/14 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:38:54 Pan2023 S7: ok, 120 trials (0.3 min) | 7/14 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:39:07 Pan2023 S8: ok, 120 trials (0.2 min) | 8/14 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:39:21 Pan2023 S9: ok, 120 trials (0.2 min) | 9/14 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:39:35 Pan2023 S10: ok, 120 trials (0.2 min) | 10/14 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:39:47 Pan2023 S11: ok, 120 trials (0.2 min) | 11/14 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:40:00 Pan2023 S12: ok, 120 trials (0.2 min) | 12/14 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:40:16 Pan2023 S13: ok, 120 trials (0.3 min) | 13/14 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:40:33 Pan2023 S14: ok, 120 trials (0.3 min) | 14/14 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:40:34 Pan2023: included (primary) - 14 subjects, 1680 trials, 21 channels -> checkpoint_v3_4_Pan2023_sensorimotor_21_3f6b235756.npz
+2026-10-30T12:40:34 Pan2025: probe (first subject: channels, events, trial count)
+2026-10-30T12:41:03 Pan2025: deleted 0.21 GB of downloads
+2026-10-30T12:41:03 Pan2025: probe ok - 21 grid channels, first subject 184 trials; 184 class events (annotations); 0 of 184 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T12:41:03 Pan2025: building 9 of 10 subjects (about 0.20 GB download each, deleted after each subject)
+2026-10-30T12:41:23 Pan2025 S2: ok, 160 trials (0.3 min) | 2/10 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:41:44 Pan2025 S3: ok, 199 trials (0.4 min) | 3/10 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:42:03 Pan2025 S4: ok, 180 trials (0.3 min) | 4/10 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:42:25 Pan2025 S5: ok, 201 trials (0.4 min) | 5/10 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:42:37 Pan2025 S6: ok, 180 trials (0.2 min) | 6/10 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:42:58 Pan2025 S7: ok, 180 trials (0.4 min) | 7/10 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:43:15 Pan2025 S8: ok, 179 trials (0.3 min) | 8/10 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:43:30 Pan2025 S9: ok, 180 trials (0.2 min) | 9/10 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:43:45 Pan2025 S10: ok, 180 trials (0.2 min) | 10/10 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:43:45 Pan2025: included (primary) - 10 subjects, 1823 trials, 21 channels -> checkpoint_v3_4_Pan2025_sensorimotor_21_8df27841de.npz
+2026-10-30T12:43:45 Wang2025: probe (first subject: channels, events, trial count)
+2026-10-30T12:44:25 Wang2025: deleted 0.51 GB of downloads
+2026-10-30T12:44:25 Wang2025: probe ok - 21 grid channels, first subject 200 trials; 200 class events (annotations); 0 of 200 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T12:44:25 Wang2025: building 14 of 15 subjects (about 0.60 GB download each, deleted after each subject)
+2026-10-30T12:45:02 Wang2025 S2: ok, 200 trials (0.6 min) | 2/15 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:45:46 Wang2025 S3: ok, 200 trials (0.7 min) | 3/15 subjects | about 8 min left for this dataset | 307 GB free
+2026-10-30T12:46:20 Wang2025 S4: ok, 200 trials (0.6 min) | 4/15 subjects | about 7 min left for this dataset | 307 GB free
+2026-10-30T12:46:53 Wang2025 S5: ok, 200 trials (0.5 min) | 5/15 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:47:29 Wang2025 S6: ok, 200 trials (0.6 min) | 6/15 subjects | about 6 min left for this dataset | 307 GB free
+2026-10-30T12:48:03 Wang2025 S7: ok, 200 trials (0.6 min) | 7/15 subjects | about 5 min left for this dataset | 307 GB free
+2026-10-30T12:48:47 Wang2025 S8: ok, 200 trials (0.7 min) | 8/15 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:49:30 Wang2025 S9: ok, 200 trials (0.7 min) | 9/15 subjects | about 4 min left for this dataset | 307 GB free
+2026-10-30T12:50:01 Wang2025 S10: ok, 200 trials (0.5 min) | 10/15 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:50:40 Wang2025 S11: ok, 200 trials (0.6 min) | 11/15 subjects | about 3 min left for this dataset | 307 GB free
+2026-10-30T12:51:14 Wang2025 S12: ok, 200 trials (0.6 min) | 12/15 subjects | about 2 min left for this dataset | 307 GB free
+2026-10-30T12:51:55 Wang2025 S13: ok, 200 trials (0.7 min) | 13/15 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:52:29 Wang2025 S14: ok, 200 trials (0.6 min) | 14/15 subjects | about 1 min left for this dataset | 307 GB free
+2026-10-30T12:53:01 Wang2025 S15: ok, 200 trials (0.5 min) | 15/15 subjects | about 0 min left for this dataset | 307 GB free
+2026-10-30T12:53:02 Wang2025: included (primary) - 15 subjects, 3000 trials, 21 channels -> checkpoint_v3_4_Wang2025_sensorimotor_21_9feda50706.npz
+2026-10-30T12:53:02 Zhou2020: probe (first subject: channels, events, trial count)
+2026-10-30T15:37:55 Zhou2020: deleted 86.70 GB of downloads
+2026-10-30T15:37:55 Zhou2020: probe ok - 21 grid channels, first subject 120 trials; 120 class events (annotations); 0 of 120 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-10-30T15:37:55 Zhou2020: building 19 of 20 subjects (about 1.30 GB download each, deleted after each subject)
+2026-10-30T17:38:23 Zhou2020 S2: ok, 120 trials (120.5 min) | 2/20 subjects | about 2168 min left for this dataset | 306 GB free
+2026-10-30T20:16:27 Zhou2020 S3: ok, 120 trials (158.1 min) | 3/20 subjects | about 2368 min left for this dataset | 305 GB free
+2026-10-31T08:07:59 ==========================================================================================
+2026-10-31T08:07:59 ProjectEEG 4.4 pool c build (code release 4.4.0) - data environment
+2026-10-31T08:07:59   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-10-31T08:07:59   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-10-31T08:07:59   pymatreader  required installed | found 1.3.2 | ok
+2026-10-31T08:07:59 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-10-31T08:07:59 Ma2022: probe (first subject: channels, events, trial count)
+2026-10-31T08:08:00 Ma2022: probe attempt 1 FAILED - NemarDownloadError: Could not download NEMAR dataset nm000288.
+2026-10-31T08:08:20 Ma2022: probe (first subject: channels, events, trial count) - attempt 2
+2026-10-31T08:08:21 Ma2022: probe attempt 2 FAILED - NemarDownloadError: Could not download NEMAR dataset nm000288.
+2026-10-31T08:08:21 Ma2022: excluded - build failed: the first subject could not be loaded in 2 runs (2 attempts each); last error: NemarDownloadError: Could not download NEMAR dataset nm000288.
+2026-10-31T08:08:21 Zhou2020: building 17 of 20 subjects (about 1.30 GB download each, deleted after each subject)
+2026-10-31T08:08:33 Zhou2020 S4: ok, 120 trials (0.2 min) | 4/20 subjects | about 3 min left for this dataset | 257 GB free
+2026-10-31T08:08:45 Zhou2020 S5: ok, 100 trials (0.2 min) | 5/20 subjects | about 3 min left for this dataset | 257 GB free
+2026-10-31T08:08:54 Zhou2020 S6: ok, 60 trials (0.2 min) | 6/20 subjects | about 3 min left for this dataset | 257 GB free
+2026-10-31T08:09:05 Zhou2020 S7: ok, 120 trials (0.2 min) | 7/20 subjects | about 2 min left for this dataset | 257 GB free
+2026-10-31T08:09:15 Zhou2020 S8: ok, 40 trials (0.2 min) | 8/20 subjects | about 2 min left for this dataset | 257 GB free
+2026-10-31T08:09:26 Zhou2020 S9: ok, 80 trials (0.2 min) | 9/20 subjects | about 2 min left for this dataset | 257 GB free
+2026-10-31T08:09:37 Zhou2020 S10: ok, 79 trials (0.2 min) | 10/20 subjects | about 2 min left for this dataset | 257 GB free
+2026-10-31T08:09:45 Zhou2020 S11: ok, 60 trials (0.1 min) | 11/20 subjects | about 2 min left for this dataset | 257 GB free
+2026-10-31T08:09:52 Zhou2020 S12: ok, 100 trials (0.1 min) | 12/20 subjects | about 1 min left for this dataset | 257 GB free
+2026-10-31T08:11:49 Zhou2020 S13: ok, 120 trials (2.0 min) | 13/20 subjects | about 2 min left for this dataset | 258 GB free
+2026-10-31T08:11:50 Zhou2020 S14: ok, 20 trials (0.0 min) | 14/20 subjects | about 2 min left for this dataset | 258 GB free
+2026-10-31T08:15:24 Zhou2020 S15: ok, 120 trials (3.6 min) | 15/20 subjects | about 3 min left for this dataset | 258 GB free
+2026-10-31T08:15:26 Zhou2020 S16: ok, 40 trials (0.0 min) | 16/20 subjects | about 2 min left for this dataset | 258 GB free
+2026-10-31T08:15:28 Zhou2020 S17: ok, 146 trials (0.0 min) | 17/20 subjects | about 2 min left for this dataset | 258 GB free
+2026-10-31T08:17:20 Zhou2020 S18: ok, 120 trials (1.9 min) | 18/20 subjects | about 1 min left for this dataset | 258 GB free
+2026-10-31T08:17:21 Zhou2020 S19: ok, 20 trials (0.0 min) | 19/20 subjects | about 1 min left for this dataset | 258 GB free
+2026-10-31T08:17:24 Zhou2020 S20: ok, 120 trials (0.1 min) | 20/20 subjects | about 0 min left for this dataset | 258 GB free
+2026-10-31T08:17:25 Zhou2020: included (primary) - 16 subjects, 1705 trials, 21 channels -> checkpoint_v3_4_Zhou2020_sensorimotor_21_6a8ba3abc6.npz
+2026-10-31T08:17:25 Alawieh2025: probe (first subject: channels, events, trial count)
+2026-10-31T08:29:58 Alawieh2025: deleted 16.19 GB of downloads
+2026-10-31T08:29:58 Alawieh2025: probe ok - 11 grid channels, first subject 80 trials; 80 class events (annotations); 0 of 80 trials with a measured duration: fixed-length trials as documented -> stress (declared stress candidate (population))
+2026-10-31T08:29:58 Alawieh2025: building 26 of 27 subjects (about 0.40 GB download each, deleted after each subject)
+2026-10-31T08:42:42 Alawieh2025 S2: ok, 80 trials (12.7 min) | 2/27 subjects | about 319 min left for this dataset | 257 GB free
+2026-10-31T08:57:07 Alawieh2025 S3: ok, 80 trials (14.4 min) | 3/27 subjects | about 326 min left for this dataset | 256 GB free
+2026-10-31T09:13:26 Alawieh2025 S4: ok, 80 trials (16.3 min) | 4/27 subjects | about 333 min left for this dataset | 256 GB free
+2026-10-31T09:30:42 Alawieh2025 S5: ok, 80 trials (17.3 min) | 5/27 subjects | about 334 min left for this dataset | 255 GB free
+2026-10-31T09:45:12 Alawieh2025 S6: ok, 80 trials (14.5 min) | 6/27 subjects | about 316 min left for this dataset | 255 GB free
+2026-10-31T10:03:45 Alawieh2025 S7: ok, 80 trials (18.5 min) | 7/27 subjects | about 313 min left for this dataset | 255 GB free
+2026-10-31T10:21:59 Alawieh2025 S8: ok, 80 trials (18.2 min) | 8/27 subjects | about 304 min left for this dataset | 255 GB free
+2026-10-31T10:40:39 Alawieh2025 S9: ok, 80 trials (18.7 min) | 9/27 subjects | about 294 min left for this dataset | 255 GB free
+2026-10-31T11:10:07 Alawieh2025 S10: ok, 80 trials (29.5 min) | 10/27 subjects | about 303 min left for this dataset | 255 GB free
+2026-10-31T11:28:43 Alawieh2025 S11: ok, 80 trials (18.6 min) | 11/27 subjects | about 286 min left for this dataset | 256 GB free
+2026-10-31T11:48:13 Alawieh2025 S12: ok, 80 trials (19.5 min) | 12/27 subjects | about 270 min left for this dataset | 256 GB free
+2026-10-31T12:04:54 Alawieh2025 S13: ok, 80 trials (16.7 min) | 13/27 subjects | about 251 min left for this dataset | 256 GB free
+2026-10-31T12:15:05 Alawieh2025 subject 14: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Read timed out. - retrying in 20 s
+2026-10-31T12:16:03 Alawieh2025 subject 14: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:16:04 Alawieh2025 S14: error, 0 trials (11.2 min) | 13/27 subjects | about 226 min left for this dataset | 256 GB free
+2026-10-31T12:16:45 Alawieh2025 subject 15: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:17:47 Alawieh2025 subject 15: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:17:47 Alawieh2025 S15: error, 0 trials (1.7 min) | 13/27 subjects | about 195 min left for this dataset | 256 GB free
+2026-10-31T12:18:24 Alawieh2025 subject 16: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:19:21 Alawieh2025 subject 16: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:19:21 Alawieh2025 S16: error, 0 trials (1.6 min) | 13/27 subjects | about 168 min left for this dataset | 256 GB free
+2026-10-31T12:20:00 Alawieh2025 subject 17: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:21:01 Alawieh2025 subject 17: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:21:01 Alawieh2025 S17: error, 0 trials (1.7 min) | 13/27 subjects | about 144 min left for this dataset | 256 GB free
+2026-10-31T12:21:42 Alawieh2025 subject 18: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:22:40 Alawieh2025 subject 18: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:22:40 Alawieh2025 S18: error, 0 trials (1.6 min) | 13/27 subjects | about 123 min left for this dataset | 256 GB free
+2026-10-31T12:23:18 Alawieh2025 subject 19: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:24:19 Alawieh2025 subject 19: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:24:19 Alawieh2025 S19: error, 0 trials (1.7 min) | 13/27 subjects | about 104 min left for this dataset | 256 GB free
+2026-10-31T12:24:58 Alawieh2025 subject 20: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:25:56 Alawieh2025 subject 20: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d1_Main_Group_n20.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:25:56 Alawieh2025 S20: error, 0 trials (1.6 min) | 13/27 subjects | about 87 min left for this dataset | 256 GB free
+2026-10-31T12:26:36 Alawieh2025 subject 21: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:27:40 Alawieh2025 subject 21: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:27:40 Alawieh2025 S21: error, 0 trials (1.7 min) | 13/27 subjects | about 71 min left for this dataset | 256 GB free
+2026-10-31T12:28:20 Alawieh2025 subject 22: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:29:23 Alawieh2025 subject 22: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:29:23 Alawieh2025 S22: error, 0 trials (1.7 min) | 13/27 subjects | about 57 min left for this dataset | 256 GB free
+2026-10-31T12:30:02 Alawieh2025 subject 23: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:31:01 Alawieh2025 subject 23: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:31:01 Alawieh2025 S23: error, 0 trials (1.6 min) | 13/27 subjects | about 44 min left for this dataset | 256 GB free
+2026-10-31T12:31:44 Alawieh2025 subject 24: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:32:44 Alawieh2025 subject 24: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:32:44 Alawieh2025 S24: error, 0 trials (1.7 min) | 13/27 subjects | about 32 min left for this dataset | 256 GB free
+2026-10-31T12:33:25 Alawieh2025 subject 25: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caus - retrying in 20 s
+2026-10-31T12:34:22 Alawieh2025 subject 25: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d3_SinglePulse_n5.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)")
+2026-10-31T12:34:22 Alawieh2025 S25: error, 0 trials (1.6 min) | 13/27 subjects | about 20 min left for this dataset | 256 GB free
+2026-10-31T12:35:00 Alawieh2025 subject 26: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d4_SCI_patients.zip?download=1 (Caused - retrying in 20 s
+2026-10-31T12:36:04 Alawieh2025 subject 26: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d4_SCI_patients.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)"))
+2026-10-31T12:36:04 Alawieh2025 S26: error, 0 trials (1.7 min) | 13/27 subjects | about 10 min left for this dataset | 256 GB free
+2026-10-31T12:36:38 Alawieh2025 subject 27: ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d4_SCI_patients.zip?download=1 (Caused - retrying in 20 s
+2026-10-31T12:37:36 Alawieh2025 subject 27: FAILED - ConnectionError: HTTPSConnectionPool(host='zenodo.org', port=443): Max retries exceeded with url: /records/15454355/files/d4_SCI_patients.zip?download=1 (Caused by NameResolutionError("HTTPSConnection(host='zenodo.org', port=443): Failed to resolve 'zenodo.org' ([Errno 11001] getaddrinfo failed)"))
+2026-10-31T12:37:36 Alawieh2025 S27: error, 0 trials (1.5 min) | 13/27 subjects | about 0 min left for this dataset | 256 GB free
+2026-10-31T12:37:36 ------------------------------------------------------------------------------------------
+2026-10-31T12:37:36   Vagaja2023             excluded  declared   40 left/right trials (one run)
+2026-10-31T12:37:36   MIMED2024              excluded  declared   14-channel headset: 2 grid channels, no C3/Cz/C4
+2026-10-31T12:37:36   Kodera2023             excluded  declared   9 channels
+2026-10-31T12:37:36   Shin2022               excluded  declared   channels unnamed (EEG1-EEG16); BCI2000 reader not in MOABB's dependencies
+2026-10-31T12:37:36   GrosseWentrup2009      excluded  declared   channels numbered 1-128 (0 grid channels, as in v4.2)
+2026-10-31T12:37:36   Jia2019                excluded  declared   stroke patients; channels unnamed (Ch1-Ch63); left and right trials stored as separate blocks
+2026-10-31T12:37:36   Wairagkar2018          excluded  declared   3 grid channels (v4.2 probe)
+2026-10-31T12:37:36   Chang2025              excluded  declared   20 left/right trials per session
+2026-10-31T12:37:36   GuttmannFlury2025_MI   excluded  declared   40 trials per session
+2026-10-31T12:37:36   GuttmannFlury2025_ME   excluded  declared   executed movements
+2026-10-31T12:37:36   HefmiIch2025           excluded  declared   30 trials per session; 20 of 37 participants are patients
+2026-10-31T12:37:36   Schirrmeister2017      excluded  declared   executed movements
+2026-10-31T12:37:36   BNCI2022_001           excluded  declared   joystick-controlled drone flight, not discrete cued imagery
+2026-10-31T12:37:36   Wang2026               excluded  declared   the loader drops trials shorter than 5 s (trial selection related to performance); trial count not documented;
+2026-10-31T12:37:36   Forenzo2024            excluded  declared   removed from MOABB (continuous pursuit)
+2026-10-31T12:37:36   Kumar2024              included  assembled  18 subjects, 11 grid channels, stratum primary
+2026-10-31T12:37:36   Ma2022                 excluded  probe      build failed: the first subject could not be loaded in 2 runs (2 attempts each); last error: NemarDownloadErro
+2026-10-31T12:37:36   Batista2022            included  assembled  20 subjects, 11 grid channels, stratum primary
+2026-10-31T12:37:36   Farabbi2020            included  assembled  12 subjects, 11 grid channels, stratum primary
+2026-10-31T12:37:36   Leeuwis2021            included  assembled  55 subjects, 11 grid channels, stratum primary
+2026-10-31T12:37:36   Pan2023                included  assembled  14 subjects, 21 grid channels, stratum primary
+2026-10-31T12:37:36   Pan2025                included  assembled  10 subjects, 21 grid channels, stratum primary
+2026-10-31T12:37:36   Wang2025               included  assembled  15 subjects, 21 grid channels, stratum primary
+2026-10-31T12:37:36   Zhou2020               included  assembled  16 subjects, 21 grid channels, stratum primary
+2026-10-31T12:37:36   Alawieh2025            pending   build      
+2026-10-31T15:44:50 ==========================================================================================
+2026-10-31T15:44:50 ProjectEEG 4.4 pool c build (code release 4.4.0) - data environment
+2026-10-31T15:44:50   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-10-31T15:44:50   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-10-31T15:44:50   pymatreader  required installed | found 1.3.2 | ok
+2026-10-31T15:44:50 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-10-31T15:44:50 Alawieh2025: building 14 of 27 subjects (about 0.40 GB download each, deleted after each subject)
+2026-10-31T16:21:45 Alawieh2025 S14: ok, 80 trials (36.9 min) | 14/27 subjects | about 480 min left for this dataset | 255 GB free
+2026-10-31T16:57:19 Alawieh2025 S15: ok, 80 trials (35.6 min) | 15/27 subjects | about 435 min left for this dataset | 259 GB free
+2026-10-31T17:23:52 Alawieh2025 S16: ok, 80 trials (26.6 min) | 16/27 subjects | about 363 min left for this dataset | 258 GB free
+2026-10-31T17:47:42 Alawieh2025 S17: ok, 80 trials (23.8 min) | 17/27 subjects | about 307 min left for this dataset | 258 GB free
+2026-10-31T18:10:46 Alawieh2025 S18: ok, 80 trials (23.1 min) | 18/27 subjects | about 263 min left for this dataset | 258 GB free
+2026-10-31T18:34:32 Alawieh2025 S19: ok, 80 trials (23.8 min) | 19/27 subjects | about 226 min left for this dataset | 258 GB free
+2026-10-31T20:16:42 Alawieh2025 S20: ok, 80 trials (102.2 min) | 20/27 subjects | about 272 min left for this dataset | 258 GB free
+2026-10-31T20:48:02 Alawieh2025 S21: ok, 80 trials (31.3 min) | 21/27 subjects | about 227 min left for this dataset | 256 GB free
+2026-10-31T21:16:38 Alawieh2025 S22: ok, 60 trials (28.6 min) | 22/27 subjects | about 184 min left for this dataset | 256 GB free
+2026-10-31T21:49:51 Alawieh2025 S23: ok, 80 trials (33.2 min) | 23/27 subjects | about 146 min left for this dataset | 256 GB free
+2026-10-31T22:17:11 Alawieh2025 S24: ok, 80 trials (27.3 min) | 24/27 subjects | about 107 min left for this dataset | 256 GB free
+2026-10-31T23:26:37 ==========================================================================================
+2026-10-31T23:26:37 ProjectEEG 4.4 pool c build (code release 4.4.0) - data environment
+2026-10-31T23:26:37   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-10-31T23:26:37   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-10-31T23:26:37   pymatreader  required installed | found 1.3.2 | ok
+2026-10-31T23:26:37 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-10-31T23:26:37 Alawieh2025: building 3 of 27 subjects (about 0.40 GB download each, deleted after each subject)
+2026-10-31T23:45:51 Alawieh2025 S25: ok, 80 trials (19.2 min) | 25/27 subjects | about 38 min left for this dataset | 273 GB free
+2026-10-31T23:58:06 Alawieh2025 S26: ok, 160 trials (12.2 min) | 26/27 subjects | about 16 min left for this dataset | 273 GB free
+2026-11-01T00:11:17 Alawieh2025 S27: ok, 120 trials (13.2 min) | 27/27 subjects | about 0 min left for this dataset | 273 GB free
+2026-11-01T00:11:18 Alawieh2025: included (stress) - 27 subjects, 2260 trials, 11 channels -> checkpoint_v3_4_Alawieh2025_sensorimotor_21_f10bf39b09.npz
+2026-11-01T00:11:18 ------------------------------------------------------------------------------------------
+2026-11-01T00:11:18   Vagaja2023             excluded  declared   40 left/right trials (one run)
+2026-11-01T00:11:18   MIMED2024              excluded  declared   14-channel headset: 2 grid channels, no C3/Cz/C4
+2026-11-01T00:11:18   Kodera2023             excluded  declared   9 channels
+2026-11-01T00:11:18   Shin2022               excluded  declared   channels unnamed (EEG1-EEG16); BCI2000 reader not in MOABB's dependencies
+2026-11-01T00:11:18   GrosseWentrup2009      excluded  declared   channels numbered 1-128 (0 grid channels, as in v4.2)
+2026-11-01T00:11:18   Jia2019                excluded  declared   stroke patients; channels unnamed (Ch1-Ch63); left and right trials stored as separate blocks
+2026-11-01T00:11:18   Wairagkar2018          excluded  declared   3 grid channels (v4.2 probe)
+2026-11-01T00:11:18   Chang2025              excluded  declared   20 left/right trials per session
+2026-11-01T00:11:18   GuttmannFlury2025_MI   excluded  declared   40 trials per session
+2026-11-01T00:11:18   GuttmannFlury2025_ME   excluded  declared   executed movements
+2026-11-01T00:11:18   HefmiIch2025           excluded  declared   30 trials per session; 20 of 37 participants are patients
+2026-11-01T00:11:18   Schirrmeister2017      excluded  declared   executed movements
+2026-11-01T00:11:18   BNCI2022_001           excluded  declared   joystick-controlled drone flight, not discrete cued imagery
+2026-11-01T00:11:18   Wang2026               excluded  declared   the loader drops trials shorter than 5 s (trial selection related to performance); trial count not documented;
+2026-11-01T00:11:18   Forenzo2024            excluded  declared   removed from MOABB (continuous pursuit)
+2026-11-01T00:11:18   Kumar2024              included  assembled  18 subjects, 11 grid channels, stratum primary
+2026-11-01T00:11:18   Ma2022                 excluded  probe      build failed: the first subject could not be loaded in 2 runs (2 attempts each); last error: NemarDownloadErro
+2026-11-01T00:11:18   Batista2022            included  assembled  20 subjects, 11 grid channels, stratum primary
+2026-11-01T00:11:18   Farabbi2020            included  assembled  12 subjects, 11 grid channels, stratum primary
+2026-11-01T00:11:18   Leeuwis2021            included  assembled  55 subjects, 11 grid channels, stratum primary
+2026-11-01T00:11:18   Pan2023                included  assembled  14 subjects, 21 grid channels, stratum primary
+2026-11-01T00:11:18   Pan2025                included  assembled  10 subjects, 21 grid channels, stratum primary
+2026-11-01T00:11:18   Wang2025               included  assembled  15 subjects, 21 grid channels, stratum primary
+2026-11-01T00:11:18   Zhou2020               included  assembled  16 subjects, 21 grid channels, stratum primary
+2026-11-01T00:11:18   Alawieh2025            included  assembled  27 subjects, 11 grid channels, stratum stress
+2026-11-01T00:11:18 pool c complete: primary Kumar2024, Batista2022, Farabbi2020, Leeuwis2021, Pan2023, Pan2025, Wang2025, Zhou2020; stress Alawieh2025 (manifest e7651fe14ccc)
+2026-11-01T10:53:41 ==========================================================================================
+2026-11-01T10:53:41 ProjectEEG 4.4 pool c build (code release 4.4.2) - data environment
+2026-11-01T10:53:41   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-11-01T10:53:41   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-11-01T10:53:41   pymatreader  required installed | found 1.3.2 | ok
+2026-11-01T10:53:41 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-11-01T10:53:41 Zhou2020: v4.4.2 corrective rebuild detected (v4.4.0 had 16 subjects / 0 trials).
+2026-11-01T10:53:41 Zhou2020: backed up locked v4.4.0 checkpoint to checkpoint_v3_4_Zhou2020_sensorimotor_21_6a8ba3abc6_locked_v440.npz
+2026-11-01T10:53:41 Zhou2020: reset build state for v4.4.2 corrective rebuild (all 20 subjects)
+2026-11-01T10:53:42 Zhou2020: probe (first subject: channels, events, trial count)
+2026-11-01T10:54:22 Zhou2020: probe ok - 21 grid channels, first subject 100 trials; 100 class events (annotations); 0 of 100 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-11-01T10:54:22 Zhou2020: building 19 of 20 subjects (one set of files for all subjects, kept until the last one and deleted then)
+2026-11-01T10:54:22 Zhou2020: verifying NEMAR deposit nm000237 in C:\Users\aydin\mne_data\NEMAR\nm000237 (v4.4.2 corrective rebuild)...
+2026-11-01T10:54:22 Zhou2020: calling nemar.download_dataset(nm000237, trust_existing=True)...
+2026-11-01T10:54:22 Zhou2020: nemar download: download() takes 0 positional arguments but 1 positional argument (and 2 keyword-only arguments) were given; checking moabb / CLI...
+2026-11-08T14:58:24 ==========================================================================================
+2026-11-08T14:58:24 ProjectEEG 4.4 pool c build (code release 4.4.2) - data environment
+2026-11-08T14:58:24   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-11-08T14:58:24   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-11-08T14:58:24   pymatreader  required installed | found 1.3.2 | ok
+2026-11-08T14:58:24 MOABB dataset search: 36 datasets; further candidates: none; left out as already used or aliases: Brandl2020, Cho2017, Dreyer2023, Dreyer2023A, Dreyer2023B, Forenzo2023, Lee2019_MI, Liu2024, PhysionetMI, Shin2017A, Stieger2021, Weibo2014, Yang2025
+2026-11-08T14:58:24 Zhou2020: declared correction 4.4.2 started (plan section 10): the 4.4.0 build read subjects 4-20 from a NEMAR copy of nm000237 left incomplete by an interrupted download (MOABB trusts any copy that holds data): runs were missing. The locked checkpoint is kept in data/checkpoints/locked_v440; every subject is rebuilt from a checked copy
+2026-11-08T14:58:24 Zhou2020: completing and checking the NEMAR copy nm000237 in C:\Users\ASUS\mne_data\NEMAR\nm000237 (only missing files are downloaded)
+2026-11-08T16:59:09 Zhou2020: NEMAR copy complete - all 853 files of the deposit's provenance list are present (853 with their recorded size checked)
+2026-11-08T16:59:09 Zhou2020: probe (first subject: channels, events, trial count)
+2026-11-08T16:59:58 Zhou2020: probe ok - 21 grid channels, first subject 120 trials; 120 class events (annotations); 0 of 120 trials with a measured duration: fixed-length trials as documented -> primary (meets the probe rules and audits)
+2026-11-08T16:59:58 Zhou2020: building 19 of 20 subjects (one set of files for all subjects, kept until the last one and deleted then)
+2026-11-08T16:59:58 Zhou2020: completing and checking the NEMAR copy nm000237 in C:\Users\ASUS\mne_data\NEMAR\nm000237 (only missing files are downloaded)
+2026-11-08T17:00:01 Zhou2020: NEMAR copy complete - all 853 files of the deposit's provenance list are present (853 with their recorded size checked)
+2026-11-08T17:00:24 Zhou2020 S2: ok, 120 trials (0.4 min) | 2/20 subjects | about 7 min left for this dataset | 288 GB free
+2026-11-08T17:00:45 Zhou2020 S3: ok, 120 trials (0.4 min) | 3/20 subjects | about 6 min left for this dataset | 288 GB free
+2026-11-08T17:01:05 Zhou2020 S4: ok, 120 trials (0.3 min) | 4/20 subjects | about 6 min left for this dataset | 288 GB free
+2026-11-08T17:01:26 Zhou2020 S5: ok, 120 trials (0.3 min) | 5/20 subjects | about 5 min left for this dataset | 288 GB free
+2026-11-08T17:01:48 Zhou2020 S6: ok, 120 trials (0.4 min) | 6/20 subjects | about 5 min left for this dataset | 288 GB free
+2026-11-08T17:02:09 Zhou2020 S7: ok, 120 trials (0.4 min) | 7/20 subjects | about 5 min left for this dataset | 288 GB free
+2026-11-08T17:02:31 Zhou2020 S8: ok, 120 trials (0.4 min) | 8/20 subjects | about 4 min left for this dataset | 288 GB free
+2026-11-08T17:02:54 Zhou2020 S9: ok, 120 trials (0.4 min) | 9/20 subjects | about 4 min left for this dataset | 288 GB free
+2026-11-08T17:03:15 Zhou2020 S10: ok, 119 trials (0.3 min) | 10/20 subjects | about 4 min left for this dataset | 288 GB free
+2026-11-08T17:03:35 Zhou2020 S11: ok, 120 trials (0.3 min) | 11/20 subjects | about 3 min left for this dataset | 290 GB free
+2026-11-08T17:03:55 Zhou2020 S12: ok, 120 trials (0.3 min) | 12/20 subjects | about 3 min left for this dataset | 290 GB free
+2026-11-08T17:04:10 Zhou2020 S13: ok, 120 trials (0.3 min) | 13/20 subjects | about 2 min left for this dataset | 290 GB free
+2026-11-08T17:04:25 Zhou2020 S14: ok, 120 trials (0.2 min) | 14/20 subjects | about 2 min left for this dataset | 289 GB free
+2026-11-08T17:04:40 Zhou2020 S15: ok, 120 trials (0.2 min) | 15/20 subjects | about 2 min left for this dataset | 289 GB free
+2026-11-08T17:04:57 Zhou2020 S16: ok, 120 trials (0.3 min) | 16/20 subjects | about 1 min left for this dataset | 289 GB free
+2026-11-08T17:05:14 Zhou2020 S17: ok, 146 trials (0.3 min) | 17/20 subjects | about 1 min left for this dataset | 288 GB free
+2026-11-08T17:05:30 Zhou2020 S18: ok, 120 trials (0.3 min) | 18/20 subjects | about 1 min left for this dataset | 288 GB free
+2026-11-08T17:05:45 Zhou2020 S19: ok, 120 trials (0.3 min) | 19/20 subjects | about 0 min left for this dataset | 288 GB free
+2026-11-08T17:06:00 Zhou2020 S20: ok, 120 trials (0.3 min) | 20/20 subjects | last subject of this dataset | 287 GB free
+2026-11-08T17:06:02 Zhou2020: included (primary) - 20 subjects, 2425 trials, 21 channels -> checkpoint_v3_4_Zhou2020_sensorimotor_21_6a8ba3abc6.npz
+2026-11-08T17:06:02 Zhou2020: declared correction done - included, 20 subjects, 2425 trials (locked build: 16 subjects, 1705 trials)
+2026-11-08T17:06:04 Zhou2020: deleted 148.1 GB of downloads
+2026-11-08T17:06:04 ------------------------------------------------------------------------------------------
+2026-11-08T17:06:04   Vagaja2023             excluded  declared   40 left/right trials (one run)
+2026-11-08T17:06:04   MIMED2024              excluded  declared   14-channel headset: 2 grid channels, no C3/Cz/C4
+2026-11-08T17:06:04   Kodera2023             excluded  declared   9 channels
+2026-11-08T17:06:04   Shin2022               excluded  declared   channels unnamed (EEG1-EEG16); BCI2000 reader not in MOABB's dependencies
+2026-11-08T17:06:04   GrosseWentrup2009      excluded  declared   channels numbered 1-128 (0 grid channels, as in v4.2)
+2026-11-08T17:06:04   Jia2019                excluded  declared   stroke patients; channels unnamed (Ch1-Ch63); left and right trials stored as separate blocks
+2026-11-08T17:06:04   Wairagkar2018          excluded  declared   3 grid channels (v4.2 probe)
+2026-11-08T17:06:04   Chang2025              excluded  declared   20 left/right trials per session
+2026-11-08T17:06:04   GuttmannFlury2025_MI   excluded  declared   40 trials per session
+2026-11-08T17:06:04   GuttmannFlury2025_ME   excluded  declared   executed movements
+2026-11-08T17:06:04   HefmiIch2025           excluded  declared   30 trials per session; 20 of 37 participants are patients
+2026-11-08T17:06:04   Schirrmeister2017      excluded  declared   executed movements
+2026-11-08T17:06:04   BNCI2022_001           excluded  declared   joystick-controlled drone flight, not discrete cued imagery
+2026-11-08T17:06:04   Wang2026               excluded  declared   the loader drops trials shorter than 5 s (trial selection related to performance); trial count not documented;
+2026-11-08T17:06:04   Forenzo2024            excluded  declared   removed from MOABB (continuous pursuit)
+2026-11-08T17:06:04   Kumar2024              included  assembled  18 subjects, 11 grid channels, stratum primary
+2026-11-08T17:06:04   Ma2022                 excluded  probe      build failed: the first subject could not be loaded in 2 runs (2 attempts each); last error: NemarDownloadErro
+2026-11-08T17:06:04   Batista2022            included  assembled  20 subjects, 11 grid channels, stratum primary
+2026-11-08T17:06:04   Farabbi2020            included  assembled  12 subjects, 11 grid channels, stratum primary
+2026-11-08T17:06:04   Leeuwis2021            included  assembled  55 subjects, 11 grid channels, stratum primary
+2026-11-08T17:06:04   Pan2023                included  assembled  14 subjects, 21 grid channels, stratum primary
+2026-11-08T17:06:04   Pan2025                included  assembled  10 subjects, 21 grid channels, stratum primary
+2026-11-08T17:06:04   Wang2025               included  assembled  15 subjects, 21 grid channels, stratum primary
+2026-11-08T17:06:04   Zhou2020               included  assembled  20 subjects, 21 grid channels, stratum primary
+2026-11-08T17:06:04   Alawieh2025            included  assembled  27 subjects, 11 grid channels, stratum stress
+2026-11-08T17:06:04 pool c complete: primary Kumar2024, Batista2022, Farabbi2020, Leeuwis2021, Pan2023, Pan2025, Wang2025, Zhou2020; stress Alawieh2025 (manifest 62ba1f926e96)

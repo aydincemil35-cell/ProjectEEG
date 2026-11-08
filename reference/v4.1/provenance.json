@@ -1,0 +1,71 @@
+{
+  "version": "4.1",
+  "started": "2026-10-26T13:30:29",
+  "run_id": "20261026T133025-39464",
+  "config_hash": "b59397638526",
+  "core_code_hash": "3cc61c03d7a3",
+  "code_hash": "639e75225cfe",
+  "analysis_plan_hash": "e25771de750b",
+  "code_files": {
+    "config.py": "f795673e6c",
+    "data_io.py": "b6228b6600",
+    "evaluation.py": "caca4f2b24",
+    "figures.py": "c77284ac4e",
+    "main.py": "55119efa92",
+    "models.py": "4a0e30aa80",
+    "parallel.py": "0a02bd3fc2",
+    "report.py": "f73fb0674b",
+    "stages.py": "730ab52d14",
+    "stats.py": "ecd1708d18",
+    "verify_reproducibility.py": "eeeaece059"
+  },
+  "git": "not a git repository",
+  "environment": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "sklearn": "1.7.2",
+    "pandas": "2.3.3",
+    "mne": "1.12.1",
+    "moabb": "1.7.2",
+    "torch": "2.14.0+cpu",
+    "matplotlib": "3.10.6"
+  },
+  "runtime": {
+    "model_cache": true,
+    "allow_download": false,
+    "extra_checkpoint_dirs": [],
+    "smoke": false,
+    "max_subjects_per_dataset": null,
+    "workers": 1,
+    "in_worker": false,
+    "cache_outside_onedrive": true,
+    "workers_info": {
+      "logical_cpus": 16,
+      "available_memory_gb": 8.109039616,
+      "limit_by_cpu": 4,
+      "limit_by_memory": 1
+    }
+  },
+  "paths": {
+    "data": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\data",
+    "checkpoints": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\data\\checkpoints",
+    "cache": "C:\\Users\\aydin\\AppData\\Local\\ProjectEEG\\cache",
+    "cov_cache": "C:\\Users\\aydin\\AppData\\Local\\ProjectEEG\\cache\\covariances",
+    "model_cache": "C:\\Users\\aydin\\AppData\\Local\\ProjectEEG\\cache\\models",
+    "results": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results",
+    "tables": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\tables",
+    "subject_tables": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\tables\\subject_level",
+    "figures": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\figures",
+    "reports": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\reports",
+    "logs": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\logs",
+    "markers": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\logs\\stage_markers",
+    "unit_logs": "C:\\Users\\aydin\\OneDrive\\Desktop\\ProjectEEG_v4.1\\results\\logs\\units"
+  },
+  "argv": [
+    "code/main.py"
+  ],
+  "cpu_count": 16,
+  "machine": "AMD64"
+}

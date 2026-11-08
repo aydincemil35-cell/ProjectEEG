@@ -1,0 +1,13 @@
+Dataset,MOABB,Available,Subjects,Classes,Left_Right,Sessions,Interval_s,Paradigm,Eligible_So_Far,Note,Config_Hash
+Weibo2014,1.7.2,True,10.0,"feet,hands,left_hand,left_hand_right_foot,rest,right_hand,right_hand_left_foot",True,1.0,"[3, 7]",imagery,True,,b59397638526
+Ma2022,1.7.2,False,,,,,,,,not in this MOABB version,b59397638526
+Stieger2021,1.7.2,True,62.0,"both_hand,left_hand,rest,right_hand",True,11.0,"[0, 3]",imagery,True,,b59397638526
+Zhou2016,1.7.2,True,4.0,"feet,left_hand,right_hand",True,3.0,"[0, 5]",imagery,False,,b59397638526
+Schirrmeister2017,1.7.2,True,14.0,"feet,left_hand,rest,right_hand",True,1.0,"[0, 4]",imagery,True,,b59397638526
+GrosseWentrup2009,1.7.2,True,10.0,"left_hand,right_hand",True,1.0,"[0, 7]",imagery,True,,b59397638526
+Batista2022,1.7.2,False,,,,,,,,not in this MOABB version,b59397638526
+Brandl2020,1.7.2,True,16.0,"left_hand,right_hand",True,1.0,"[0, 4.5]",imagery,True,,b59397638526
+Alawieh2025,1.7.2,False,,,,,,,,not in this MOABB version,b59397638526
+Chang2025,1.7.2,True,28.0,"both_hands,left_hand,right_hand",True,4.0,"[0, 4]",imagery,True,,b59397638526
+Forenzo2023,1.7.2,True,25.0,"left_hand,right_hand",True,5.0,"[0, 4]",imagery,True,,b59397638526
+Farabbi2020,1.7.2,False,,,,,,,,not in this MOABB version,b59397638526

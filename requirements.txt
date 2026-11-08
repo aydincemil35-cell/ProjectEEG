@@ -1,0 +1,13 @@
+# Same environment as ProjectEEG v4.2. Versions used by your run are written to results/logs/requirements_used.txt
+numpy
+scipy
+scikit-learn
+pandas
+matplotlib
+mne
+torch
+# v4.3 Forenzo2023 event audit (one subject) and the v4.2 held-out code:
+moabb==1.7.2
+pymatreader
+# only for --development --allow-download (rebuilding development datasets):
+# autoreject

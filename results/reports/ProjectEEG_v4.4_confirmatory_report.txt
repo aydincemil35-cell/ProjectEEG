@@ -1,0 +1,454 @@
+========================================================================================================================
+ ProjectEEG 4.4 - confirmatory study on pool c (docs/CONFIRMATORY_PLAN_V44.md), code release 4.4.2
+========================================================================================================================
+ Run mode            : v4.4 confirmatory study on pool c
+ Report written      : 2026-11-08 19:47:50
+ Run started         : 2026-11-08T17:19:50
+ Frozen code, settings and plans (plan section 2):
+   pipeline settings (PIPELINE_KEYS)              d0bfcb768391   = frozen
+   models.py                                      4a0e30aa80     = frozen
+   evaluation.py (4.3.1, probability clip)        b62ffe4362     = frozen
+   evaluation.py without the 4.3.1 clip           caca4f2b24     = frozen
+   held-out rules + test settings                 d1755fa0c118   = frozen
+   dev_evaluation.py (v4.3.1 system)              571753563e     = frozen
+   ensemble.py (v4.3.1 system)                    4f573d21d4     = frozen
+   online_alignment.py (v4.3.1 system)            5ab83f791a     = frozen
+   CONFIG['V43'] (v4.3 system settings)           0231d8cd75c6   = frozen
+   docs/CONFIRMATORY_PLAN_V44.md                  8d3c7986f04d   = frozen
+   CONFIG['V44']                                  238077c4800b   = frozen
+ Manifest            : hash 62ba1f926e96 | data environment: MOABB 1.8.0 commit bed9f0fa1b9c | MNE 1.13.2 | python 3.11.18
+ Lock (locked v4.4.0): written 2026-11-01T00:13:44 (manifest e7651fe14ccc, plan 8d3c7986f04d)
+ Lock (corrected)    : written 2026-11-08T17:10:38 (manifest 62ba1f926e96, plan 8d3c7986f04d)
+ DEVIATION           : Zhou2020 rebuilt in code release 4.4.2 (plan section 10) - the 4.4.0 build read subjects 4-20 from a NEMAR copy of nm000237 left incomplete by an interrupted download (MOABB trusts any copy that holds data): runs were missing
+ Analysis environment: python 3.13.9 | numpy 2.3.5 | sklearn 1.7.2 | mne 1.12.1 | torch 2.14.0+cpu
+ Worker processes    : 1 x 4 threads (results do not depend on this)
+ Wall-clock (this run): 148.1 min
+
+========================================================================================================================
+ 1. Result of the confirmatory tests (plan section 5)
+========================================================================================================================
+ * H1 (EEGNet-DANN, FT - ZS (pp), protocol S): estimate +0.30 pp, 95% CI [-0.10, +0.70], K = 8 datasets, N = 164
+   subjects; one-sided sign-flip p = 0.07418 (alpha 0.025) -> not rejected. Reading against 2 pp: no effect as large as
+   2 pp (equivalence).
+ * H2 (Master ensemble, ZS CausalTTEA - ZS static (pp), protocol C): estimate +0.96 pp, 95% CI [+0.45, +1.47], K = 7
+   datasets, N = 144 subjects -> not tested (H1 not rejected; estimate descriptive). Reading against 2 pp: gain,
+   smaller than 2 pp.
+ Inference is conditional on the pool c datasets: a rejection means a gain on average for the subjects of these
+   datasets, not for every dataset. H2 is tested only if H1 is rejected (fixed sequence, each at one-sided alpha
+   0.025).
+
+ Dataset means of the test outcomes
+ ----------------------------------
+ H  | Dataset        |    N |  Mean pp |  SD pp | gain>2 | loss>2
+ ----------------------------------------------------------------
+ H1 | Kumar2024      |   18 |    +0.77 |   3.07 |   0.22 |   0.17
+ H1 | Batista2022    |   20 |    +0.34 |   1.73 |   0.20 |   0.00
+ H1 | Farabbi2020    |   12 |    -0.04 |   1.65 |   0.08 |   0.08
+ H1 | Leeuwis2021    |   55 |    +0.63 |   1.76 |   0.18 |   0.05
+ H1 | Pan2023        |   14 |    +0.31 |   2.09 |   0.36 |   0.14
+ H1 | Pan2025        |   10 |    +0.41 |   3.36 |   0.20 |   0.30
+ H1 | Wang2025       |   15 |    +0.89 |   1.20 |   0.27 |   0.00
+ H1 | Zhou2020       |   20 |    -0.94 |   1.82 |   0.10 |   0.30
+ H2 | Kumar2024      |   18 |    +0.56 |   3.01 |   0.22 |   0.11
+ H2 | Farabbi2020    |   12 |    +0.05 |   1.51 |   0.08 |   0.17
+ H2 | Leeuwis2021    |   55 |    +1.84 |   4.13 |   0.36 |   0.05
+ H2 | Pan2023        |   14 |    +1.26 |   3.18 |   0.36 |   0.07
+ H2 | Pan2025        |   10 |    +1.03 |   2.75 |   0.30 |   0.00
+ H2 | Wang2025       |   15 |    +1.53 |   3.09 |   0.40 |   0.13
+ H2 | Zhou2020       |   20 |    +0.45 |   2.03 |   0.20 |   0.15
+
+ Locked v4.4.0 analysis next to the corrected analysis (declared deviation, plan section 10)
+ -------------------------------------------------------------------------------------------
+ The locked analysis is the one the lock fixed; it is reported unchanged (reference/v4.4.0). The corrected analysis
+   differs only in the declared dataset(s) below; every other dataset is the locked build (checked against
+   reference/v4.4.0/v44_manifest.json before the evaluation).
+ Dataset    | Build              | Status    | Subj | Trials | H2 set | Excluded subjects       
+ -----------------------------------------------------------------------------------------------
+ Zhou2020   | v4.4.0 (locked)    | included  |   16 |   1705 | True   | 8;14;16;19              
+ Zhou2020   | 4.4.2 (corrected)  | included  |   20 |   2425 | True   | -                       
+
+ Analysis             | H  |  K |    N | Est. pp | 95% CI           | p one-sided | Decision                          
+ ---------------------------------------------------------------------------------------------------------------------
+ v4.4.0 (locked)      | H1 |  8 |  160 |   +0.49 | [+0.08, +0.90]   | 0.00822     | rejected                          
+ v4.4.0 (locked)      | H2 |  7 |  140 |   +0.90 | [+0.38, +1.41]   | 0.00029     | rejected                          
+ 4.4.2 (corrected)    | H1 |  8 |  164 |   +0.30 | [-0.10, +0.70]   | 0.07418     | not rejected                      
+ 4.4.2 (corrected)    | H2 |  7 |  144 |   +0.96 | [+0.45, +1.47]   | -           | not tested (H1 not rejected; estim
+ * H1: rejected in the locked analysis, not rejected in the corrected one.
+ * H2: rejected in the locked analysis, not tested (H1 not rejected; estimate descriptive) in the corrected one.
+ The decisions differ, so the conclusion is not robust to the correction; both analyses are reported.
+
+========================================================================================================================
+ 2. Data (plan section 3)
+========================================================================================================================
+
+ Data-environment check (plan 3.2)
+ ---------------------------------
+ * Status: passed.
+ Dataset      |  S | Trials | Max diff uV |     / SD | Status                  
+ ------------------------------------------------------------------------------
+ Weibo2014    |  1 |    160 |    9.54e-07 | 1.40e-07 | equal within tolerance  
+ Weibo2014    |  2 |    160 |    1.49e-08 | 1.42e-09 | equal within tolerance  
+ Brandl2020   |  1 |    504 |    3.81e-06 | 1.77e-07 | equal within tolerance  
+ Brandl2020   |  2 |    504 |    1.91e-06 | 1.34e-07 | equal within tolerance  
+
+ Candidates (manifest)
+ ---------------------
+ * 25 candidates: 8 included in the primary pool, 1 in the stress stratum, 16 excluded.
+ Dataset              | Status    | Stratum | Subj | Grid | Reason                                                          
+ ------------------------------------------------------------------------------------------------------------------------
+ Vagaja2023           | excluded  | -       |    - |    - | 40 left/right trials (one run)                                  
+ MIMED2024            | excluded  | -       |    - |    - | 14-channel headset: 2 grid channels, no C3/Cz/C4                
+ Kodera2023           | excluded  | -       |    - |    - | 9 channels                                                      
+ Shin2022             | excluded  | -       |    - |    - | channels unnamed (EEG1-EEG16); BCI2000 reader not in MOABB's dep
+ GrosseWentrup2009    | excluded  | -       |    - |    - | channels numbered 1-128 (0 grid channels, as in v4.2)           
+ Jia2019              | excluded  | -       |    - |    - | stroke patients; channels unnamed (Ch1-Ch63); left and right tri
+ Wairagkar2018        | excluded  | -       |    - |    - | 3 grid channels (v4.2 probe)                                    
+ Chang2025            | excluded  | -       |    - |    - | 20 left/right trials per session                                
+ GuttmannFlury2025_MI | excluded  | -       |    - |    - | 40 trials per session                                           
+ GuttmannFlury2025_ME | excluded  | -       |    - |    - | executed movements                                              
+ HefmiIch2025         | excluded  | -       |    - |    - | 30 trials per session; 20 of 37 participants are patients       
+ Schirrmeister2017    | excluded  | -       |    - |    - | executed movements                                              
+ BNCI2022_001         | excluded  | -       |    - |    - | joystick-controlled drone flight, not discrete cued imagery     
+ Wang2026             | excluded  | -       |    - |    - | the loader drops trials shorter than 5 s (trial selection relate
+ Forenzo2024          | excluded  | -       |    - |    - | removed from MOABB (continuous pursuit)                         
+ Kumar2024            | included  | primary |   18 |   11 | meets the probe rules and audits                                
+ Ma2022               | excluded  | -       |    - |    - | build failed: the first subject could not be loaded in 2 runs (2
+ Batista2022          | included  | primary |   20 |   11 | meets the probe rules and audits                                
+ Farabbi2020          | included  | primary |   12 |   11 | meets the probe rules and audits                                
+ Leeuwis2021          | included  | primary |   55 |   11 | meets the probe rules and audits                                
+ Pan2023              | included  | primary |   14 |   21 | meets the probe rules and audits                                
+ Pan2025              | included  | primary |   10 |   21 | meets the probe rules and audits                                
+ Wang2025             | included  | primary |   15 |   21 | meets the probe rules and audits                                
+ Zhou2020             | included  | primary |   20 |   21 | meets the probe rules and audits                                
+ Alawieh2025          | included  | stress  |   27 |   11 | declared stress candidate (population)                          
+
+ Event audit and trial-duration rule (probe subject, session 1)
+ --------------------------------------------------------------
+ Dataset        | Events | Range    | Count ok | F1    | Duration                                                                
+ ------------------------------------------------------------------------------------------------------------------------
+ Kumar2024      |     80 | 72-88    | True     | True  | 0 of 80 trials with a measured duration: fixed-length trials as document
+ Batista2022    |    210 | -        | -        | True  | 0 of 210 trials with a measured duration: fixed-length trials as documen
+ Farabbi2020    |    160 | 144-176  | True     | True  | 0 of 160 trials with a measured duration: fixed-length trials as documen
+ Leeuwis2021    |    160 | 144-176  | True     | True  | 0 of 160 trials with a measured duration: fixed-length trials as documen
+ Pan2023        |    120 | 108-132  | True     | True  | 0 of 120 trials with a measured duration: fixed-length trials as documen
+ Pan2025        |    184 | 135-225  | True     | True  | 0 of 184 trials with a measured duration: fixed-length trials as documen
+ Wang2025       |    200 | 180-220  | True     | True  | 0 of 200 trials with a measured duration: fixed-length trials as documen
+ Zhou2020       |    120 | 90-150   | True     | True  | 0 of 120 trials with a measured duration: fixed-length trials as documen
+ Alawieh2025    |     80 | 54-88    | True     | True  | 0 of 80 trials with a measured duration: fixed-length trials as document
+
+ Trial order and the H2 set (plan 3.6)
+ -------------------------------------
+ Dataset        | Subj | median z |   min z | O1    | O2   
+ ----------------------------------------------------------
+ Kumar2024      |   18 |    +0.34 |   -2.70 | True  | True 
+ Batista2022    |   20 |    -4.98 |   -4.98 | True  | False
+ Farabbi2020    |   12 |    +1.82 |   +0.16 | True  | True 
+ Leeuwis2021    |   55 |    +1.43 |   +1.11 | True  | True 
+ Pan2023        |   14 |    +4.95 |   +3.67 | True  | True 
+ Pan2025        |   10 |    +0.00 |   -2.60 | True  | True 
+ Wang2025       |   15 |    +7.09 |   +5.67 | True  | True 
+ Zhou2020       |   20 |    +0.18 |   -1.28 | True  | True 
+ Alawieh2025    |   27 |    +0.23 |   -1.58 | True  | True 
+ * Primary pool: Kumar2024, Batista2022, Farabbi2020, Leeuwis2021, Pan2023, Pan2025, Wang2025, Zhou2020.
+ * H2 set: Kumar2024, Farabbi2020, Leeuwis2021, Pan2023, Pan2025, Wang2025, Zhou2020.
+ * Stress stratum: Alawieh2025 (protocol C: Alawieh2025).
+
+========================================================================================================================
+ 3. Verification of the v4.1 pipeline on this machine (Stage V)
+========================================================================================================================
+ * Stage V (BNCI2014_001, v4.1 Stage B recomputed with the weight cache off): identical (largest difference 0.0).
+
+========================================================================================================================
+ 4. Sensitivity analyses of the test estimates (plan 6.5; estimates only)
+========================================================================================================================
+ H  | Analysis                                     |  K |    N | Est. pp | 95% CI          
+ ------------------------------------------------------------------------------------------
+ H1 | primary: mean of dataset means               |  8 |  164 |   +0.30 | [-0.10, +0.70]  
+ H1 | subject-weighted mean                        |  8 |  164 |   +0.35 | [+0.04, +0.67]  
+ H1 | without the datasets with 11 grid channels   |  4 |   59 |   +0.17 | [-0.47, +0.80]  
+ H1 | without Kumar2024                            |  7 |  146 |   +0.23 | [-0.18, +0.64]  
+ H1 | without Batista2022                          |  7 |  144 |   +0.29 | [-0.15, +0.73]  
+ H1 | without Farabbi2020                          |  7 |  152 |   +0.34 | [-0.09, +0.78]  
+ H1 | without Leeuwis2021                          |  7 |  109 |   +0.25 | [-0.20, +0.70]  
+ H1 | without Pan2023                              |  7 |  150 |   +0.29 | [-0.14, +0.72]  
+ H1 | without Pan2025                              |  7 |  154 |   +0.28 | [-0.07, +0.63]  
+ H1 | without Wang2025                             |  7 |  149 |   +0.21 | [-0.24, +0.66]  
+ H1 | without Zhou2020                             |  7 |  144 |   +0.47 | [+0.03, +0.91]  
+ H2 | primary: mean of dataset means               |  7 |  144 |   +0.96 | [+0.45, +1.47]  
+ H2 | subject-weighted mean                        |  7 |  144 |   +1.19 | [+0.65, +1.73]  
+ H2 | without the datasets with 11 grid channels   |  4 |   59 |   +1.07 | [+0.32, +1.81]  
+ H2 | without Kumar2024                            |  6 |  126 |   +1.03 | [+0.48, +1.57]  
+ H2 | without Farabbi2020                          |  6 |  132 |   +1.11 | [+0.53, +1.69]  
+ H2 | without Leeuwis2021                          |  6 |   89 |   +0.81 | [+0.24, +1.38]  
+ H2 | without Pan2023                              |  6 |  130 |   +0.91 | [+0.38, +1.43]  
+ H2 | without Pan2025                              |  6 |  134 |   +0.95 | [+0.42, +1.47]  
+ H2 | without Wang2025                             |  6 |  129 |   +0.86 | [+0.33, +1.40]  
+ H2 | without Zhou2020                             |  6 |  124 |   +1.04 | [+0.47, +1.62]  
+
+========================================================================================================================
+ 5. Descriptive results, primary pool (plan 6.1-6.4)
+========================================================================================================================
+
+ Absolute balanced accuracy, protocol S (mean of dataset means, %)
+ -----------------------------------------------------------------
+ Model                              |    ZS % |    FT %
+ ------------------------------------------------------
+ FBCSP                              |   61.99 |   62.80
+ TS-LDA                             |   63.03 |   63.85
+ EEGNet-DANN                        |   60.43 |   60.72
+ Ensemble FBCSP+DANN                |   63.78 |   64.45
+ Ensemble FBCSP+TS+DANN             |   64.78 |   65.35
+ Master ensemble                    |   64.54 |   65.33
+ FBCSP gated                        |   61.99 |   62.64
+ TS-LDA gated                       |   63.03 |   63.55
+
+ Absolute balanced accuracy, protocol C (evaluation trials after the calibration block, %)
+ -----------------------------------------------------------------------------------------
+ Model                    |   ZS Static |   FT Static |    ZS CTTEA |    FT CTTEA
+ --------------------------------------------------------------------------------
+ FBCSP                    |       61.34 |       62.14 |       62.04 |       62.39
+ TS-LDA                   |       62.65 |       63.44 |       63.83 |       63.73
+ EEGNet-DANN              |       59.62 |       59.92 |       59.95 |       60.35
+ Master ensemble          |       64.24 |       65.00 |       65.20 |       65.44
+
+ S1 - value of the 20 calibration labels: FT - ZS (pp)
+ -----------------------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  8 |  164 |   +0.81 | [+0.38, +1.25]   |  +0.68 | [+0.28, +1.07]   |     0 | [+0.27, +1.08]   |   0.20 |   0.07
+ TS-LDA                   |  8 |  164 |   +0.82 | [+0.28, +1.36]   |  +0.65 | [+0.22, +1.08]   |     8 | [+0.08, +1.22]   |   0.26 |   0.10
+ EEGNet-DANN              |  8 |  164 |   +0.30 | [-0.10, +0.70]   |  +0.30 | [-0.25, +0.84]   |    55 | [-0.95, +1.54]   |   0.20 |   0.11
+ Ensemble FBCSP+DANN      |  8 |  164 |   +0.67 | [+0.31, +1.02]   |  +0.49 | [+0.23, +0.75]   |     0 | [+0.23, +0.76]   |   0.17 |   0.05
+ Ensemble FBCSP+TS+DANN   |  8 |  164 |   +0.57 | [+0.12, +1.02]   |  +0.44 | [-0.10, +0.99]   |    63 | [-0.84, +1.73]   |   0.19 |   0.10
+ Master ensemble          |  8 |  164 |   +0.78 | [+0.33, +1.24]   |  +0.71 | [+0.25, +1.17]   |    23 | [-0.05, +1.46]   |   0.21 |   0.07
+ FBCSP gated              |  8 |  164 |   +0.65 | [+0.26, +1.04]   |  +0.43 | [+0.13, +0.73]   |     0 | [+0.11, +0.74]   |   0.14 |   0.04
+ TS-LDA gated             |  8 |  164 |   +0.52 | [+0.02, +1.02]   |  +0.33 | [+0.03, +0.64]   |     0 | [+0.02, +0.65]   |   0.13 |   0.07
+
+ S2 - master ensemble FT minus each model's FT (pp)
+ --------------------------------------------------
+ Model                                     |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ Master ensemble vs FBCSP                  |  8 |  164 |   +2.53 | [+1.97, +3.09]   |  +2.41 | [+0.36, +4.46]   |    90 | [-3.04, +7.87]   |   0.53 |   0.11
+ Master ensemble vs TS-LDA                 |  8 |  164 |   +1.48 | [+0.95, +2.01]   |  +1.44 | [-0.23, +3.10]   |    89 | [-3.40, +6.28]   |   0.47 |   0.13
+ Master ensemble vs EEGNet-DANN            |  8 |  164 |   +4.60 | [+3.60, +5.60]   |  +4.34 | [+0.49, +8.19]   |    94 | [-5.01, +13.68]  |   0.47 |   0.16
+ Master ensemble vs Ensemble FBCSP+DANN    |  8 |  164 |   +0.88 | [+0.32, +1.43]   |  +0.57 | [-0.01, +1.16]   |    37 | [-0.58, +1.73]   |   0.26 |   0.10
+ Master ensemble vs Ensemble FBCSP+TS+DANN |  8 |  164 |   -0.02 | [-0.29, +0.24]   |  +0.09 | [-0.21, +0.40]   |    30 | [-0.46, +0.64]   |   0.04 |   0.09
+
+ S4 - safety gate: gated FT - FT (pp) and the shares of subjects losing more than 2 pp
+ -------------------------------------------------------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP gated vs FBCSP     |  8 |  164 |   -0.16 | [-0.33, +0.00]   |  -0.16 | [-0.35, +0.02]   |     0 | [-0.35, +0.03]   |   0.01 |   0.05
+ TS-LDA gated vs TS-LDA   |  8 |  164 |   -0.30 | [-0.49, -0.11]   |  -0.29 | [-0.48, -0.09]   |     0 | [-0.48, -0.09]   |   0.02 |   0.06
+ * FBCSP gated vs FBCSP: subjects losing more than 2 pp 6.7% without and 3.7% with the gate.
+ * TS-LDA gated vs TS-LDA: subjects losing more than 2 pp 9.8% without and 6.7% with the gate.
+
+ C1 - FT static - ZS static (pp)
+ -------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  7 |  144 |   +0.80 | [+0.33, +1.28]   |  +0.66 | [+0.22, +1.10]   |     0 | [+0.20, +1.12]   |   0.20 |   0.06
+ TS-LDA                   |  7 |  144 |   +0.79 | [+0.19, +1.39]   |  +0.54 | [+0.04, +1.03]   |     4 | [-0.06, +1.13]   |   0.23 |   0.10
+ EEGNet-DANN              |  7 |  144 |   +0.31 | [-0.13, +0.74]   |  +0.29 | [-0.39, +0.96]   |    63 | [-1.29, +1.86]   |   0.17 |   0.10
+ Master ensemble          |  7 |  144 |   +0.76 | [+0.24, +1.28]   |  +0.65 | [+0.15, +1.15]   |    15 | [-0.10, +1.40]   |   0.23 |   0.08
+
+ C2 - ZS CausalTTEA - ZS static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  7 |  144 |   +0.70 | [+0.20, +1.20]   |  +0.61 | [-0.35, +1.57]   |    67 | [-1.71, +2.93]   |   0.24 |   0.11
+ TS-LDA                   |  7 |  144 |   +1.19 | [+0.69, +1.68]   |  +0.98 | [+0.27, +1.68]   |    45 | [-0.51, +2.46]   |   0.28 |   0.07
+ EEGNet-DANN              |  7 |  144 |   +0.33 | [-0.03, +0.69]   |  +0.25 | [-0.54, +1.04]   |    75 | [-1.76, +2.26]   |   0.22 |   0.07
+ Master ensemble          |  7 |  144 |   +0.96 | [+0.45, +1.47]   |  +0.83 | [+0.15, +1.50]   |    28 | [-0.38, +2.04]   |   0.30 |   0.08
+
+ C3 - FT CausalTTEA - ZS CausalTTEA (pp)
+ ---------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  7 |  144 |   +0.35 | [-0.16, +0.86]   |  +0.25 | [-0.29, +0.80]   |     6 | [-0.44, +0.94]   |   0.21 |   0.18
+ TS-LDA                   |  7 |  144 |   -0.11 | [-0.77, +0.55]   |  -0.23 | [-0.92, +0.46]   |    24 | [-1.40, +0.94]   |   0.20 |   0.25
+ EEGNet-DANN              |  7 |  144 |   +0.40 | [-0.01, +0.80]   |  +0.39 | [-0.00, +0.79]   |     0 | [-0.02, +0.81]   |   0.16 |   0.08
+ Master ensemble          |  7 |  144 |   +0.23 | [-0.32, +0.79]   |  +0.10 | [-0.44, +0.65]   |     0 | [-0.47, +0.68]   |   0.24 |   0.17
+
+ C4 - ZS CausalTTEA - FT static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  7 |  144 |   -0.10 | [-0.66, +0.46]   |  -0.07 | [-0.87, +0.74]   |    39 | [-1.67, +1.53]   |   0.23 |   0.23
+ TS-LDA                   |  7 |  144 |   +0.40 | [-0.28, +1.07]   |  +0.49 | [-0.17, +1.14]   |     7 | [-0.36, +1.33]   |   0.28 |   0.18
+ EEGNet-DANN              |  7 |  144 |   +0.02 | [-0.44, +0.49]   |  +0.06 | [-0.45, +0.58]   |     0 | [-0.48, +0.61]   |   0.23 |   0.19
+ Master ensemble          |  7 |  144 |   +0.20 | [-0.41, +0.80]   |  +0.30 | [-0.35, +0.96]   |     0 | [-0.38, +0.99]   |   0.22 |   0.19
+
+ C5 - FT CausalTTEA - FT static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  7 |  144 |   +0.24 | [-0.07, +0.55]   |  +0.26 | [-0.08, +0.60]   |     0 | [-0.10, +0.62]   |   0.10 |   0.06
+ TS-LDA                   |  7 |  144 |   +0.29 | [+0.07, +0.51]   |  +0.31 | [+0.09, +0.53]   |     0 | [+0.08, +0.55]   |   0.09 |   0.03
+ EEGNet-DANN              |  7 |  144 |   +0.42 | [+0.13, +0.72]   |  +0.33 | [-0.26, +0.92]   |    63 | [-0.99, +1.65]   |   0.18 |   0.04
+ Master ensemble          |  7 |  144 |   +0.43 | [+0.18, +0.68]   |  +0.37 | [-0.20, +0.95]   |    69 | [-0.91, +1.66]   |   0.15 |   0.05
+
+========================================================================================================================
+ 6. Stress stratum (descriptive, 1 replicate; plan 6.8)
+========================================================================================================================
+
+ Absolute balanced accuracy, protocol S (mean of dataset means, %)
+ -----------------------------------------------------------------
+ Model                              |    ZS % |    FT %
+ ------------------------------------------------------
+ FBCSP                              |   67.07 |   68.89
+ TS-LDA                             |   67.90 |   68.71
+ EEGNet-DANN                        |   64.15 |   65.10
+ Ensemble FBCSP+DANN                |   67.18 |   68.99
+ Ensemble FBCSP+TS+DANN             |   69.36 |   70.00
+ Master ensemble                    |   67.78 |   69.68
+ FBCSP gated                        |   67.07 |   69.02
+ TS-LDA gated                       |   67.90 |   68.53
+
+ Absolute balanced accuracy, protocol C (evaluation trials after the calibration block, %)
+ -----------------------------------------------------------------------------------------
+ Model                    |   ZS Static |   FT Static |    ZS CTTEA |    FT CTTEA
+ --------------------------------------------------------------------------------
+ FBCSP                    |       67.07 |       68.89 |       68.89 |       68.72
+ TS-LDA                   |       68.22 |       68.93 |       70.78 |       69.50
+ EEGNet-DANN              |       64.15 |       65.10 |       65.47 |       65.07
+ Master ensemble          |       67.91 |       70.02 |       70.39 |       70.80
+
+ S1 - value of the 20 calibration labels: FT - ZS (pp)
+ -----------------------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   +1.83 | [-0.00, +3.65]   |      - | -                |     - | -                |   0.37 |   0.11
+ TS-LDA                   |  1 |   27 |   +0.81 | [-0.82, +2.44]   |      - | -                |     - | -                |   0.33 |   0.26
+ EEGNet-DANN              |  1 |   27 |   +0.95 | [-0.93, +2.83]   |      - | -                |     - | -                |   0.30 |   0.19
+ Ensemble FBCSP+DANN      |  1 |   27 |   +1.81 | [+0.11, +3.51]   |      - | -                |     - | -                |   0.41 |   0.15
+ Ensemble FBCSP+TS+DANN   |  1 |   27 |   +0.64 | [-0.55, +1.84]   |      - | -                |     - | -                |   0.30 |   0.19
+ Master ensemble          |  1 |   27 |   +1.91 | [+0.11, +3.70]   |      - | -                |     - | -                |   0.41 |   0.15
+ FBCSP gated              |  1 |   27 |   +1.95 | [+0.18, +3.72]   |      - | -                |     - | -                |   0.37 |   0.07
+ TS-LDA gated             |  1 |   27 |   +0.63 | [-0.72, +1.97]   |      - | -                |     - | -                |   0.26 |   0.22
+
+ S2 - master ensemble FT minus each model's FT (pp)
+ --------------------------------------------------
+ Model                                     |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ Master ensemble vs FBCSP                  |  1 |   27 |   +0.79 | [-1.24, +2.82]   |      - | -                |     - | -                |   0.37 |   0.26
+ Master ensemble vs TS-LDA                 |  1 |   27 |   +0.97 | [-0.56, +2.50]   |      - | -                |     - | -                |   0.30 |   0.15
+ Master ensemble vs EEGNet-DANN            |  1 |   27 |   +4.59 | [+1.89, +7.28]   |      - | -                |     - | -                |   0.63 |   0.22
+ Master ensemble vs Ensemble FBCSP+DANN    |  1 |   27 |   +0.69 | [-1.25, +2.63]   |      - | -                |     - | -                |   0.26 |   0.22
+ Master ensemble vs Ensemble FBCSP+TS+DANN |  1 |   27 |   -0.32 | [-1.53, +0.90]   |      - | -                |     - | -                |   0.19 |   0.22
+
+ S4 - safety gate: gated FT - FT (pp) and the shares of subjects losing more than 2 pp
+ -------------------------------------------------------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP gated vs FBCSP     |  1 |   27 |   +0.12 | [-0.26, +0.51]   |      - | -                |     - | -                |   0.04 |   0.00
+ TS-LDA gated vs TS-LDA   |  1 |   27 |   -0.19 | [-1.13, +0.76]   |      - | -                |     - | -                |   0.04 |   0.07
+ * FBCSP gated vs FBCSP: subjects losing more than 2 pp 11.1% without and 7.4% with the gate.
+ * TS-LDA gated vs TS-LDA: subjects losing more than 2 pp 25.9% without and 22.2% with the gate.
+
+ C1 - FT static - ZS static (pp)
+ -------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   +1.83 | [-0.00, +3.65]   |      - | -                |     - | -                |   0.37 |   0.11
+ TS-LDA                   |  1 |   27 |   +0.71 | [-0.78, +2.19]   |      - | -                |     - | -                |   0.37 |   0.26
+ EEGNet-DANN              |  1 |   27 |   +0.95 | [-0.93, +2.83]   |      - | -                |     - | -                |   0.30 |   0.19
+ Master ensemble          |  1 |   27 |   +2.11 | [+0.35, +3.87]   |      - | -                |     - | -                |   0.44 |   0.15
+
+ C2 - ZS CausalTTEA - ZS static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   +1.83 | [-0.01, +3.66]   |      - | -                |     - | -                |   0.33 |   0.07
+ TS-LDA                   |  1 |   27 |   +2.56 | [+0.94, +4.18]   |      - | -                |     - | -                |   0.52 |   0.07
+ EEGNet-DANN              |  1 |   27 |   +1.33 | [+0.19, +2.46]   |      - | -                |     - | -                |   0.30 |   0.04
+ Master ensemble          |  1 |   27 |   +2.48 | [+0.45, +4.51]   |      - | -                |     - | -                |   0.48 |   0.07
+
+ C3 - FT CausalTTEA - ZS CausalTTEA (pp)
+ ---------------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   -0.17 | [-1.77, +1.42]   |      - | -                |     - | -                |   0.26 |   0.30
+ TS-LDA                   |  1 |   27 |   -1.28 | [-2.64, +0.07]   |      - | -                |     - | -                |   0.11 |   0.33
+ EEGNet-DANN              |  1 |   27 |   -0.40 | [-2.21, +1.40]   |      - | -                |     - | -                |   0.22 |   0.26
+ Master ensemble          |  1 |   27 |   +0.42 | [-0.84, +1.68]   |      - | -                |     - | -                |   0.19 |   0.19
+
+ C4 - ZS CausalTTEA - FT static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   +0.00 | [-1.62, +1.62]   |      - | -                |     - | -                |   0.26 |   0.22
+ TS-LDA                   |  1 |   27 |   +1.85 | [+0.22, +3.48]   |      - | -                |     - | -                |   0.37 |   0.11
+ EEGNet-DANN              |  1 |   27 |   +0.38 | [-1.65, +2.41]   |      - | -                |     - | -                |   0.26 |   0.22
+ Master ensemble          |  1 |   27 |   +0.37 | [-1.12, +1.85]   |      - | -                |     - | -                |   0.30 |   0.19
+
+ C5 - FT CausalTTEA - FT static (pp)
+ -----------------------------------
+ Model                    |  K |    N | Est. pp | 95% CI           |  RE pp | HKSJ CI          |  I2 % | PI               | gain>2 | loss>2
+ ------------------------------------------------------------------------------------------------------------------------
+ FBCSP                    |  1 |   27 |   -0.17 | [-0.93, +0.59]   |      - | -                |     - | -                |   0.11 |   0.15
+ TS-LDA                   |  1 |   27 |   +0.57 | [-0.24, +1.38]   |      - | -                |     - | -                |   0.22 |   0.07
+ EEGNet-DANN              |  1 |   27 |   -0.03 | [-0.73, +0.67]   |      - | -                |     - | -                |   0.07 |   0.11
+ Master ensemble          |  1 |   27 |   +0.78 | [+0.02, +1.55]   |      - | -                |     - | -                |   0.15 |   0.00
+
+========================================================================================================================
+ 7. Pool c next to the development estimates (v4.3.1 pool a; plan 6.7)
+========================================================================================================================
+ Contrast | Model                      |  Dev pp | Pool c pp |  Ratio | Pool c 95% CI   
+ ---------------------------------------------------------------------------------------
+ S1  | FBCSP                      |   +0.85 |     +0.81 |   0.95 | [+0.38, +1.25]  
+ S1  | TS-LDA                     |   +1.01 |     +0.82 |   0.81 | [+0.28, +1.36]  
+ S1  | EEGNet-DANN                |   +0.63 |     +0.30 |   0.47 | [-0.10, +0.70]  
+ S1  | Ensemble FBCSP+DANN        |   +0.77 |     +0.67 |   0.86 | [+0.31, +1.02]  
+ S1  | Ensemble FBCSP+TS+DANN     |   +0.81 |     +0.57 |   0.71 | [+0.12, +1.02]  
+ S1  | Master ensemble            |   +0.88 |     +0.78 |   0.89 | [+0.33, +1.24]  
+ S1  | FBCSP gated                |   +0.66 |     +0.65 |   0.98 | [+0.26, +1.04]  
+ S1  | TS-LDA gated               |   +0.79 |     +0.52 |   0.66 | [+0.02, +1.02]  
+ C2  | FBCSP                      |   +1.29 |     +0.70 |   0.54 | [+0.20, +1.20]  
+ C2  | TS-LDA                     |   +1.00 |     +1.19 |   1.18 | [+0.69, +1.68]  
+ C2  | EEGNet-DANN                |   +1.01 |     +0.33 |   0.33 | [-0.03, +0.69]  
+ C2  | Master ensemble            |   +0.97 |     +0.96 |   0.99 | [+0.45, +1.47]  
+ The ratio is descriptive; the plan's power section (docs/CONFIRMATORY_PLAN_V44.md, section 7) states the shrinkage it
+   assumed.
+
+========================================================================================================================
+ 8. Label-direction check (calibration lateralisation; reported only, plan 6.6)
+========================================================================================================================
+ Pool | Dataset        |    N | mu dB mean |  median | share > 0 |  beta dB
+ --------------------------------------------------------------------------
+ c    | Kumar2024      |   18 |      +1.53 |   +1.32 |      0.83 |    +1.05
+ c    | Batista2022    |   20 |      +1.54 |   +0.94 |      0.80 |    +0.91
+ c    | Farabbi2020    |   12 |      +0.11 |   +0.09 |      0.50 |    +0.14
+ c    | Leeuwis2021    |   55 |      +0.44 |   +0.25 |      0.69 |    +0.27
+ c    | Pan2023        |   14 |      +0.59 |   +0.47 |      0.71 |    +0.62
+ c    | Pan2025        |   10 |      +0.93 |   +0.90 |      0.80 |    +1.15
+ c    | Wang2025       |   15 |      +0.68 |   +0.39 |      0.73 |    +0.52
+ c    | Zhou2020       |   20 |      +0.65 |   +0.67 |      0.70 |    +0.27
+ s    | Alawieh2025    |   27 |      -1.94 |   -1.38 |      0.22 |    -1.06
+ * Datasets with a negative mean mu lateralisation (labels possibly swapped; does not change any within-dataset
+   accuracy): 1.
+
+========================================================================================================================
+ 9. Run time
+========================================================================================================================
+ Stage    | What                                                         |     min | Status              
+ --------------------------------------------------------------------------------------------------------
+ M        | pool c manifest and checkpoint SHA-256                       |     0.0 | ok                  
+ P        | pools, order audit and the H2 set (fixed once)               |     0.0 | ok                  
+ P-T      | pool tables                                                  |     0.0 | ok                  
+ V        | verification: v4.1 Stage B of BNCI2014_001 recomputed (weigh |     0.0 | ok                  
+ E        | evaluation units (protocol S, master ensemble, gate, protoco |   147.9 | ok                  
+ T        | confirmatory tests H1, H2 (plan section 5)                   |     0.0 | ok                  
+ T-K      | locked v4.4.0 tests next to the corrected ones (plan section |     0.0 | ok                  
+ T-S      | sensitivity analyses (plan 6.5)                              |     0.0 | ok                  
+ T-D      | descriptive analyses (plan 6.1-6.4, 6.8)                     |     0.1 | ok                  
+ T-C      | development comparison (plan 6.7)                            |     0.0 | ok                  
+ T-L      | label direction (plan 6.6)                                   |     0.0 | ok                  
+ FIG      | figures                                                      |     0.0 | ok                  
+ * EEGNet trainings: 246 computed, 4 identical ones reused from the weight cache.
+
+========================================================================================================================
+ Figures
+========================================================================================================================
+ * figures\FigP1_tests_by_dataset.png
+ * figures\FigP2_label_value_all_systems.png

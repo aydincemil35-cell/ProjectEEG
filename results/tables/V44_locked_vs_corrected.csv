@@ -1,0 +1,5 @@
+Analysis,Hypothesis,K_Datasets,N_Subjects,Datasets,Estimate_pp,CI95_Lo,CI95_Hi,p_one_sided,Decision,SESOI_Reading,Config_Hash
+v4.4.0 (locked),H1,8,160,Kumar2024;Batista2022;Farabbi2020;Leeuwis2021;Pan2023;Pan2025;Wang2025;Zhou2020,0.4907893975134114,0.0773386025638159,0.904240192463007,0.0082199178008219,rejected,"gain, smaller than 2 pp",6327a92b59e8
+v4.4.0 (locked),H2,7,140,Kumar2024;Farabbi2020;Leeuwis2021;Pan2023;Pan2025;Wang2025;Zhou2020,0.897683198502228,0.3829801578298809,1.412386239174575,0.0002899971000289,rejected,"gain, smaller than 2 pp",6327a92b59e8
+4.4.2 (corrected),H1,8,164,Kumar2024;Batista2022;Farabbi2020;Leeuwis2021;Pan2023;Pan2025;Wang2025;Zhou2020,0.29584528610683636,-0.10352473234231735,0.6952153045559901,0.07417925820741793,not rejected,no effect as large as 2 pp (equivalence),6327a92b59e8
+4.4.2 (corrected),H2,7,144,Kumar2024;Farabbi2020;Leeuwis2021;Pan2023;Pan2025;Wang2025;Zhou2020,0.9579926742834606,0.44735473532943515,1.468630613237486,,not tested (H1 not rejected; estimate descriptive),"gain, smaller than 2 pp",6327a92b59e8

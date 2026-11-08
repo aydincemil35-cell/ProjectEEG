@@ -1,0 +1,1047 @@
+"""
+ProjectEEG v4.3 - main entry point.
+
+    python code/main.py --smoke          the v4.3 machinery on 3 development datasets + 1 stress dataset (8 subjects, 1 epoch,
+                                         2 replicates); results_smoke/; numbers mean nothing
+    python code/main.py                  the v4.3 development study (docs/DEVELOPMENT_PLAN.md):
+                                           O  data checks and audits (files, SHA-256, Forenzo2023 events, trial order)
+                                              -> data/v43_pools.json, fixed once
+                                           V  verification: the frozen pipeline reproduces v4.1 on this machine
+                                           H  evaluation, one unit per dataset and replicate (resumable)
+                                           reproduction check, analyses, decisions for v4.4, figures, report, results zip
+                                         resumes automatically if interrupted (same command)
+    python code/main.py --report-only    rebuild the analyses, figures and report from the saved tables
+    python code/main.py --check-data     only check that the data files of all 12 datasets are in place, and the SHA-256 of
+                                         the five former held-out files (about a minute)
+    python code/main.py --v42            the v4.2 confirmatory study (finished; kept so its report can be rebuilt)
+    python code/main.py --development    the v4.1 development run (Stages A-R) with this code
+
+Options:
+    --forenzo-dir PATH             read Forenzo2023 subject 1 from PATH instead of downloading it (audit, plan 2.3)
+    --keep-raw                     keep the files downloaded for the Forenzo2023 audit
+    --continue-on-difference       evaluate even if the verification (V) does not reproduce v4.1 exactly
+    --workers N                    parallel worker processes (default: automatic). Results do not depend on N.
+    --cache-dir PATH               caches (default: data/cache, or a local folder outside OneDrive)
+    --checkpoint-dir PATH          also look for checkpoint_*.npz files in PATH
+    --no-model-cache, --no-zip, --results-dir PATH, --data-dir PATH, --fresh, --yes
+    v4.2 mode only: --skip-heldout NAME[:reason], --accept-build-errors, --prepare-only, --check-heldout
+    Development mode only: --stages B,C1,C2,D,E,E4,R, --allow-download, --run-heldout
+"""
+import os
+import sys
+import json
+import time
+import shutil
+import zipfile
+import argparse
+import logging
+import platform
+import traceback
+from datetime import datetime
+
+CODE_DIR = os.path.dirname(os.path.abspath(__file__))
+if CODE_DIR not in sys.path:
+    sys.path.insert(0, CODE_DIR)
+
+import config  # noqa: E402  (sets thread environment variables before numpy is imported)
+import release  # noqa: F401,E402  (sets config.CODE_RELEASE; config.py stays byte-identical to 4.4.0)
+from config import CONFIG, PATHS, RUNTIME, VERSION  # noqa: E402
+
+LONG_STAGES = ["B", "C1", "C2", "D", "E", "E4", "R"]
+
+
+class _Tee:
+    def __init__(self, stream, fh):
+        self.stream, self.fh = stream, fh
+
+    def write(self, data):
+        try:
+            self.stream.write(data)
+        except Exception:
+            pass
+        try:
+            # progress bars (carriage-return updates of downloads) go to the console only, not into run.log
+            if "\r" in data:
+                data = "\n".join(seg.split("\r")[-1] for seg in data.split("\n"))
+                if not data.strip():
+                    return
+            self.fh.write(data)
+            self.fh.flush()
+        except Exception:
+            pass
+
+    def flush(self):
+        for s in (self.stream, self.fh):
+            try:
+                s.flush()
+            except Exception:
+                pass
+
+    def isatty(self):
+        return False
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=f"ProjectEEG v{VERSION}", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
+    p.add_argument("--check-data", action="store_true")
+    p.add_argument("--check-heldout", action="store_true")
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--fresh", action="store_true")
+    p.add_argument("--report-only", action="store_true")
+    p.add_argument("--workers", default="auto")
+    p.add_argument("--checkpoint-dir", action="append", default=[])
+    p.add_argument("--cache-dir", default=None)
+    p.add_argument("--allow-download", action="store_true")
+    p.add_argument("--run-heldout", action="store_true")
+    p.add_argument("--no-model-cache", action="store_true")
+    p.add_argument("--no-zip", action="store_true")
+    p.add_argument("--stages", default="")
+    p.add_argument("--results-dir", default=None)
+    p.add_argument("--data-dir", default=None, help="folder that contains checkpoints/ (default: ./data)")
+    p.add_argument("--yes", action="store_true", help="do not ask before deleting with --fresh")
+    p.add_argument("--development", action="store_true", help="run the v4.1 development stages instead of the v4.3 study")
+    p.add_argument("--prepare-only", action="store_true")
+    p.add_argument("--skip-heldout", action="append", default=[])
+    p.add_argument("--keep-raw", action="store_true")
+    p.add_argument("--accept-build-errors", action="store_true")
+    p.add_argument("--continue-on-difference", action="store_true")
+    p.add_argument("--v42", action="store_true", help="the v4.2 confirmatory study instead of the v4.3 development study")
+    p.add_argument("--forenzo-dir", default=None, help="folder with the Forenzo2023 subject-1 .mat files (audit)")
+    p.add_argument("--v43", action="store_true", help="the v4.3 development study (finished; kept so its report can be rebuilt)")
+    p.add_argument("--v44-build", action="store_true", help="build pool c (data environment, plan section 3)")
+    p.add_argument("--v44-skip", action="append", default=[], help="NAME[:reason] candidate left out of the build "
+                   "(a declared deviation, recorded in the manifest)")
+    p.add_argument("--allow-other-moabb", action="store_true", help="build with another MOABB/MNE than the plan requires "
+                   "(a declared deviation, recorded in the manifest)")
+    return p.parse_args(argv)
+
+
+def _default_cache_root(data_root):
+    """data/cache, unless the project is inside a OneDrive folder: then a local folder, so OneDrive does not
+    upload gigabytes of cache files while the run is going."""
+    if "onedrive" in os.path.abspath(data_root).lower():
+        base = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".cache")
+        return os.path.join(base, "ProjectEEG", "cache"), True
+    return os.path.join(data_root, "cache"), False
+
+
+def setup_runtime(args):
+    if args.smoke:
+        config.apply_smoke_overrides()
+    results_root = args.results_dir or os.path.join(config.PROJECT_ROOT, "results_smoke" if args.smoke else "results")
+    data_root = os.path.abspath(args.data_dir or os.path.join(config.PROJECT_ROOT, "data"))
+    cache_root, moved = (os.path.abspath(args.cache_dir), False) if args.cache_dir else _default_cache_root(data_root)
+    if args.smoke and not args.cache_dir:
+        cache_root = os.path.join(cache_root, "smoke")
+    config.set_paths(results_root=results_root, data_root=data_root, cache_root=cache_root)
+    RUNTIME["cache_outside_onedrive"] = moved
+    RUNTIME["keep_raw"] = bool(args.keep_raw)
+    if args.smoke:
+        # v4.4: the pool c manifest, pools and build state of a smoke test stay inside results_smoke/
+        PATHS["v44_manifest"] = os.path.join(results_root, "v44_manifest.json")
+        PATHS["v44_pools"] = os.path.join(results_root, "v44_pools.json")
+        PATHS["v44_staging"] = os.path.join(results_root, "poolc_build")
+        if getattr(args, "v44_build", False):
+            PATHS["checkpoints"] = os.path.join(results_root, "poolc_checkpoints")
+        # held-out machinery on stand-ins: MOABB's FakeDataset (random signals, no download) goes through the real
+        # download/build code; its checkpoint and the manifest stay inside results_smoke/
+        config.CONFIG["DATASETS"]["FakeDataset"] = {
+            "enabled": False, "moabb_class": "FakeDataset", "group": "Held-out", "active_tmin": 0.5, "active_tmax": 3.0,
+            "max_sessions": 1,
+            "init_kwargs": {"event_list": ["left_hand", "right_hand"], "n_sessions": 2, "n_runs": 1, "n_subjects": 8,
+                            "channels": list(config.SENSORIMOTOR_21_CHANNELS), "sfreq": 128, "duration": 150, "seed": 42}}
+        RUNTIME["heldout_candidates_override"] = ["FakeDataset"]
+        PATHS["heldout_checkpoints"] = os.path.join(results_root, "heldout_checkpoints")
+        PATHS["heldout_manifest"] = os.path.join(results_root, "heldout_manifest.json")
+        PATHS["v43_pools"] = os.path.join(results_root, "v43_pools.json")
+        RUNTIME["extra_checkpoint_dirs"] = list(RUNTIME.get("extra_checkpoint_dirs", [])) + [PATHS["heldout_checkpoints"]]
+    RUNTIME["allow_download"] = bool(args.allow_download)
+    RUNTIME["model_cache"] = not args.no_model_cache
+    RUNTIME["extra_checkpoint_dirs"] = list(RUNTIME.get("extra_checkpoint_dirs", [])) + [os.path.abspath(d) for d in args.checkpoint_dir]
+    from parallel import auto_workers
+    if str(args.workers).lower() == "auto":
+        n, info = auto_workers(threads_per_worker=CONFIG.get("CPU_THREADS", 4))
+        RUNTIME["workers"], RUNTIME["workers_info"] = n, info
+    else:
+        RUNTIME["workers"], RUNTIME["workers_info"] = max(1, int(args.workers)), {"set_by": "--workers"}
+    if args.fresh and not args.report_only:
+        # results and the two caches; never the held-out download/build state (data/, heldout_build/)
+        targets = [PATHS["results"], PATHS["cov_cache"], PATHS["model_cache"]]
+        if not args.yes and sys.stdin.isatty():
+            ans = input(" --fresh will delete:\n   " + "\n   ".join(targets) + "\n Continue? [y/N] ").strip().lower()
+            if ans not in ("y", "yes"):
+                print(" Cancelled.")
+                sys.exit(1)
+        for t in targets:
+            if os.path.isdir(t):
+                shutil.rmtree(t, ignore_errors=True)
+    config.ensure_dirs()
+
+
+def setup_logging():
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    fh = open(os.path.join(PATHS["logs"], "run.log"), "a", encoding="utf-8")
+    sys.stdout = _Tee(sys.stdout, fh)
+    sys.stderr = _Tee(sys.stderr, fh)
+    logging.basicConfig(filename=os.path.join(PATHS["logs"], "warnings.log"), level=logging.INFO,
+                        format="%(asctime)s [%(levelname)s] %(message)s")
+    import warnings
+    warnings.filterwarnings("ignore")
+    try:
+        import mne
+        mne.set_log_level("WARNING")
+    except Exception:
+        pass
+
+
+def _plan_hash(name="ANALYSIS_PLAN.md"):
+    p = os.path.join(config.PROJECT_ROOT, "docs", name)
+    if not os.path.exists(p):
+        return "missing"
+    import hashlib
+    with open(p, "rb") as fh:
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()[:12]
+
+
+def write_provenance(ctx):
+    env = config.environment_versions()
+    prov = {
+        "version": VERSION, "started": datetime.now().isoformat(timespec="seconds"), "run_id": ctx.run_id,
+        "config_hash": ctx.config_hash, "core_code_hash": ctx.core_code_hash, "code_hash": config.get_code_hash(),
+        "analysis_plan_hash": _plan_hash(),
+        "confirmatory_plan_hash": _plan_hash("CONFIRMATORY_PLAN.md"), "pipeline_hash": config.get_pipeline_hash(),
+        "development_plan_hash": _plan_hash("DEVELOPMENT_PLAN.md"), "v43_settings_hash": config.get_v43_settings_hash(),
+        "v44_plan_hash": config.v44_plan_hash(), "v44_settings_hash": config.get_v44_settings_hash(),
+        "code_release": config.CODE_RELEASE,
+        "code_files": config.code_file_hashes(), "git": config.git_describe(), "environment": env,
+        "runtime": {k: v for k, v in RUNTIME.items()}, "paths": PATHS, "argv": sys.argv,
+        "cpu_count": os.cpu_count(), "machine": platform.machine(),
+    }
+    with open(os.path.join(PATHS["logs"], "provenance.json"), "w", encoding="utf-8") as fh:
+        json.dump(prov, fh, indent=2, default=str)
+    with open(os.path.join(PATHS["logs"], "config_used.json"), "w", encoding="utf-8") as fh:
+        json.dump(CONFIG, fh, indent=2, default=str)
+    lines = [f"# packages used by this run (ProjectEEG {VERSION}, {prov['started']})"]
+    pip_names = {"sklearn": "scikit-learn"}
+    for mod, ver in env.items():
+        if mod in ("python", "platform"):
+            continue
+        lines.append(f"{pip_names.get(mod, mod)}=={ver}" if ver != "not installed" else f"# {mod}: not installed")
+    with open(os.path.join(PATHS["logs"], "requirements_used.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    return prov
+
+
+class StageTimer:
+    def __init__(self):
+        self.rows = []
+        self.path = os.path.join(PATHS["logs"], "stage_timings.csv")
+
+    def run(self, stage, label, fn, ctx, *args, **kwargs):
+        import pandas as pd
+        print("\n" + "=" * 100 + f"\n Stage {stage}: {label}   ({datetime.now().strftime('%H:%M:%S')})\n" + "=" * 100)
+        t0 = time.perf_counter()
+        start = datetime.now().isoformat(timespec="seconds")
+        n_units_before = len(ctx.unit_log)
+        status, result = "ok", None
+        try:
+            result = fn(ctx, *args, **kwargs)
+        except Exception as e:
+            status = f"failed: {type(e).__name__}: {e}"
+            ctx.failures[f"Stage {stage}"] = f"{type(e).__name__}: {e}"
+            traceback.print_exc()
+        secs = time.perf_counter() - t0
+        units = ctx.unit_log[n_units_before:]
+        self.rows.append({"Stage": stage, "Label": label, "Start": start, "Seconds": round(secs, 1), "Minutes": round(secs / 60.0, 2),
+                          "Units_Computed": sum(1 for u in units if u["Status"].startswith("computed")),
+                          "Units_Reloaded": sum(1 for u in units if u["Status"] == "reloaded"),
+                          "Unit_Compute_Minutes": round(sum(float(u.get("Seconds", 0.0) or 0.0) for u in units) / 60.0, 2),
+                          "Status": status})
+        pd.DataFrame(self.rows).to_csv(self.path, index=False)
+        pd.DataFrame(ctx.unit_log).to_csv(os.path.join(PATHS["logs"], "unit_timings.csv"), index=False)
+        print(f" Stage {stage} finished in {secs / 60.0:.1f} min ({status})")
+        return result
+
+
+def print_inventory(inv):
+    print(f"\n {'Dataset':<30} {'Status':<8} {'Subjects':>8} {'Expected':>8} {'Trials':>7} {'Ch':>3} {'Samples':>7} {'Eval min':>8}  File")
+    print(" " + "-" * 120)
+    for r in inv.to_dict("records"):
+        if r.get("Status") == "ok":
+            print(f" {r['Dataset']:<30} {'ok':<8} {int(r['Loaded_N']):>8} {int(r['Expected_N'] or 0):>8} {int(r['Trials']):>7} "
+                  f"{int(r['Channels']):>3} {int(r['Samples']):>7} {int(r.get('Eval_Trials_Min', 0)):>8}  {r['File']}")
+        else:
+            note = str(r.get("Note", ""))
+            note = ("expected file: " + note.split(" was not found")[0]) if " was not found" in note else note[:150]
+            print(f" {r['Dataset']:<30} {r.get('Status', '?'):<8} {'-':>8} {int(r['Expected_N'] or 0):>8}  {note}")
+    if (inv["Status"] != "ok").any():
+        print("\n Folders searched: " + "; ".join([PATHS["checkpoints"]] + RUNTIME.get("extra_checkpoint_dirs", [])))
+        print(" Copy the files with: python tools/import_checkpoints.py \"<old ProjectEEG results folder>\"  (see data/checkpoints/README.txt)")
+
+
+def check_heldout(ctx):
+    import pandas as pd
+    from data_io import heldout_candidates_report
+    from stages import save_table
+    rows = heldout_candidates_report(config.HELDOUT_CANDIDATES, CONFIG["ACTIVE_DATASETS"])
+    df = pd.DataFrame(rows)
+    save_table(df, "A_heldout_candidates", ctx)
+    print(f"\n {'Dataset':<20} {'available':<10} {'subjects':>8} {'left/right':>10} {'eligible so far':>16}  classes / note")
+    print(" " + "-" * 110)
+    for r in rows:
+        print(f" {r['Dataset']:<20} {str(r.get('Available')):<10} {str(r.get('Subjects', '-')):>8} {str(r.get('Left_Right', '-')):>10} "
+              f"{str(r.get('Eligible_So_Far', '-')):>16}  {r.get('Classes', r.get('Note', ''))}")
+    print(f"\n Saved: {os.path.join(PATHS['tables'], 'A_heldout_candidates.csv')} (nothing was downloaded)")
+    return df
+
+
+def zip_results(name):
+    """One zip of the whole results folder (to send back), next to the results folder."""
+    root = PATHS["results"]
+    out = os.path.join(os.path.dirname(root), name)
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for d, _, files in os.walk(root):
+            for f in files:
+                p = os.path.join(d, f)
+                if p.endswith(".tmp"):
+                    continue
+                zf.write(p, os.path.relpath(p, os.path.dirname(root)))
+    return out
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    setup_runtime(args)
+    setup_logging()
+    t_start = time.perf_counter()
+    if args.development or args.check_heldout or (args.check_data and args.v42):
+        return run_development(args, t_start)
+    if args.v44_build:
+        return run_v44_build(args, t_start)
+    if args.check_data and args.v43:
+        return run_v43_check_data()
+    if args.check_data:
+        return run_v44_check_data()
+    if args.v42:
+        return run_confirmatory(args, t_start)
+    if args.v43:
+        return run_v43(args, t_start)
+    return run_v44(args, t_start)
+
+
+def parallel_phase(todo, ctx, timer, workers):
+    """Computes the given units in worker processes; failures are recorded for the stage functions."""
+    import parallel
+    payload = {"config": CONFIG, "paths": dict(PATHS), "runtime": {k: v for k, v in RUNTIME.items() if k != "in_worker"},
+               "sys_path": list(sys.path), "init_hook": os.environ.get("PROJECTEEG_WORKER_INIT_HOOK")}
+    t0 = time.perf_counter()
+    res = parallel.run_units_parallel(todo, workers, payload, ctx.run_id)
+    for key, r in res.items():
+        if r["status"] != "ok":
+            ctx.parallel_failed[key] = (r["error"], bool(r.get("retryable")))
+    timer.rows.append({"Stage": "PAR", "Label": f"parallel phase ({workers} workers)", "Start": "",
+                       "Seconds": round(time.perf_counter() - t0, 1), "Minutes": round((time.perf_counter() - t0) / 60.0, 2),
+                       "Units_Computed": sum(1 for r in res.values() if r["status"] == "ok"), "Units_Reloaded": 0,
+                       "Unit_Compute_Minutes": round(sum(r.get("seconds", 0.0) for r in res.values()) / 60.0, 2),
+                       "Status": "ok" if all(r["status"] == "ok" for r in res.values()) else
+                       f"{sum(1 for r in res.values() if r['status'] != 'ok')} unit(s) failed"})
+    return res
+
+
+def _print_banner(ctx, prov, mode):
+    workers = int(RUNTIME["workers"])
+    print("=" * 100)
+    print(f" ProjectEEG {VERSION} (code release {config.CODE_RELEASE}) | {mode}")
+    plan_h = (prov.get("v44_plan_hash") if "v4.4" in mode else
+              (prov.get("development_plan_hash") if mode_is_v43(mode) else prov["confirmatory_plan_hash"]))
+    print(f" started {prov['started']} | config {ctx.config_hash} | code {prov['code_hash']} | plan "
+          f"{plan_h} | pipeline "
+          f"{prov['pipeline_hash']} | git: {prov['git']}")
+    print(f" results -> {PATHS['results']}")
+    print(f" data    <- {', '.join([PATHS['checkpoints']] + RUNTIME['extra_checkpoint_dirs'])}")
+    print(f" caches  -> {PATHS['cache']}" + ("   (outside OneDrive, so OneDrive does not sync the cache files)" if RUNTIME.get("cache_outside_onedrive") else ""))
+    wi = RUNTIME.get("workers_info", {})
+    mem = wi.get("available_memory_gb")
+    print(f" workers : {workers} x {CONFIG.get('CPU_THREADS', 4)} threads" + (
+        f"   (automatic: {wi.get('logical_cpus')} logical CPUs, {mem:.1f} GB free memory)" if mem else
+        ("   (automatic)" if "logical_cpus" in wi else "   (--workers)")))
+    env = prov["environment"]
+    print(f" python {env['python']} | numpy {env['numpy']} | scipy {env['scipy']} | sklearn {env['sklearn']} | "
+          f"mne {env['mne']} | moabb {env['moabb']} | torch {env['torch']}")
+    print("=" * 100)
+
+
+def mode_is_v43(mode):
+    return "v4.3" in mode or "development study" in mode
+
+
+def _parse_skip(values):
+    out = {}
+    for v in values or []:
+        name, _, reason = str(v).partition(":")
+        if name.strip():
+            out[name.strip()] = reason.strip() or "declared by the user before the evaluation"
+    return out
+
+
+def _sha_ok(path, expected):
+    import heldout
+    return os.path.exists(path) and (not expected or heldout._sha256(path) == expected)
+
+
+def run_confirmatory(args, t_start):
+    import pandas as pd
+    import stages
+    import heldout
+    import confirmatory as cf
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("smoke test (stand-in data, 1 epoch; numbers are NOT results)" if args.smoke else
+            ("report only" if args.report_only else ("held-out preparation only" if args.prepare_only else "confirmatory held-out study")))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    plan_h = heldout.plan_hash()
+    frozen_ok, frozen_rows = config.frozen_pipeline_check()
+    print(f" confirmatory plan hash {plan_h} (frozen: {config.CONFIRMATORY_PLAN_HASH}) | "
+          + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}" for n, a, b in frozen_rows))
+    if not args.smoke and not args.report_only:
+        if plan_h != config.CONFIRMATORY_PLAN_HASH:
+            print("\n STOP: docs/CONFIRMATORY_PLAN.md differs from the frozen plan. Restore the original file (from the v4.2 zip).")
+            return 2
+        if not frozen_ok:
+            print("\n STOP: the evaluation code or its settings differ from v4.1 (see the line above). The confirmatory run "
+                  "must use the unchanged v4.1 pipeline; restore models.py / evaluation.py / config.py from the v4.2 zip.")
+            return 2
+    man, lock = heldout.load_manifest(), None
+    if not args.report_only and not os.environ.get("PROJECTEEG_SKIP_PREFLIGHT"):
+        missing = []
+        for mod, pkg in (("moabb", "moabb==1.7.2"), ("pymatreader", "pymatreader")):
+            try:
+                __import__(mod)
+            except Exception:
+                missing.append(pkg)
+        if missing:
+            print(f"\n STOP: the held-out download/build needs {', '.join(missing)} (MOABB reads some datasets with "
+                  f"pymatreader). Install with:  pip install {' '.join(missing)}   and start the same command again.")
+            return 2
+    if not args.report_only:
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") != "ok":
+            print(f"\n STOP: the development checkpoint of {cf.VERIFY_DATASET} is needed for the verification and was not found "
+                  f"({row.get('Note', '')[:200]}).\n Move the v4.1 data first: python tools/import_checkpoints.py "
+                  "\"..\\ProjectEEG_v4.1\\data\\checkpoints\" --move")
+            return 2
+        v = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)", cf.stage_v_verification, ctx)
+        passed = cf.verification_passed(v)
+        if v is not None and len(v):
+            r = v.iloc[0]
+            print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})"
+                  + ("  - expected in the smoke test (8 subjects, 1 epoch cannot reproduce v4.1)" if args.smoke else ""))
+        if not passed and not args.smoke and not args.continue_on_difference:
+            print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv). Most likely a "
+                  "package version changed since v4.1 (compare logs/requirements_used.txt with v4.1). Send results/logs/run.log "
+                  "and tables/V_verification.csv. To evaluate anyway: add --continue-on-difference (it is recorded in the report).")
+            return 2
+        extra = heldout.smoke_standins(["BNCI2014_001", "Cho2017"]) if args.smoke else None
+        man = timer.run("H", "held-out datasets: eligibility, download and build",
+                        lambda c: heldout.prepare_heldout(_parse_skip(args.skip_heldout), args.accept_build_errors, extra), ctx)
+        heldout.print_manifest(man)
+        if man is None:
+            return 3
+        try:
+            shutil.copy2(PATHS["heldout_manifest"], os.path.join(PATHS["logs"], "heldout_manifest.json"))
+        except Exception:
+            pass
+        if not man.get("complete"):
+            if man.get("stopped"):
+                print(f"\n STOPPED: {man['stopped']}.\n The raw data of finished candidates have already been deleted. Free "
+                      "more disk space (python tools/clean_heldout_downloads.py --development lists the raw data of the "
+                      "development datasets, which v4.2 does not need), or declare that dataset a practical exclusion "
+                      "with --skip-heldout \"NAME:download size\", then run the same command again.")
+            print("\n The held-out preparation is not finished (see the table above and logs/heldout_build.log). Run the same "
+                  "command again to continue; finished subjects are kept. A candidate whose first subject cannot be loaded "
+                  "in two runs is excluded automatically as 'build failed'.")
+            return 3
+        if args.prepare_only:
+            print("\n Held-out preparation finished (--prepare-only). Start the evaluation with: python code/main.py")
+            return 0
+        ok, lock = cf.check_or_write_lock(man, plan_h)
+        if not ok:
+            print(f"\n STOP: a confirmatory evaluation was already started with manifest {lock.get('manifest_hash')} and plan "
+                  f"{lock.get('plan_hash')} ({lock.get('started')}); the current manifest/plan differ. The evaluation runs once.")
+            return 2
+        for name in man.get("included", []):
+            e = man["datasets"][name]
+            path = e.get("checkpoint_path") or os.path.join(heldout.heldout_checkpoint_dir(), str(e.get("checkpoint")))
+            if not _sha_ok(path, e.get("checkpoint_sha256")):
+                print(f"\n STOP: the checkpoint of {name} ({path}) is missing or differs from the manifest.")
+                return 2
+        units = cf.units_g(man)
+        workers = int(RUNTIME["workers"])
+        print(f"\n Evaluation: {len(man.get('included', []))} held-out dataset(s) x {len(CONFIG['HELDOUT']['replicates'])} "
+              f"replicates = {len(units)} units")
+        if workers > 1 and units:
+            todo = [u for u in units if not _marker_matches(ctx, u)]
+            if todo:
+                parallel_phase(todo, ctx, timer, workers)
+        timer.run("G", "held-out evaluation", lambda c: cf.stage_g_collect(c, man), ctx)
+    else:
+        try:
+            with open(cf.lock_path(), "r", encoding="utf-8") as fh:
+                lock = json.load(fh)
+        except Exception:
+            lock = None
+    res = timer.run("G-stats", "confirmatory analysis (plan section 4) and secondary analyses", lambda c: cf.stage_g_stats(c, man), ctx) or {}
+    import figures
+    import report_confirmatory
+    figs = timer.run("FIG", "figures", lambda c: figures.make_confirmatory_figures(), ctx) or []
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "ctx": ctx, "plan_hash": plan_h, "plan_expected": config.CONFIRMATORY_PLAN_HASH,
+            "manifest": man, "lock": lock, "frozen": (frozen_ok, frozen_rows), "total_min": total_min,
+            "continued_on_difference": bool(args.continue_on_difference)}
+    rep_path = timer.run("REPORT", "report", lambda c: report_confirmatory.write_confirmatory_report(info, timer.rows, figs), ctx)
+    zip_path = None
+    if not args.no_zip:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{VERSION}_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min. Report: {rep_path}")
+    conf = stages.load_table("G_confirmatory_tests")
+    if len(conf) and "Decision" in conf.columns:
+        for _, r in conf.iterrows():
+            print(f"   {r['Hypothesis']} {r['Model']:<24} Δ {r['Estimate_pp']:+.2f} pp  one-sided p {r['p_one_sided']:.5f}  -> {r['Decision']}")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see the report and logs/run.log:")
+        for k, v in ctx.failures.items():
+            print(f"   - {k}: {v}")
+    print("=" * 100)
+    return 1 if ctx.failures else 0
+
+
+def run_v43(args, t_start):
+    """The v4.3 development study (docs/DEVELOPMENT_PLAN.md)."""
+    import stages
+    import confirmatory as cf
+    import order_audit as oaud
+    import dev_stages as dst
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.3 smoke test (3 development datasets + 1 stress dataset, 8 subjects, 1 epoch; numbers are NOT results)"
+            if args.smoke else ("v4.3 report only" if args.report_only else "v4.3 development study"))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    plan_h, set_h = config.development_plan_hash(), config.get_v43_settings_hash()
+    frozen_ok, frozen_rows = config.frozen_pipeline_check()
+    print(f" development plan {plan_h} (frozen {config.DEVELOPMENT_PLAN_HASH}) | V43 settings {set_h} (frozen "
+          f"{config.V43_SETTINGS_HASH}) | " + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}"
+                                                       for n, a, b in frozen_rows))
+    if not args.smoke and not args.report_only:
+        if plan_h != config.DEVELOPMENT_PLAN_HASH or set_h != config.V43_SETTINGS_HASH:
+            print("\n STOP: docs/DEVELOPMENT_PLAN.md or CONFIG['V43'] differs from the frozen plan. Restore the original files "
+                  "(from the v4.3 zip).")
+            return 2
+        if not frozen_ok:
+            print("\n STOP: the evaluation code or its settings differ from v4.1 (see the line above). v4.3.1 must use the "
+                  "v4.1 pipeline with only the probability clip added; restore models.py / evaluation.py / config.py "
+                  "from the v4.3.1 zip.")
+            return 2
+    v = CONFIG["V43"]
+    all_ds = list(dict.fromkeys(v["pool_a"] + v["pool_b"] + list(v.get("audited", {}))))
+    pools = None
+    if not args.report_only:
+        files = timer.run("O-1", "data files and SHA-256 of the former held-out checkpoints",
+                          lambda c: _v43_files(c, all_ds), ctx)
+        if not oaud.files_ok(files):
+            bad = files[~files["Status"].isin(["found", "SHA-256 as in v4.2", "same content, other file name"])] \
+                if files is not None and len(files) else None
+            print("\n STOP: data files are missing or differ from v4.2:")
+            if bad is not None:
+                for _, r in bad.iterrows():
+                    print(f"   {r['Dataset']}: {r['Status'][:160]}")
+            print(" Move the data of v4.2 first: python tools/import_checkpoints.py \"..\\ProjectEEG_v4.2\\data\\checkpoints\" --move")
+            return 2
+        pools = timer.run("O-2", "audits: Forenzo2023 events and trial order -> pools (fixed once)",
+                          lambda c: _v43_pools(c, args.forenzo_dir), ctx)
+        if pools is None:
+            print("\n STOP: the audits could not be completed (see above). Pool membership must be fixed before any "
+                  "evaluation. Run the same command again once the cause is fixed; to audit Forenzo2023 from files you "
+                  "already have, add --forenzo-dir \"<folder with Subject01_Session*_LR_MI_R*.mat>\".")
+            return 2
+        print(f"\n Pools: a = {', '.join(pools['pool_a'])}\n        b = {', '.join(pools['pool_b'])}\n"
+              f" CausalTTEA analysis set: {', '.join(pools['cttea_set']) or 'none'} (pool b, descriptive: "
+              f"{', '.join(pools['cttea_descriptive']) or 'none'})")
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)",
+                             cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})"
+                      + ("  - expected in the smoke test" if args.smoke else ""))
+            if not passed and not args.smoke and not args.continue_on_difference:
+                print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv). Most likely "
+                      "a package version changed since v4.2 (compare logs/requirements_used.txt). To evaluate anyway: add "
+                      "--continue-on-difference (it is recorded in the report).")
+                return 2
+        units = dst.units_h(pools, dst.size_info(pools["pool_a"] + pools["pool_b"]))
+        workers = int(RUNTIME["workers"])
+        print(f"\n Evaluation: {len(units)} units (pool a x {len(v['replicates'])} replicates, pool b x "
+              f"{v['replicates_pool_b']})")
+        if workers > 1 and units:
+            todo = [u for u in units if not _marker_matches(ctx, u)]
+            print(f" {len(units) - len(todo)} unit(s) finished earlier")
+            if todo:
+                parallel_phase(todo, ctx, timer, workers)
+        timer.run("H", "evaluation units (protocol S, master ensemble, gate, protocol C, budget, simplified network)",
+                  lambda c: dst.stage_h_collect(c, pools), ctx)
+    else:
+        try:
+            with open(oaud.pools_path(), "r", encoding="utf-8") as fh:
+                pools = json.load(fh)
+        except Exception as e:
+            print(f"\n STOP: {oaud.pools_path()} cannot be read ({e}); --report-only needs a finished run.")
+            return 2
+    s_v41 = stages.load_table("H_S_v41_rows")
+    timer.run("H-R", "reproduction check against v4.1 / v4.2", lambda c: dst.reproduction_check(c, s_v41), ctx)
+    v430 = timer.run("H-C", "v4.3.1: every row of the v4.3.0 run compared with this run",
+                     lambda c: dst.compare_with_v430(c, smoke=bool(args.smoke)), ctx)
+    timer.run("H-L", "label direction check (calibration lateralisation)", lambda c: dst.lateralisation_table(c, s_v41), ctx)
+    con = timer.run("H-S", "analyses (plan section 4)",
+                    lambda c: dst.analyses(c, stages.load_table("H_S_subject_scores"), stages.load_table("H_C_subject_scores"),
+                                           stages.load_table("H_budget_subject_scores"), pools), ctx)
+    dec = timer.run("H-D", "decisions for v4.4 (plan section 5)",
+                    lambda c: dst.decisions(c, con if con is not None else stages.load_table("H_contrasts")), ctx)
+    import dev_figures
+    import dev_report
+    figs = timer.run("FIG", "figures", lambda c: dev_figures.make_dev_figures(), ctx) or []
+    unit_rows = __import__("pandas").DataFrame(ctx.unit_log)
+    cache_stats = {}
+    if len(unit_rows) and "EEGNet_Trained" in unit_rows.columns:
+        cache_stats = {"trained": int(unit_rows["EEGNet_Trained"].fillna(0).sum()),
+                       "hits": int(unit_rows["EEGNet_Reused"].fillna(0).sum())}
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "ctx": ctx, "pools": pools, "plan": (plan_h, config.DEVELOPMENT_PLAN_HASH),
+            "settings": (set_h, config.V43_SETTINGS_HASH), "frozen": (frozen_ok, frozen_rows), "total_min": total_min,
+            "continued_on_difference": bool(args.continue_on_difference)}
+    rep_path = timer.run("REPORT", "report", lambda c: dev_report.write_dev_report(info, timer.rows, figs, cache_stats), ctx)
+    try:
+        shutil.copy2(oaud.pools_path(), os.path.join(PATHS["logs"], "v43_pools.json"))
+    except Exception:
+        pass
+    zip_path = None
+    if not args.no_zip:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min. Report: {rep_path}")
+    if v430 is not None and len(v430) and "Status" in v430.columns:
+        st_counts = v430["Status"].str.replace(r", plus \d+ new row\(s\)", ", plus new rows", regex=True).value_counts()
+        print(" Comparison with the v4.3.0 run (H_v430_comparison.csv): "
+              + "; ".join(f"{k}: {int(n)}" for k, n in st_counts.items()))
+    old_dec = dst.v430_decisions() if not args.smoke else None
+    if dec is not None and len(dec):
+        old_out = dict(zip(old_dec["Decision"], old_dec["Outcome"])) if old_dec is not None and len(old_dec) else {}
+        print(f" Decisions ({config.V431_GOVERNANCE.split('. ')[0]}):")
+        for _, r in dec.iterrows():
+            print(f"   {r['Decision']} {r['Question']}: {r['Outcome']}"
+                  + (f"   [v4.3.0 as run: {old_out.get(r['Decision'], '-')}]" if old_out else ""))
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see the report and logs/run.log:")
+        for k, v_ in ctx.failures.items():
+            print(f"   - {k}: {v_}")
+    print("=" * 100)
+    return 1 if ctx.failures else 0
+
+
+def run_v44_build(args, t_start):
+    """Pool c build in the data environment (docs/CONFIRMATORY_PLAN_V44.md, section 3)."""
+    import poolc
+    if args.smoke:
+        poolc.install_smoke_classes()
+    man, code = poolc.prepare_pool_c(skip=_parse_skip(args.v44_skip), allow_other_moabb=bool(args.allow_other_moabb))
+    print("\n" + "=" * 100)
+    if code == 0:
+        print(" Pool c is complete (data/v44_manifest.json)." + ("" if args.smoke else
+              " Next, in the ANALYSIS environment (the one of v4.3.1):  python code/main.py"))
+    elif code == 1:
+        print(" The build is not finished (see above). Run the same command again; finished steps are kept.")
+    else:
+        print(" The build stopped by a rule of the plan (see above). Send results/logs/poolc_build.log"
+              + (" and data/v44_manifest.json." if man is not None else "."))
+    print("=" * 100)
+    return code
+
+
+def run_v44_check_data():
+    """--check-data: the pool c manifest and its checkpoints, and the BNCI2014_001 checkpoint for Stage V."""
+    import confirm44 as c44
+    import confirmatory as cf
+    from data_io import inventory_row
+    ok, rows, man = c44.check_manifest()
+    for r in rows:
+        print(f"   {str(r.get('Dataset')):<20} {str(r.get('Stratum') or ''):<8} {r.get('Status')}")
+    row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+    print(f"   {cf.VERIFY_DATASET:<20} {'Stage V':<8} {row.get('Status')}")
+    ok = ok and row.get("Status") == "ok"
+    print("\n " + ("ALL DATA FOUND." if ok else "SOMETHING IS MISSING OR DIFFERENT (see above)."))
+    return 0 if ok else 2
+
+
+def run_v44(args, t_start):
+    """The v4.4 confirmatory study on pool c (docs/CONFIRMATORY_PLAN_V44.md), analysis environment."""
+    import stages
+    import confirmatory as cf
+    import confirm44 as c44
+    import dev_stages as dst
+    import report44
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.4 smoke test (stand-in pool c from development datasets, 8 subjects, 1 epoch; numbers are NOT results)"
+            if args.smoke else ("v4.4 report only" if args.report_only else "v4.4 confirmatory study on pool c"))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    frozen_ok, frozen_rows = config.v44_frozen_check()
+    print(" " + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}" for n, a, b in frozen_rows))
+    if not args.smoke and not args.report_only and not frozen_ok:
+        print("\n STOP: code, settings or plans differ from the frozen versions (see the line above). Restore them from the "
+              "v4.4 zip.")
+        return 2
+    if args.smoke:
+        c44.smoke_manifest(["Lee2019_MI", "Cho2017", "Dreyer2023"], ["BNCI2014_001"])
+    res = timer.run("M", "pool c manifest and checkpoint SHA-256", lambda c: c44.check_manifest(), ctx)
+    m_ok, m_rows, man = res if res is not None else (False, [], None)
+    for r in m_rows:
+        print(f"   {str(r.get('Dataset')):<20} {str(r.get('Stratum') or ''):<8} {r.get('Status')}")
+    if not m_ok:
+        print("\n STOP: the pool c data are not complete or differ from the manifest (see above). Run the build in the data "
+              "environment first: python code/main.py --v44-build")
+        return 2
+    # 4.4.2: a declared correction (plan section 10) is evaluated next to the locked analysis, which stays as it was
+    corr = None if args.smoke else c44.correction_info(man)
+    ref = None
+    if corr is not None:
+        ok_c, c_rows, ref = c44.check_correction(man, corr)
+        print(" Declared correction (plan section 10):")
+        for r in c_rows:
+            print(f"   {str(r.get('Dataset')):<20} {r.get('Status')}")
+        if not ok_c:
+            print("\n STOP: the manifest differs from the locked build in more than the declared correction (see above).")
+            return 2
+        if not args.report_only:
+            print(f" The locked analysis' tables, report and figures are kept in {c44.archive_locked_results()}")
+    pools_file = c44.correction_pools_path() if corr is not None else None
+    pools = timer.run("P", "pools, order audit and the H2 set (fixed once)", lambda c: c44.decide_pools(man, c, pools_file), ctx)
+    if pools is None:
+        print("\n STOP: the pools could not be fixed (see above).")
+        return 2
+    timer.run("P-T", "pool tables", lambda c: c44.pool_tables(c, man, pools), ctx)
+    print(f"\n Primary pool: {', '.join(pools['primary']) or 'none'}\n H2 set: {', '.join(pools['h2_set']) or 'none'}\n"
+          f" Stress stratum: {', '.join(pools['stress']) or 'none'}")
+    lock = None
+    if not args.report_only:
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)",
+                             cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})"
+                      + ("  - expected in the smoke test" if args.smoke else ""))
+            if not passed and not args.smoke and not args.continue_on_difference:
+                print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv). Most likely "
+                      "a package version changed (compare logs/requirements_used.txt with the v4.3.1 run).")
+                return 2
+        elif not args.smoke:
+            print(f"\n STOP: the {cf.VERIFY_DATASET} checkpoint for Stage V was not found ({row.get('Note', '')}).")
+            return 2
+        if corr is None:
+            lock_ok, lock = c44.check_or_write_lock(man)
+            if not lock_ok:
+                print(f"\n STOP: results/logs/v44_lock.json was written for manifest {lock.get('manifest_hash')} / plan "
+                      f"{lock.get('plan_hash')}; this run has others. The evaluation of pool c is done once.")
+                return 2
+        else:
+            lock_ok, lock = c44.check_or_write_correction_lock(man, corr, ref)
+            if not lock_ok:
+                print(f"\n STOP: {lock.get('reason') or 'results/logs/v44_lock_v442.json was written for manifest ' + str(lock.get('manifest_hash'))}"
+                      ". The corrected evaluation is done once, on the corrected manifest.")
+                return 2
+        corrected = tuple(corr["datasets"]) if corr is not None else ()
+        units = c44.units_e(pools, dst.size_info(pools["primary"] + pools["stress"]), corrected)
+        workers = int(RUNTIME["workers"])
+        print(f"\n Evaluation: {len(units)} units (primary x {CONFIG['V44']['replicates_primary']} replicates, stress x "
+              f"{CONFIG['V44']['replicates_stress']})")
+        if workers > 1 and units:
+            todo = [u for u in units if not _marker_matches(ctx, u)]
+            print(f" {len(units) - len(todo)} unit(s) finished earlier")
+            if todo:
+                parallel_phase(todo, ctx, timer, workers)
+        timer.run("E", "evaluation units (protocol S, master ensemble, gate, protocol C)",
+                  lambda c: c44.stage_e_collect(c, pools, corrected), ctx)
+    else:
+        lp = c44.correction_lock_path() if corr is not None else c44.lock_path()
+        lock = json.load(open(lp, "r", encoding="utf-8")) if os.path.exists(lp) else None
+    s_long = stages.load_table("V44_S_subject_scores")
+    c_df = stages.load_table("V44_C_subject_scores")
+    tests = timer.run("T", "confirmatory tests H1, H2 (plan section 5)", lambda c: c44.confirmatory_tests(c, s_long, c_df, pools), ctx)
+    if corr is not None and tests is not None:
+        timer.run("T-K", "locked v4.4.0 tests next to the corrected ones (plan section 10)",
+                  lambda c: c44.locked_vs_corrected(c, tests, pools, corr, ref), ctx)
+    timer.run("T-S", "sensitivity analyses (plan 6.5)", lambda c: c44.sensitivity(c, s_long, c_df, pools), ctx)
+    timer.run("T-D", "descriptive analyses (plan 6.1-6.4, 6.8)", lambda c: c44.descriptive(c, s_long, c_df, pools), ctx)
+    timer.run("T-C", "development comparison (plan 6.7)", lambda c: c44.development_comparison(c), ctx)
+    timer.run("T-L", "label direction (plan 6.6)",
+              lambda c: dst.lateralisation_table(c, stages.load_table("V44_S_v41_rows"), table="V44_lateralisation"), ctx)
+    figs = timer.run("FIG", "figures", lambda c: report44.make_figures(), ctx) or []
+    unit_rows = __import__("pandas").DataFrame(ctx.unit_log)
+    cache_stats = {}
+    if len(unit_rows) and "EEGNet_Trained" in unit_rows.columns:
+        cache_stats = {"trained": int(unit_rows["EEGNet_Trained"].fillna(0).sum()),
+                       "hits": int(unit_rows["EEGNet_Reused"].fillna(0).sum())}
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "ctx": ctx, "pools": pools, "manifest": man, "lock": lock, "correction": corr,
+            "frozen": (frozen_ok, frozen_rows), "total_min": total_min,
+            "continued_on_difference": bool(args.continue_on_difference)}
+    rep_path = timer.run("REPORT", "report", lambda c: report44.write_report(info, timer.rows, figs, cache_stats), ctx)
+    for src in (c44.pools_path(), PATHS["v44_manifest"]) + ((pools_file,) if pools_file else ()):
+        try:
+            shutil.copy2(src, os.path.join(PATHS["logs"], os.path.basename(src)))
+        except Exception:
+            pass
+    zip_path = None
+    if not args.no_zip:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min. Report: {rep_path}")
+    if tests is not None and len(tests):
+        for _, r in tests.iterrows():
+            est = f"{r['Estimate_pp']:+.2f} pp" if r.get("Estimate_pp") == r.get("Estimate_pp") else "-"
+            p_ = f", one-sided p {r['p_one_sided']:.5f}" if r.get("p_one_sided") == r.get("p_one_sided") else ""
+            print(f"   {r['Hypothesis']} {r['Model']}: {est} (K {int(r['K_Datasets'])}, N {int(r['N_Subjects'])}{p_}) -> {r['Decision']}")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see the report and logs/run.log:")
+        for k, v_ in ctx.failures.items():
+            print(f"   - {k}: {v_}")
+    print("=" * 100)
+    return 1 if ctx.failures else 0
+
+
+def run_v43_check_data():
+    """--check-data: every dataset of the v4.3 pools is in place; the former held-out files have their v4.2 SHA-256."""
+    import order_audit as oaud
+    v = CONFIG["V43"]
+    names = list(dict.fromkeys(v["pool_a"] + v["pool_b"] + list(v.get("audited", {}))))
+    print(f" Checking {len(names)} datasets in: {', '.join([PATHS['checkpoints']] + RUNTIME['extra_checkpoint_dirs'])}")
+    df = oaud.check_files(names)
+    for _, r in df.iterrows():
+        print(f"   {r['Dataset']:<14} {r['Status'][:110]}")
+    ok = oaud.files_ok(df)
+    print("\n " + ("ALL DATA FOUND." if ok else "SOMETHING IS MISSING OR DIFFERENT (see above). Move the v4.2 data with: "
+                   "python tools/import_checkpoints.py \"..\\ProjectEEG_v4.2\\data\\checkpoints\" --move"))
+    return 0 if ok else 2
+
+
+def _v43_files(ctx, datasets):
+    import order_audit as oaud
+    from stages import save_table
+    df = oaud.check_files(datasets)
+    save_table(df, "H_files", ctx)
+    for _, r in df.iterrows():
+        print(f"   {r['Dataset']:<14} {r['Status'][:100]}")
+    return df
+
+
+def _v43_pools(ctx, forenzo_dir):
+    import order_audit as oaud
+    from stages import save_table
+    try:
+        rec = oaud.decide_pools(forenzo_dir)
+    except oaud.AuditError as e:
+        print(f"\n [audit] {e}")
+        ctx.failures["O-2 audits"] = str(e)
+        return None
+    pools_t, order_t, fz_t = oaud.pool_tables(rec)
+    save_table(pools_t, "H_pools", ctx)
+    save_table(order_t, "H_order_audit", ctx)
+    save_table(fz_t, "H_forenzo_audit", ctx)
+    subj = oaud.subject_order_table()
+    if len(subj):
+        save_table(subj, "H_order_audit_subjects", ctx)
+    return rec
+
+
+def run_development(args, t_start):
+
+    import numpy as np  # noqa: F401
+    import pandas as pd
+    import stages
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = "development stages: " + ("smoke test (8 subjects/dataset, 1 epoch; numbers are NOT results)" if args.smoke else (
+        "report only" if args.report_only else ("check data" if args.check_data else (
+            "check held-out candidates" if args.check_heldout else "full run"))))
+    workers = int(RUNTIME["workers"])
+    print("=" * 100)
+    print(f" ProjectEEG {VERSION} | {mode}")
+    print(f" started {prov['started']} | config {ctx.config_hash} | code {prov['code_hash']} | analysis plan {prov['analysis_plan_hash']} | git: {prov['git']}")
+    print(f" results -> {PATHS['results']}")
+    print(f" data    <- {', '.join([PATHS['checkpoints']] + RUNTIME['extra_checkpoint_dirs'])}")
+    print(f" caches  -> {PATHS['cache']}" + ("   (outside OneDrive, so OneDrive does not sync the cache files)" if RUNTIME.get("cache_outside_onedrive") else ""))
+    wi = RUNTIME.get("workers_info", {})
+    mem = wi.get("available_memory_gb")
+    print(f" workers : {workers} x {CONFIG.get('CPU_THREADS', 4)} threads" + (
+        f"   (automatic: {wi.get('logical_cpus')} logical CPUs, {mem:.1f} GB free memory)" if mem else
+        ("   (automatic)" if "logical_cpus" in wi else "   (--workers)")))
+    env = prov["environment"]
+    print(f" python {env['python']} | numpy {env['numpy']} | scipy {env['scipy']} | sklearn {env['sklearn']} | "
+          f"mne {env['mne']} | moabb {env['moabb']} | torch {env['torch']}")
+    print("=" * 100)
+
+    timer = StageTimer()
+    if args.check_heldout:
+        timer.run("A-H", "held-out candidates (MOABB metadata only)", check_heldout, ctx)
+        return 0
+    if not args.report_only:
+        inv = timer.run("A", "data inventory (file headers)", stages.stage_a_inventory, ctx)
+        if inv is None:
+            return 2
+        print_inventory(inv)
+        bench = inv[inv["Role"] == "benchmark"]
+        missing = bench[bench["Status"] != "ok"]
+        if args.check_data:
+            ctrl_missing = inv[(inv["Role"] != "benchmark") & (inv["Status"] != "ok")]
+            print("\n " + ("ALL BENCHMARK DATA FOUND." if len(missing) == 0 else f"MISSING: {', '.join(missing['Dataset'])}"))
+            if len(ctrl_missing):
+                print(f" Preprocessing-control files missing (Stage E-4 will skip them): {', '.join(ctrl_missing['Dataset'])}")
+            return 0 if len(missing) == 0 else 2
+        if len(missing):
+            print(f"\n Stopping: benchmark data missing for {', '.join(missing['Dataset'])}. Run with --check-data for details.")
+            return 2
+
+        wanted = [s.strip().upper().replace("-", "") for s in args.stages.split(",") if s.strip()]
+        run_stage = (lambda s: (not wanted) or (s in wanted) or (s in ("C1", "C2") and "C" in wanted))
+        info = stages.size_info_from_inventory(inv)
+        if workers > 1:
+            units = []
+            for st_name, builder in stages.UNIT_BUILDERS.items():
+                if st_name == "F" and not args.run_heldout:
+                    continue
+                if st_name == "E4" and not CONFIG["STAGES"].get("run_physionet_preproc_control", True):
+                    continue
+                if st_name == "F" or run_stage(st_name):
+                    units.extend(builder(info))
+            todo = [u for u in units if not _marker_matches(ctx, u)]
+            print(f"\n {len(units)} units in the selected stages, {len(units) - len(todo)} already finished earlier.")
+            if todo:
+                parallel_phase(todo, ctx, timer, workers)
+        if run_stage("B"):
+            timer.run("B", "within-dataset benchmark (7 datasets x 5 models)", stages.stage_b_benchmark, ctx)
+        if run_stage("C1"):
+            timer.run("C-1", "repeated cross-validation", stages.stage_c1_repeated_cv, ctx)
+        if run_stage("C2"):
+            timer.run("C-2", "baselines and component ablations", stages.stage_c2_ablation, ctx)
+        if run_stage("D"):
+            timer.run("D", "calibration-budget curve", stages.stage_d_curve, ctx)
+        if run_stage("E"):
+            timer.run("E", "cross-dataset transfer", stages.stage_e_cross_dataset, ctx)
+        if run_stage("E4") and CONFIG["STAGES"].get("run_physionet_preproc_control", True):
+            timer.run("E-4", "PhysionetMI preprocessing control", stages.stage_e4_preprocessing, ctx)
+        if run_stage("R"):
+            timer.run("R", "reproducibility check (weight cache off)", lambda c: stages.stage_r_reproducibility(c, stages.load_table("B_subject_scores_all")), ctx)
+        if args.run_heldout:
+            timer.run("F", "held-out datasets", stages.stage_f_heldout, ctx)
+
+    # Statistics stages (cheap) always rebuild from the saved tables
+    df_subj, master, df_var = stages.load_stage_b()
+    if len(master):
+        b1 = timer.run("B-1", "meta-analysis (primary)", stages.stage_b1_meta, ctx, master, df_subj)
+        timer.run("B-2", "loss audit", stages.stage_b2_loss_audit, ctx, df_subj)
+        timer.run("B-3", "subject-level model + null calibration", stages.stage_b3_lme, ctx, df_subj, b1)
+        timer.run("B-4", "multiplicity sensitivity", stages.stage_b4_multiplicity, ctx, df_subj, master, b1)
+        timer.run("B-5", "secondary metrics (AUC, Brier)", stages.stage_b5_secondary, ctx, master)
+        timer.run("B-6", "moderators (exploratory)", stages.stage_b6_moderators, ctx, df_subj)
+        timer.run("C-3", "exploratory adaptation variants", stages.stage_c3_variants, ctx, df_var)
+        c1 = stages.load_table("C1_repeated_cv_subject_scores")
+        if len(c1):
+            timer.run("C-1s", "repeated cross-validation summary", stages.summarize_repeated_cv, ctx, df_subj, c1)
+        c2s = stages.load_table("C2_ablation_subject_scores")
+        if len(c2s):
+            timer.run("C-2s", "C-2 references = Stage B models (check)", stages.check_c2_references, ctx, c2s, df_subj)
+
+    unit_rows = pd.DataFrame(ctx.unit_log)
+    cache_stats = {}
+    if len(unit_rows) and "EEGNet_Trained" in unit_rows.columns:
+        cache_stats = {"trained": int(unit_rows["EEGNet_Trained"].fillna(0).sum()), "hits": int(unit_rows["EEGNet_Reused"].fillna(0).sum()),
+                       "seconds_saved": float(unit_rows["EEGNet_Seconds_Saved"].fillna(0).sum()),
+                       "seconds_trained": float(unit_rows["EEGNet_Train_Seconds"].fillna(0).sum())}
+
+    import figures
+    import report
+    figs = timer.run("FIG", "figures", lambda c: figures.make_all_figures(), ctx) or []
+    total_min = (time.perf_counter() - t_start) / 60.0
+    rep_path = timer.run("REPORT", "report", lambda c: report.write_report(c, timer.rows, figs, cache_stats, total_min, mode, prov), ctx)
+
+    zip_path = None
+    if not args.no_zip and not args.check_data:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{VERSION}_development_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min. Report: {rep_path}")
+    if cache_stats:
+        print(f" EEGNet trainings: {cache_stats.get('trained', 0)} computed, {cache_stats.get('hits', 0)} identical ones reused "
+              f"(~{cache_stats.get('seconds_saved', 0.0) / 60.0:.0f} min saved)")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} unit(s) failed; see the report and logs/run.log:")
+        for k, v in ctx.failures.items():
+            print(f"   - {k}: {v}")
+    print("=" * 100)
+    return 1 if ctx.failures else 0
+
+
+def _marker_matches(ctx, u):
+    """True if this unit already has a valid marker (finished in an earlier run)."""
+    import stages
+    marker = os.path.join(PATHS["markers"], f"{stages._safe(u.stage)}__{stages._safe(u.unit)}.json")
+    if not os.path.exists(marker):
+        return False
+    try:
+        with open(marker, "r", encoding="utf-8") as fh:
+            m = json.load(fh)
+        return m.get("key") == ctx.unit_key(u.stage, u.unit, list(u.deps) + [u.fn]) and all(os.path.exists(p) for p in m["files"].values())
+    except Exception:
+        return False
+
+
+if __name__ == "__main__":
+    sys.exit(main())

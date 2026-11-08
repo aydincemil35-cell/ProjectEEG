@@ -1,0 +1,47 @@
+{
+  "manifest_hash": "62ba1f926e96",
+  "plan_hash": "8d3c7986f04d",
+  "settings_hash": "238077c4800b",
+  "locked_manifest": "e7651fe14ccc",
+  "started": "2026-11-08T17:10:38",
+  "code_release": "4.4.2",
+  "corrections": [
+    {
+      "dataset": "Zhou2020",
+      "release": "4.4.2",
+      "reason": "the 4.4.0 build read subjects 4-20 from a NEMAR copy of nm000237 left incomplete by an interrupted download (MOABB trusts any copy that holds data): runs were missing"
+    }
+  ],
+  "locked_lock": {
+    "manifest_hash": "e7651fe14ccc",
+    "plan_hash": "8d3c7986f04d",
+    "settings_hash": "238077c4800b",
+    "started": "2026-11-01T00:13:44",
+    "primary": [
+      "Kumar2024",
+      "Batista2022",
+      "Farabbi2020",
+      "Leeuwis2021",
+      "Pan2023",
+      "Pan2025",
+      "Wang2025",
+      "Zhou2020"
+    ],
+    "stress": [
+      "Alawieh2025"
+    ]
+  },
+  "primary": [
+    "Kumar2024",
+    "Batista2022",
+    "Farabbi2020",
+    "Leeuwis2021",
+    "Pan2023",
+    "Pan2025",
+    "Wang2025",
+    "Zhou2020"
+  ],
+  "stress": [
+    "Alawieh2025"
+  ]
+}

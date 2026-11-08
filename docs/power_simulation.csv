@@ -1,0 +1,25 @@
+Design,True_theta_pp,Tau2,Within_SD_pp,RE_HKSJ,signflip_dataset_weights,signflip_subject_weights
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",1.4,0.25,3.0,0.299,0.8594,0.9396
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",1.4,0.25,4.0,0.1462,0.6726,0.8352
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",1.0,0.25,3.0,0.12,0.6236,0.777
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",1.0,0.25,4.0,0.0512,0.4316,0.61
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",0.7,0.25,3.0,0.0456,0.3908,0.5468
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",0.7,0.25,4.0,0.0148,0.2538,0.3928
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",0.0,0.25,3.0,0.002,0.0494,0.0972
+"K=3: Weibo2014 10, Brandl2020 16, Stieger2021 62 (expected)",0.0,0.25,4.0,0.001,0.0372,0.0704
+K=4: the three above + Chang2025 28 (if it passes the probe),1.4,0.25,3.0,0.6328,0.9476,0.9768
+K=4: the three above + Chang2025 28 (if it passes the probe),1.4,0.25,4.0,0.4366,0.8222,0.9166
+K=4: the three above + Chang2025 28 (if it passes the probe),1.0,0.25,3.0,0.363,0.7666,0.8566
+K=4: the three above + Chang2025 28 (if it passes the probe),1.0,0.25,4.0,0.2192,0.5592,0.6982
+K=4: the three above + Chang2025 28 (if it passes the probe),0.7,0.25,3.0,0.175,0.516,0.632
+K=4: the three above + Chang2025 28 (if it passes the probe),0.7,0.25,4.0,0.0984,0.331,0.4646
+K=4: the three above + Chang2025 28 (if it passes the probe),0.0,0.25,3.0,0.0074,0.0564,0.096
+K=4: the three above + Chang2025 28 (if it passes the probe),0.0,0.25,4.0,0.004,0.04,0.0628
+K=2: without Stieger2021,1.4,0.25,3.0,0.0,0.575,0.603
+K=2: without Stieger2021,1.4,0.25,4.0,0.0,0.3912,0.4102
+K=2: without Stieger2021,1.0,0.25,3.0,0.0,0.3674,0.3812
+K=2: without Stieger2021,1.0,0.25,4.0,0.0,0.2238,0.2402
+K=2: without Stieger2021,0.7,0.25,3.0,0.0,0.2312,0.238
+K=2: without Stieger2021,0.7,0.25,4.0,0.0,0.1564,0.163
+K=2: without Stieger2021,0.0,0.25,3.0,0.0,0.0418,0.0448
+K=2: without Stieger2021,0.0,0.25,4.0,0.0,0.0346,0.036

@@ -1,0 +1,5 @@
+Decision,Question,Criterion_Values,Holds,Outcome,Rule,Config_Hash
+D1,CausalTTEA in the v4.4 system,(a) HKSJ CI lower bound +0.08 pp > 0; (b) losing > 2 pp 8.4% vs gaining > 2 pp 24.7% (smaller),True,adopt CausalTTEA,,e7e05a211535
+D2,simplified EEGNet-DANN,"CI lower bounds ZS -1.54 pp, FT -1.55 pp (margin -0.5 pp)",False,keep the full network,,e7e05a211535
+D3,safety gate (secondary component),"FBCSP: loss share 6.8% -> 4.2%, CI lower bound of gated FT - FT -0.33 pp; TS-LDA: loss share 7.6% -> 5.6%, CI lower bound of gated FT - FT -0.37 pp",True,keep the gate,,e7e05a211535
+D4,single primary hypothesis of v4.4,rule 1 does not apply (C4 prediction interval lower bound -2.34 pp <= -0.5); rule 2 does not apply (S1 master prediction interval lower bound -0.76 pp); highest S1 prediction-interval lower bound: EEGNet-DANN (+0.02 pp),True,the 20 calibration labels improve EEGNet-DANN (superiority),3.0,e7e05a211535

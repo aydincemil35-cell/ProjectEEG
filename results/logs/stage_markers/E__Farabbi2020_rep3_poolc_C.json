@@ -1,0 +1,26 @@
+{
+  "key": "c0fb912a62a70ea9",
+  "files": {
+    "s_v41": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__s_v41.csv",
+    "s_new": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__s_new.csv",
+    "c": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__c.csv",
+    "budget": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__budget.csv",
+    "master_weights": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__master_weights.csv",
+    "master_subject_weights": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__master_subject_weights.csv",
+    "gate": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__gate.csv",
+    "backbone": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__backbone.csv",
+    "hyperparams": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__hyperparams.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.4\\results\\tables\\subject_level\\E__Farabbi2020_rep3_poolc_C__timing.csv"
+  },
+  "seconds": 162.7108589999989,
+  "finished": "2026-11-08T17:56:18",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261108T171945-21336",
+  "model_cache": {
+    "trained": 10,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 124.50133830000777
+  },
+  "process": "main"
+}
