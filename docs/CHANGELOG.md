@@ -1,5 +1,106 @@
 # Changelog
 
+## v4.4.3 (technical fixes; plan section 10; 2026-11-09, after the lock of the corrected analysis)
+
+**What this entry is.** It records the 2026-11-08 run of release 4.4.2 on a reinstalled computer and the technical fixes that run showed.
+- **Why each fix is allowed.** Every change below is a technical fix in the sense of plan section 10 (file handling, environment, logging). None can change the numbers of an included dataset.
+- **What stays the same.** The rules (section 3), outcomes (section 4) and tests (section 5) are unchanged. No unit key changes: core code hash 082256fdf884 and config hash 6327a92b59e8, as in the locked run (`tests/test_release_442.py`). No result is recomputed or overwritten. `config.py`, `data_io.py` and every frozen file are byte-identical to 4.4.2 (`tests/test_frozen.py`).
+- **After the lock.** These changes were made after the lock of the corrected analysis (`results/logs/v44_lock_v442.json`, 2026-11-08 17:10:38).
+  - Two of them change data-preparation code in `poolc.py`: the correction gate and the data-environment check. Plan section 10 asks for such fixes to be logged before the lock. They are logged here, after it.
+  - Both act only on later builds. The pool c build was complete before the lock and is not run again. The corrected analysis was computed by release 4.4.2 and stays as it is.
+
+### The 2026-11-08 run (release 4.4.2)
+
+Sources: the user's account; `results/logs` (run.log, unit_timings.csv, stage_timings.csv, provenance.json, v44_manifest.json); the tables of `ProjectEEG_v4.4.2_results.zip`. Items marked "(user)" are from the account only and could not be checked against a file.
+
+1. **Project location (user).**
+   - The project was in OneDrive\Desktop. Freeing OneDrive space (free plan, 5 GB) deleted the local copies of every project file larger than 300 KB.
+   - The project was restored from a USB backup made before the computer was reset, to `C:\Projeler\ProjectEEG_v4.4`, outside OneDrive.
+2. **Traces of the rejected draft 4.4.2 (user).** The draft had run briefly with `--v44-build` in this folder on 2026-11-01. It had:
+   - rewritten `data/v44_manifest.json`: Zhou2020 'pending', manifest edf94f7f98a3, and a record of 20 complete subjects written without a build;
+   - deleted the three Zhou2020 stage markers;
+   - left a copy `checkpoint_v3_4_Zhou2020_sensorimotor_21_6a8ba3abc6_locked_v440.npz`.
+
+   Before the released 4.4.2 was started, the user:
+   - restored `data/v44_manifest.json` from `results/logs/v44_manifest.json`, byte-identical to `reference/v4.4.0` (e7651fe14ccc);
+   - restored the three markers from `ProjectEEG_v4.4.0_results.zip`;
+   - deleted the extra .npz after checking that both files had the locked SHA-256 (cf27fde6...b266);
+   - kept the draft's manifest in `_draft442_backup/` with a README;
+   - left the logs (run.log, poolc_build.log) untouched.
+3. **Environments rebuilt.**
+   - **Analysis environment:** Anaconda 2025.12-2 base (user) with mne 1.12.1, moabb 1.7.2, torch 2.14.0+cpu and pymatreader added by pip. The run recorded Python 3.13.9, numpy 2.3.5, scipy 1.16.3, scikit-learn 1.7.2, pandas 2.3.3 and matplotlib 3.10.6.
+   - `test_release_442` and `test_frozen` passed (user). Stage V: equal within 1e-9, largest difference 1.1e-16.
+   - **Data environment:** the manifest recorded Python 3.11.18, MOABB commit bed9f0fa1b9c, MNE 1.13.2, numpy 2.4.6, scipy 1.17.1, pandas 3.1.0, scikit-learn 1.9.1, pymatreader 1.3.2, mne_bids 0.20.0 and h5py 3.16.0. A first installation had brought pandas 3.1.1 (user); the build ran with 3.1.0.
+   - **Not rerun:** the data-environment check (Weibo2014, Brandl2020). The manifest recorded it as passed (2026-10-30), with no record of the environment it ran in. Fixed below.
+4. **Build.**
+   - The reset had deleted the partial NEMAR copy, so the whole of nm000237 (77 GB) was downloaded (user).
+   - The correction started at 14:58:24 and was done at 17:06:02.
+   - Zhou2020 now has 20 subjects and 2425 trials (locked build: 16 subjects, 1705 trials), checkpoint SHA-256 0e32a42a...e2d9.
+   - Manifest 62ba1f926e96, "pool c complete". The 148.1 GB downloaded were deleted (user).
+5. **Analysis.**
+   - The first start ran Stage V (3.6 min) and wrote the corrected lock at 17:10:38. It was then interrupted (terminal closed) and resumed at 17:19:50.
+   - Stage E computed 25 units and reloaded none (147.9 min). The 22 units of the seven other datasets should have been reloaded from the locked run.
+   - **Cause (found for 4.4.3 from the records).** The markers of the locked run list their output files by absolute path under `C:\Users\aydin\OneDrive\Desktop\ProjectEEG_v4.4\`. After the move these paths do not exist, and `stages.run_unit` recomputed the units without a word.
+   - **Not the cause:**
+     - the unit keys: all 26 keys of the locked run equal the keys of this run;
+     - the deleted %LOCALAPPDATA% cache: it holds model weights and covariances, and whether a unit is reloaded depends only on its marker and its output files.
+   - **Consequence.** The 22 units were recomputed from the data, and their results equal the locked run exactly. Without Zhou2020, the largest absolute difference is 0.0 in V44_S_subject_scores (3672 rows), V44_C_subject_scores (1596), V44_S_subject_outcomes (1368), V44_C_subject_outcomes (604) and V44_contrasts_by_dataset (204). This is an independent reproduction of the locked numbers on a reinstalled computer.
+6. **Results.** The declared correction was defined before this analysis: `poolc.CORRECTIONS` in release 4.4.2 (2026-11-02); the build started it at 14:58:24; the corrected lock was written at 17:10:38, before Stage E. Both analyses are reported side by side (`V44_locked_vs_corrected.csv`). The locked analysis (`reference/v4.4.0`, `results/locked_v440`) is not overwritten.
+
+   | Analysis | H1, EEGNet-DANN FT - ZS | H2, master ensemble CausalTTEA - static |
+   |---|---|---|
+   | v4.4.0, locked (K 8, N 160 / K 7, N 140) | +0.49 pp [+0.08, +0.90], p 0.0082, rejected | +0.90 pp [+0.38, +1.41], p 0.0003, rejected |
+   | 4.4.2, corrected (K 8, N 164 / K 7, N 144) | +0.30 pp [-0.10, +0.70], p 0.0742, not rejected | +0.96 pp [+0.45, +1.47], not tested (H1 not rejected), descriptive |
+
+   - Zhou2020's mean H1 contrast went from +0.62 pp (n 16) to -0.94 pp (n 20).
+   - H1 without Zhou2020 (sensitivity, not a test): +0.47 pp [+0.03, +0.91].
+7. **Repository (user).** The project is in a private GitHub repository, tag v4.4.2. `.gitattributes` holds `* -text` (no line-ending conversion, so file hashes stay as they are). `.gitignore` keeps out data/, __pycache__/, *.zip, run.log and warnings.log. Both files are now part of the release.
+
+### Technical fixes
+
+Each fix is a technical fix (plan section 10) and cannot change the numbers of an included dataset.
+
+- **Unit markers survive a moved project folder** (`stages.py`, `main.py`).
+  - A marker now also lists its output files by name (`file_names`).
+  - A listed path that does not exist is looked up by its file name in `results/tables/subject_level`, where every unit writes its outputs. Older markers (absolute paths only) are read the same way. Markers are never rewritten.
+  - The unit key and its computation are unchanged; `stages.py` is not a core module.
+  - Every unit now says why it was computed rather than reloaded, in the column `Reason` of `logs/unit_timings.csv` and in the marker (`computed_because`):
+    - no marker;
+    - marker key differs (and whether the config hash changed);
+    - outputs missing (with the first missing file);
+    - marker unreadable;
+    - `--fresh`.
+  - A marker that exists but cannot be used is announced as `[recompute]`.
+  - The run-time section of the report counts the reloaded and computed units and their reasons. This applies to reports written by later runs; the 4.4.2 report is not rewritten.
+- **The declared correction is decided on the manifest as found** (`poolc.correction_gate`, before the build writes anything).
+  - **Locked manifest:** its content gives e7651fe14ccc and it holds the locked Zhou2020 checkpoint. The correction starts, and `data/v44_manifest_v440.json` is now a byte copy of the file as found (before 4.4.3 it was copied after the build had already rewritten the file).
+  - **A manifest that records the correction** (started, done or not needed) is left alone.
+  - **No earlier build of the dataset:** the build records "not needed". The analysis reads only corrections that are "done", so it is unaffected.
+  - **Any other state stops the build (exit 2) with an explicit message, and no file is changed.** This covers an earlier build of the dataset in a manifest that is not the locked one, as the draft left it, and a manifest whose content does not give its recorded hash. The message names the locked hash, the hash found, the checkpoints, the traces found, and how to restore the locked manifest. Before 4.4.3 such a manifest was passed over without a word, and `v44_manifest_v440.json` was not written.
+- **The data-environment check knows the environment it ran in** (`poolc.env_check_due`, `--recheck-env`).
+  - A passed check now records a fingerprint:
+    - Python and package versions;
+    - the MOABB commit;
+    - the Windows build number (not `platform.platform()`, which Python 3.11 labels "Windows-10" and Python 3.13 "Windows-11" on the same build);
+    - a hash of the computer's name, never the name itself.
+  - The check is repeated when any of these differs, or with `--recheck-env`. The earlier record is kept in `env_check_history`.
+  - A passed record without a fingerprint (all records before 4.4.3, including the current manifest) is not repeated, but every build prints an explicit warning that names `--recheck-env`.
+  - `env_check` is not part of the manifest hash, so a repeated check changes neither the manifest hash nor the lock.
+- **Environment locks.**
+  - `requirements_analysis_lock.txt` holds the exact versions recorded by the 2026-11-08 run. `requirements_data_env_lock.txt` holds the versions recorded in the manifest, with MOABB from the archive of the pinned commit.
+  - `tools/freeze_environment.py` writes the complete package list of either environment to `docs/environments/` and prints every difference from the lock file.
+  - The analysis run notes package versions that differ from the lock file (in `provenance.json`, `lock_differences`). The note does not stop the run: Stage V decides.
+  - README: "Installing from scratch (Windows)".
+  - Not covered by the lock files: psutil, joblib and, in the analysis environment, pymatreader (the run did not record them), and the dependencies the pinned packages pull in. The freeze tool writes them down.
+- **OneDrive** (`main.py`). Every run prints an explicit warning when the project, data, results or cache folder lies inside OneDrive. The run continues. `RUNTIME["project_in_onedrive"]` records it in `provenance.json`.
+- **Git.** `.gitattributes` (`* -text`) and `.gitignore` (data/, __pycache__/, *.zip, run.log, warnings.log) are part of the release.
+- **Tests.**
+  - New: `tests/test_release_443.py` covers markers after a move, the correction gate in all four states, the data-environment fingerprint, the OneDrive warning and the lock files.
+  - `tests/run_synthetic_v44.py` now moves the whole project folder after the second run and checks that every finished unit is reloaded by file name and none is computed. This is the 2026-11-08 situation end to end.
+  - `test_release_442.py` accepts release 4.4.3; its core and config hash checks are unchanged.
+  - In `test_poolc_build.py`, the simulated 4.4.0 build runs without a declared correction, as 4.4.0 had none.
+- **Release number** 4.4.3 (`code/release.py`).
+
 ## v4.4.2 (declared correction of Zhou2020; plan section 10; 2026-11-02, after the locked v4.4.0 analysis)
 
 **Why.**

@@ -24,6 +24,8 @@ Options:
     --cache-dir PATH               caches (default: data/cache, or a local folder outside OneDrive)
     --checkpoint-dir PATH          also look for checkpoint_*.npz files in PATH
     --no-model-cache, --no-zip, --results-dir PATH, --data-dir PATH, --fresh, --yes
+    --v44-build mode only: --recheck-env (repeat the data-environment check of plan 3.2; 4.4.3), --v44-skip,
+                                   --allow-other-moabb
     v4.2 mode only: --skip-heldout NAME[:reason], --accept-build-errors, --prepare-only, --check-heldout
     Development mode only: --stages B,C1,C2,D,E,E4,R, --allow-download, --run-heldout
 """
@@ -113,7 +115,39 @@ def parse_args(argv=None):
                    "(a declared deviation, recorded in the manifest)")
     p.add_argument("--allow-other-moabb", action="store_true", help="build with another MOABB/MNE than the plan requires "
                    "(a declared deviation, recorded in the manifest)")
+    p.add_argument("--recheck-env", action="store_true", help="with --v44-build: repeat the data-environment check of "
+                   "plan 3.2 even if it is recorded as passed (4.4.3)")
     return p.parse_args(argv)
+
+
+def onedrive_paths():
+    """4.4.3: the project, data, results and cache folders that lie inside a OneDrive folder."""
+    seen = []
+    for what, path in (("project", config.PROJECT_ROOT), ("data", PATHS.get("data")), ("results", PATHS.get("results")),
+                       ("cache", PATHS.get("cache"))):
+        if path and "onedrive" in os.path.abspath(str(path)).lower():
+            seen.append((what, os.path.abspath(str(path))))
+    return seen
+
+
+def warn_onedrive():
+    """4.4.3: an explicit warning (the run continues) when a project folder is inside OneDrive. OneDrive may keep only
+    online copies of files, delete local copies when space is freed, and upload gigabytes during a run. On 2026-11-08
+    freeing OneDrive space deleted every local file larger than 300 KB of the project."""
+    seen = onedrive_paths()
+    RUNTIME["project_in_onedrive"] = bool(seen)
+    if not seen:
+        return False
+    print("!" * 100)
+    print(" WARNING: these folders are inside OneDrive:")
+    for what, path in seen:
+        print(f"   {what:<8} {path}")
+    print(" OneDrive can replace local files by online-only copies, delete them when it frees space, and upload gigabytes")
+    print(" during a run; on 2026-11-08 freeing OneDrive space deleted the project's local files larger than 300 KB.")
+    print(" Move the project to a local folder outside OneDrive (for example C:\\Projeler\\, README 'Installing from")
+    print(" scratch'). This run continues.")
+    print("!" * 100)
+    return True
 
 
 def _default_cache_root(data_root):
@@ -207,8 +241,35 @@ def _plan_hash(name="ANALYSIS_PLAN.md"):
         return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()[:12]
 
 
+def lock_differences(env, lock_name="requirements_analysis_lock.txt"):
+    """4.4.3: {package: (lock version, installed version)} for the packages the run records whose version differs from
+    the analysis-environment lock file. A difference is reported, not refused: Stage V decides whether the pipeline
+    still reproduces v4.1."""
+    import re
+    path = os.path.join(config.PROJECT_ROOT, lock_name)
+    if not os.path.exists(path):
+        return {}
+    pins = {}
+    for line in open(path, encoding="utf-8"):
+        m = re.match(r"^([A-Za-z0-9_.\-]+)==([^\s;#]+)", line.strip())
+        if m:
+            pins[m.group(1).lower().replace("_", "-")] = m.group(2)
+    names = {"sklearn": "scikit-learn"}
+    out = {}
+    for mod, ver in env.items():
+        pin = pins.get(names.get(mod, mod).lower())
+        if pin is not None and str(ver) != pin:
+            out[names.get(mod, mod)] = (pin, str(ver))
+    return out
+
+
 def write_provenance(ctx):
     env = config.environment_versions()
+    lock_diff = lock_differences(env)
+    if lock_diff:
+        print(" NOTE: package versions differ from requirements_analysis_lock.txt (4.4.3; Stage V checks the results):")
+        for pkg, (want, have) in sorted(lock_diff.items()):
+            print(f"   {pkg:<14} lock {want:<14} installed {have}")
     prov = {
         "version": VERSION, "started": datetime.now().isoformat(timespec="seconds"), "run_id": ctx.run_id,
         "config_hash": ctx.config_hash, "core_code_hash": ctx.core_code_hash, "code_hash": config.get_code_hash(),
@@ -220,6 +281,7 @@ def write_provenance(ctx):
         "code_files": config.code_file_hashes(), "git": config.git_describe(), "environment": env,
         "runtime": {k: v for k, v in RUNTIME.items()}, "paths": PATHS, "argv": sys.argv,
         "cpu_count": os.cpu_count(), "machine": platform.machine(),
+        "lock_differences": lock_diff,
     }
     with open(os.path.join(PATHS["logs"], "provenance.json"), "w", encoding="utf-8") as fh:
         json.dump(prov, fh, indent=2, default=str)
@@ -317,6 +379,7 @@ def main(argv=None):
     args = parse_args(argv)
     setup_runtime(args)
     setup_logging()
+    warn_onedrive()
     t_start = time.perf_counter()
     if args.development or args.check_heldout or (args.check_data and args.v42):
         return run_development(args, t_start)
@@ -675,7 +738,8 @@ def run_v44_build(args, t_start):
     import poolc
     if args.smoke:
         poolc.install_smoke_classes()
-    man, code = poolc.prepare_pool_c(skip=_parse_skip(args.v44_skip), allow_other_moabb=bool(args.allow_other_moabb))
+    man, code = poolc.prepare_pool_c(skip=_parse_skip(args.v44_skip), allow_other_moabb=bool(args.allow_other_moabb),
+                                     recheck_env=bool(args.recheck_env))
     print("\n" + "=" * 100)
     if code == 0:
         print(" Pool c is complete (data/v44_manifest.json)." + ("" if args.smoke else
@@ -818,6 +882,8 @@ def run_v44(args, t_start):
     if len(unit_rows) and "EEGNet_Trained" in unit_rows.columns:
         cache_stats = {"trained": int(unit_rows["EEGNet_Trained"].fillna(0).sum()),
                        "hits": int(unit_rows["EEGNet_Reused"].fillna(0).sum())}
+    if len(unit_rows) and "Status" in unit_rows.columns:     # 4.4.3: why units were computed rather than reloaded
+        cache_stats["unit_rows"] = unit_rows
     total_min = (time.perf_counter() - t_start) / 60.0
     info = {"mode": mode, "prov": prov, "ctx": ctx, "pools": pools, "manifest": man, "lock": lock, "correction": corr,
             "frozen": (frozen_ok, frozen_rows), "total_min": total_min,
@@ -1032,13 +1098,9 @@ def run_development(args, t_start):
 def _marker_matches(ctx, u):
     """True if this unit already has a valid marker (finished in an earlier run)."""
     import stages
-    marker = os.path.join(PATHS["markers"], f"{stages._safe(u.stage)}__{stages._safe(u.unit)}.json")
-    if not os.path.exists(marker):
-        return False
     try:
-        with open(marker, "r", encoding="utf-8") as fh:
-            m = json.load(fh)
-        return m.get("key") == ctx.unit_key(u.stage, u.unit, list(u.deps) + [u.fn]) and all(os.path.exists(p) for p in m["files"].values())
+        state, _, _, _ = stages.marker_state(ctx, u.stage, u.unit, list(u.deps) + [u.fn])
+        return state == "match"
     except Exception:
         return False
 

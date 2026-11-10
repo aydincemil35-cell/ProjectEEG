@@ -290,9 +290,25 @@ def section_timing(d, timer_rows, cache_stats):
     d.h1("9. Run time")
     d.table(pd.DataFrame(timer_rows), [("Stage", "Stage", 8, "s"), ("What", "Label", 60, "s"), ("min", "Minutes", 7, ".1f"),
                                        ("Status", "Status", 20, "s")])
-    if cache_stats:
+    if cache_stats and "trained" in cache_stats:
         d.bullet(f"EEGNet trainings: {cache_stats.get('trained', 0)} computed, {cache_stats.get('hits', 0)} identical ones reused "
                  "from the weight cache.")
+    ur = (cache_stats or {}).get("unit_rows")
+    if ur is not None and len(ur):
+        # 4.4.3: every unit says whether it was reloaded or computed, and why (logs/unit_timings.csv, column Reason)
+        ur = ur.copy()
+        ur["Reason"] = ur["Reason"].fillna("").astype(str) if "Reason" in ur.columns else ""
+        n_rel = int((ur["Status"] == "reloaded").sum())
+        n_comp = int(ur["Status"].astype(str).str.startswith("computed").sum())
+        assert n_rel + n_comp == len(ur), (n_rel, n_comp, len(ur))
+        d.bullet(f"Units: {n_rel} reloaded from earlier markers, {n_comp} computed in this run (logs/unit_timings.csv).")
+        why = ur[ur["Status"].astype(str).str.startswith("computed")]["Reason"].replace("", "not recorded (release before 4.4.3)")
+        for reason, n in why.value_counts().items():
+            d.bullet(f"  computed because: {reason} - {int(n)} unit(s)")
+        moved = ur[(ur["Status"] == "reloaded") & ur["Reason"].str.startswith("outputs found by file name")]
+        if len(moved):
+            d.bullet(f"  {len(moved)} reloaded unit(s) were found by file name: their markers were written in another "
+                     "project folder.")
 
 
 def write_report(info, timer_rows, figs, cache_stats):

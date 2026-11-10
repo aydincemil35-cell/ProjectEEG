@@ -83,6 +83,34 @@ def write_all(data_dir):
     return man
 
 
+def v44_mode(entry):
+    """From release 4.5.0 on, the default mode of main.py is the v4.5 study and the v4.4 study needs --v44."""
+    return ["--v44"] if hasattr(entry.parse_args([]), "v44") else []
+
+
+def check_moved_folder(entry, tmp, workers):
+    """4.4.3: the whole project folder is moved, as on 2026-11-08 (OneDrive\\Desktop -> C:\\Projeler). The markers still
+    hold the old absolute paths; every finished unit must be reloaded (found by file name), none computed."""
+    import pandas as pd
+    moved = tmp + "_moved"
+    os.rename(tmp, moved)
+    try:
+        d, r = os.path.join(moved, "data"), os.path.join(moved, "results")
+        argv = ["--data-dir", d, "--results-dir", r, "--yes", "--workers", str(workers), "--no-zip", "--continue-on-difference"]
+        rc = entry.main(argv + v44_mode(entry))
+        assert rc == 0, rc
+        ul = pd.read_csv(os.path.join(r, "logs", "unit_timings.csv"))
+        e = ul[ul["Stage"].isin(["V", "E"])]
+        assert len(e) and (e["Status"] == "reloaded").all(), e[["Stage", "Unit", "Status", "Reason"]]
+        assert e["Reason"].fillna("").str.startswith("outputs found by file name").all(), e["Reason"].tolist()
+        n = len(e)
+    finally:
+        os.rename(moved, tmp)
+    config.set_paths(results_root=os.path.join(tmp, "results"), data_root=os.path.join(tmp, "data"),
+                     cache_root=os.path.join(tmp, "data", "cache"))
+    return {"moved_folder_all_reloaded": n}
+
+
 def main():
     keep = "--keep" in sys.argv
     smoke = "--smoke" in sys.argv
@@ -106,12 +134,14 @@ def main():
     argv = ["--data-dir", data_dir, "--results-dir", res_dir, "--yes", "--workers", str(workers), "--no-zip",
             "--continue-on-difference"]
     argv += ["--smoke"] if smoke else []
+    argv += v44_mode(entry)
     rc = entry.main(argv)
     print(f" first run exit code {rc}")
     rc2 = entry.main(argv)
     print(f" resume run exit code {rc2}")
     checks = check_outputs(res_dir, data_dir, smoke)
     if not smoke:
+        checks.update(check_moved_folder(entry, tmp, workers))
         # a changed manifest after the lock: the evaluation is refused
         mp = os.path.join(data_dir, "v44_manifest.json")
         locked_copy = os.path.join(tmp, "locked_manifest.json")

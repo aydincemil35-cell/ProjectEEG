@@ -1,0 +1,22 @@
+# ProjectEEG analysis environment - exact versions (release 4.4.3).
+# Source: the 2026-11-08 run of release 4.4.2 on the reinstalled computer (results/logs/provenance.json and
+# requirements_used.txt), whose results equalled the locked v4.4.0 run exactly (docs/CHANGELOG.md, 4.4.3).
+#
+# Base: Anaconda Distribution 2025.12-2 (Windows, 64-bit), conda environment "base", Python 3.13.9.
+#   (The installer version is as reported by the user; the run recorded Python 3.13.9.)
+# Then, in the Anaconda Prompt:   conda activate base
+#                                 python -m pip install -r requirements_analysis_lock.txt
+# Packages that already have these versions in the Anaconda base are left as they are.
+#
+# Not recorded by the run (taken from the Anaconda base or installed without a pinned version): psutil, joblib,
+# pymatreader. tools/freeze_environment.py writes the complete list of this environment (docs/environments/).
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.3.5
+scipy==1.16.3
+scikit-learn==1.7.2
+pandas==2.3.3
+matplotlib==3.10.6
+mne==1.12.1
+moabb==1.7.2
+torch==2.14.0+cpu
+pymatreader

@@ -1,4 +1,4 @@
-# Same environment as ProjectEEG v4.2. Versions used by your run are written to results/logs/requirements_used.txt
+# Analysis environment, loose list (as v4.3.1). Exact versions: requirements_analysis_lock.txt (release 4.4.3).
 numpy
 scipy
 scikit-learn

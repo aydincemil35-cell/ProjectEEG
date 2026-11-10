@@ -1,5 +1,5 @@
 data/
 __pycache__/
 *.zip
-results/logs/run.log
-results/logs/warnings.log
+run.log
+warnings.log

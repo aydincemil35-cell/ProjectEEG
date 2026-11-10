@@ -29,11 +29,11 @@ def main():
     assert core == LOCKED_CORE_CODE_HASH, f"core code hash {core} != {LOCKED_CORE_CODE_HASH}: a core module changed"
     assert config.get_config_hash() == LOCKED_CONFIG_HASH, config.get_config_hash()
     print(f" 1. unit keys as in the locked run: core code {core}, config {config.get_config_hash()}")
-    assert release.CODE_RELEASE == "4.4.2" and config.CODE_RELEASE == "4.4.2", (release.CODE_RELEASE, config.CODE_RELEASE)
+    assert release.CODE_RELEASE == config.CODE_RELEASE and release.CODE_RELEASE in ("4.4.2", "4.4.3"), (release.CODE_RELEASE, config.CODE_RELEASE)   # 4.4.3 keeps the 4.4.2 core
     import poolc
     import report44
-    assert poolc.CODE_RELEASE == report44.CODE_RELEASE == "4.4.2"
-    print(" 2. code release 4.4.2 from code/release.py")
+    assert poolc.CODE_RELEASE == report44.CODE_RELEASE == release.CODE_RELEASE
+    print(f" 2. code release {release.CODE_RELEASE} from code/release.py (the 4.4.2 core is unchanged)")
     ref = poolc.locked_reference_manifest()
     assert ref is not None and ref["manifest_hash"] == "e7651fe14ccc", ref and ref.get("manifest_hash")
     assert poolc.CORRECTIONS["Zhou2020"]["locked_manifest"] == ref["manifest_hash"]

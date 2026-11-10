@@ -1,8 +1,14 @@
-Tests (run from the ProjectEEG_v4.3 folder; they need numpy/scipy/sklearn/pandas/matplotlib; torch/mne/moabb can be
+Tests (run from the project folder; they need numpy/scipy/sklearn/pandas/matplotlib; torch/mne/moabb can be
 absent - the held-out build test brings its own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
                                            4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3 and v4.4 plan and
                                            settings hashes; no later module reaches the frozen code
+  python tests/test_release_442.py         4.4.2: core code hash and config hash equal the locked v4.4.0 run (unit keys
+                                           unchanged); reference/v4.4.0 manifest gives its hash
+  python tests/test_release_443.py         4.4.3: markers written in another folder are reloaded by file name (key and marker
+                                           unchanged), reasons for recomputing; the declared correction on a locked, draft,
+                                           fresh or recorded manifest; data-environment fingerprint and --recheck-env;
+                                           OneDrive warning; lock files; .gitattributes / .gitignore
   python tests/test_poolc_build.py         v4.4 pool c build on fake MOABB/MNE: environment and data-environment checks
                                            (a failure stops before any candidate is read), discovery, declared exclusions,
                                            probe rules, event audit, trial-duration rule, strata, subject/dataset rules,
@@ -11,7 +17,8 @@ absent - the held-out build test brings its own fake MNE/MOABB modules):
                                            the v4.4 analysis end to end on a synthetic pool c: manifest and SHA-256, H2 set
                                            from the order audit, Stage V, lock (a changed manifest is refused), units,
                                            resume, v4.1 rows equal a direct call, H1/H2 estimates, p-values and decisions
-                                           recomputed, sensitivity, report, figures
+                                           recomputed, sensitivity, report, figures; 4.4.3: the whole project folder moved
+                                           -> every finished unit reloaded by file name, none computed
   python tests/test_probability_clip.py    4.3.1: a probability of 1.0000000119 no longer stops a fold; in-range
                                            probabilities give exactly the v4.1 scores; the clip is the only change to
                                            evaluation.py; ensemble.mix output in [0, 1]

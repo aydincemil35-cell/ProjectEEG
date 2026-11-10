@@ -265,6 +265,45 @@ def environment():
     return env
 
 
+FINGERPRINT_KEYS = ("python", "numpy", "scipy", "pandas", "sklearn", "mne", "pymatreader", "mne_bids", "h5py")
+
+
+def env_fingerprint(env):
+    """4.4.3: what the data-environment check depends on - package versions, the MOABB commit, the operating system
+    build and a hash of the computer's name. platform.platform() is not used: Python 3.11 labels Windows 11 as
+    'Windows-10' and Python 3.13 as 'Windows-11' on the same build. The computer's name is stored only as a hash."""
+    fp = {k: env.get(k) for k in FINGERPRINT_KEYS}
+    fp["moabb_commit"] = (env.get("moabb") or {}).get("commit")
+    fp["os"] = f"{platform.system()} {platform.version()}"
+    fp["machine"] = hashlib.sha256(f"{platform.node()}|{platform.machine()}".encode()).hexdigest()[:12]
+    return fp
+
+
+def env_check_due(man, fp_now, recheck=False):
+    """4.4.3 (technical fix, plan section 10). Returns (due, reason). The check of plan 3.2 runs when it has not passed,
+    when --recheck-env asks for it, or when the environment differs from the one its passed record was made in.
+    A passed record made before 4.4.3 has no environment record: the check is then not repeated, with an explicit
+    warning (before 4.4.3 nothing was said)."""
+    rec = man.get("env_check", {}) or {}
+    if rec.get("status") != "passed":
+        return True, f"not passed yet (status {rec.get('status')})"
+    if recheck:
+        return True, "requested with --recheck-env"
+    fp_rec = rec.get("fingerprint")
+    if fp_rec is None:
+        _log(f"WARNING: the data-environment check (plan 3.2) is recorded as passed on {rec.get('checked', 'an earlier date')}"
+             " without a record of the environment it ran in (release before 4.4.3), so this build cannot tell whether")
+        _log("  this environment or computer is the same. It is NOT repeated. If anything changed (a new installation, other")
+        _log("  package versions, another computer), run the same command with --recheck-env: it rebuilds subjects 1-2 of")
+        _log("  Weibo2014 and Brandl2020 and compares them with the v4.2 checkpoints (a small download).")
+        return False, "passed (no environment record; not repeated, see the warning)"
+    diff = [f"{k} {fp_rec.get(k)} -> {fp_now.get(k)}" for k in sorted(set(fp_rec) | set(fp_now))
+            if fp_rec.get(k) != fp_now.get(k)]
+    if diff:
+        return True, "the environment differs from the one of the passed check: " + "; ".join(diff)
+    return False, "passed in this environment"
+
+
 def environment_check(env=None):
     """Plan 3.1. Returns (ok, rows of (what, required, found, ok))."""
     env = env or environment()
@@ -966,7 +1005,7 @@ def env_check(man):
     errors = [r for r in rows if r["Status"] == "ERROR"]
     failed = [r for r in rows if r["Status"] == "FAILED"]
     status = "passed" if rows and not errors and not failed else ("error" if errors and not failed else "failed")
-    man["env_check"] = {"status": status, "rows": rows, "checked": _now()}
+    man["env_check"] = {"status": status, "rows": rows, "checked": _now(), "fingerprint": env_fingerprint(environment())}
     try:
         import pandas as pd
         from stages import save_table
@@ -1065,30 +1104,120 @@ def locked_reference_manifest():
     return m
 
 
-def start_corrections(man):
-    """Declared corrections (CORRECTIONS, plan section 10). Each starts once, and only while the manifest still holds the
-    build of that dataset that the locked v4.4.0 analysis used (same checkpoint SHA-256 as reference/v4.4.0). It keeps a
-    copy of that manifest (data/v44_manifest_v440.json), moves the locked checkpoint to data/checkpoints/locked_v440/
-    (the rebuilt checkpoint has the same file name), resets the dataset's subjects and records the correction in the
-    manifest. A later run never starts it again."""
-    started = {c.get("dataset") for c in man.get("corrections", [])}
-    ref = None
+_INITIAL_ENTRY_KEYS = ("status", "stage", "reason", "role")
+
+
+def _build_trace(man, name):
+    """What an earlier build of this dataset left (empty list = none): manifest fields beyond the initial ones, subject
+    records in its staging status file, subject files in its staging folder."""
+    trace = []
+    e = man.get("datasets", {}).get(name) or {}
+    if e.get("status") in FINAL:
+        trace.append(f"manifest status '{e.get('status')}'")
+    if e.get("checkpoint_sha256"):
+        trace.append(f"checkpoint SHA-256 {str(e['checkpoint_sha256'])[:8]}...")
+    other = sorted(k for k, v in e.items() if k not in _INITIAL_ENTRY_KEYS and v not in (None, "", [], {}))
+    if other:
+        trace.append("manifest fields " + ", ".join(other[:6]) + (" ..." if len(other) > 6 else ""))
+    cand = Cand(name)
+    if cand.state.get("subjects"):
+        trace.append(f"{len(cand.state['subjects'])} subject record(s) in {os.path.relpath(cand.status_path, config.PROJECT_ROOT)}")
+    if os.path.isdir(cand.dir) and any(f.endswith(".npz") for f in os.listdir(cand.dir)):
+        trace.append("subject files in " + os.path.relpath(cand.dir, config.PROJECT_ROOT))
+    return trace
+
+
+def locked_manifest_copy_path():
+    return os.path.join(os.path.dirname(manifest_path()), "v44_manifest_v440.json")
+
+
+def correction_gate(man):
+    """4.4.3 (technical fix, plan section 10): decides, BEFORE the build changes data/v44_manifest.json, how each
+    declared correction (CORRECTIONS) applies to the manifest as it was found. Returns (ok, {dataset: kind}):
+      'recorded'  the manifest already records the correction (started, done or not needed): nothing to decide;
+      'locked'    the manifest is the one of the locked v4.4.0 analysis (its content gives the locked hash) and holds the
+                  locked build of the dataset: the correction starts; data/v44_manifest_v440.json is kept now, a byte
+                  copy of the file as found;
+      'fresh'     no earlier build of the dataset in this manifest or its staging folder: it is built from the deposit
+                  with the corrected code, and the manifest records that no correction was needed.
+    Any other state (an earlier build of the dataset in a manifest that is not the locked one, e.g. one left by a draft)
+    stops the build with an explicit message (ok False); nothing is written. Before 4.4.3 such a state was passed over
+    without a word and data/v44_manifest_v440.json was not written."""
+    plan = {}
+    recorded = {c.get("dataset") for c in man.get("corrections", [])}
     for name, c in CORRECTIONS.items():
-        if name in started or name not in man.get("datasets", {}):
+        if name in recorded:
+            plan[name] = "recorded"
             continue
-        if ref is None:
-            ref = locked_reference_manifest() or {}
+        trace = _build_trace(man, name)
+        if not trace:
+            plan[name] = "fresh"
+            continue
+        try:
+            ref = locked_reference_manifest()
+        except RuntimeError as ex:
+            _log(f"STOP: {ex}")
+            return False, plan
+        if ref is None or ref.get("manifest_hash") != c["locked_manifest"]:
+            _log(f"STOP: {name} has an earlier build in data/v44_manifest.json, but reference/v4.4.0/v44_manifest.json is "
+                 f"missing or is not the locked manifest {c['locked_manifest']}, so the declared correction cannot be "
+                 "checked. Restore the reference folder from the release zip. Nothing was changed.")
+            return False, plan
         r = ref.get("datasets", {}).get(name, {})
-        if ref.get("manifest_hash") != c["locked_manifest"] or not r.get("checkpoint_sha256"):
-            _log(f"{name}: declared correction not started - reference/v4.4.0/v44_manifest.json is missing or is not the "
-                 f"locked manifest {c['locked_manifest']}")
+        recorded_hash, content_hash = man.get("manifest_hash"), manifest_hash(man)
+        if recorded_hash == content_hash == c["locked_manifest"] and e_sha(man, name) == r.get("checkpoint_sha256"):
+            keep = locked_manifest_copy_path()
+            if not os.path.exists(keep):
+                shutil.copy2(manifest_path(), keep)
+            kept = _load_json(keep, {})
+            if manifest_hash(kept) != c["locked_manifest"]:
+                _log(f"STOP: data/v44_manifest_v440.json exists but is not the locked manifest {c['locked_manifest']} "
+                     f"(its content gives {manifest_hash(kept)}). Move it away and run again. Nothing else was changed.")
+                return False, plan
+            plan[name] = "locked"
             continue
+        _log("STOP: data/v44_manifest.json is not the manifest of the locked v4.4.0 analysis and does not record the "
+             f"declared correction of {name} ({c['release']}).")
+        _log(f"  {'locked manifest':<22}{c['locked_manifest']} (reference/v4.4.0/v44_manifest.json)")
+        _log(f"  {'this manifest':<22}recorded hash {recorded_hash}, its content gives {content_hash}")
+        _log(f"  {name + ' checkpoint':<22}here {str(e_sha(man, name))[:12]}, locked {str(r.get('checkpoint_sha256'))[:12]}")
+        _log(f"  {'earlier build traces':<22}{'; '.join(trace)}")
+        _log("  The build cannot tell whether this is the locked build, a corrected one or one left by a draft release.")
+        _log("  To correct the locked build: copy reference/v4.4.0/v44_manifest.json to data/v44_manifest.json (it is the")
+        _log("  file the locked analysis used; results/logs/v44_manifest.json of the 4.4.0 results zip is the same file),")
+        _log(f"  then run the same command again. Nothing was changed by this run.")
+        return False, plan
+    return True, plan
+
+
+def e_sha(man, name):
+    return (man.get("datasets", {}).get(name) or {}).get("checkpoint_sha256")
+
+
+def start_corrections(man, plan):
+    """Declared corrections (CORRECTIONS, plan section 10), as decided by correction_gate before the manifest was
+    changed. 'locked': moves the locked checkpoint to data/checkpoints/locked_v440/ (the rebuilt checkpoint has the same
+    file name), resets the dataset's subjects and records the correction in the manifest. 'fresh': records that no
+    correction was needed (4.4.3). A later run never starts either again."""
+    ref = None
+    for name, kind in plan.items():
+        c = CORRECTIONS[name]
+        if kind == "fresh":
+            if name not in man.get("datasets", {}):
+                continue                     # not a candidate of this build: nothing to record
+            man.setdefault("corrections", []).append({
+                "dataset": name, "release": CODE_RELEASE, "status": "not needed", "decided": _now(),
+                "reason": f"no earlier build of {name} in this manifest: built from the deposit with the corrected build "
+                          f"code (the correction {c['release']} applies to the locked v4.4.0 build only)"})
+            write_manifest(man)
+            _log(f"{name}: no earlier build in this manifest - built from the deposit with the corrected code; the "
+                 f"declared correction {c['release']} is recorded as not needed")
+            continue
+        if kind != "locked":
+            continue
+        ref = ref or locked_reference_manifest()
+        r = ref["datasets"][name]
         e = man["datasets"][name]
-        if e.get("checkpoint_sha256") != r["checkpoint_sha256"]:
-            continue        # not the locked build (e.g. a new build elsewhere): nothing to correct
-        rec_path = os.path.join(os.path.dirname(manifest_path()), "v44_manifest_v440.json")
-        if not os.path.exists(rec_path) and man.get("manifest_hash") == c["locked_manifest"]:
-            shutil.copy2(manifest_path(), rec_path)
         old = os.path.join(PATHS["checkpoints"], str(r.get("checkpoint")))
         kept = os.path.join(PATHS["checkpoints"], "locked_v440", os.path.basename(old))
         if os.path.isfile(old) and _sha256(old) == r["checkpoint_sha256"]:
@@ -1108,12 +1237,14 @@ def start_corrections(man):
             "locked_manifest": c["locked_manifest"], "locked_checkpoint": r.get("checkpoint"),
             "locked_checkpoint_sha256": r["checkpoint_sha256"],
             "locked_checkpoint_kept": os.path.relpath(kept, PATHS["checkpoints"]) if os.path.exists(kept) else None,
+            "locked_manifest_kept": os.path.basename(locked_manifest_copy_path()),
             "locked_subjects_included": r.get("subjects_included"), "locked_subjects_excluded": r.get("subjects_excluded"),
             "locked_trials": r.get("trials")})
         e.update({"status": "pending", "stage": "build", "error": ""})
         write_manifest(man)
         _log(f"{name}: declared correction {c['release']} started (plan section 10): {c['reason']}. The locked checkpoint "
-             f"is kept in data/checkpoints/locked_v440; every subject is rebuilt from a checked copy")
+             f"is kept in data/checkpoints/locked_v440 and the locked manifest in data/v44_manifest_v440.json; every "
+             "subject is rebuilt from a checked copy")
 
 
 def finish_correction(man, name):
@@ -1442,7 +1573,7 @@ def init_manifest():
             "env_check": {"status": "pending"}}
 
 
-def prepare_pool_c(skip=None, allow_other_moabb=False):
+def prepare_pool_c(skip=None, allow_other_moabb=False, recheck_env=False):
     """Steps 1-5. Returns (manifest, exit code): 0 complete, 1 something left to do (run again), 2 stopped by a rule."""
     smoke = bool(RUNTIME.get("smoke"))
     env = environment()
@@ -1467,6 +1598,12 @@ def prepare_pool_c(skip=None, allow_other_moabb=False):
         _log("STOP: the v4.4 plan or its settings differ from the frozen version; restore them from the v4.4 zip.")
         return None, 2
     man = load_manifest() or init_manifest()
+    # 4.4.3: the declared corrections are decided on the manifest as found, before anything changes it
+    corr_plan = {}
+    if not smoke:
+        ok_corr, corr_plan = correction_gate(man)
+        if not ok_corr:
+            return None, 2
     man["environment"] = env
     man["environment_ok"] = bool(ok_env)
     if not ok_env and allow_other_moabb:
@@ -1478,7 +1615,13 @@ def prepare_pool_c(skip=None, allow_other_moabb=False):
     # 2. data-environment check
     if smoke:
         man["env_check"] = {"status": "not run (smoke test)", "rows": []}
-    elif man.get("env_check", {}).get("status") != "passed":
+    else:
+        due, why = env_check_due(man, env_fingerprint(env), recheck_env)
+        _log(f"data-environment check (plan 3.2): {why}")
+        if due and man.get("env_check", {}).get("status") == "passed":
+            man.setdefault("env_check_history", []).append(man["env_check"])     # the earlier passed record is kept
+            man["env_check"] = {"status": "pending", "reason": why}
+    if not smoke and man.get("env_check", {}).get("status") != "passed":
         _log("data-environment check (plan 3.2): rebuilding subjects 1-2 of Weibo2014 and Brandl2020 ...")
         try:
             status = env_check(man)
@@ -1512,7 +1655,7 @@ def prepare_pool_c(skip=None, allow_other_moabb=False):
     write_manifest(man)
     # 4.4.2: declared corrections (plan section 10), started once on the locked build
     if not smoke:
-        start_corrections(man)
+        start_corrections(man, corr_plan)
     # 4. candidates, one after the other
     code = 0
     for name, role in order:

@@ -1,3 +1,4 @@
+# Loose list. Exact versions of the 2026-11-08 build: requirements_data_env_lock.txt (release 4.4.3).
 # Data environment of ProjectEEG v4.4 (pool c build only; docs/CONFIRMATORY_PLAN_V44.md, section 3.1).
 # MOABB pinned to commit bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 of its develop branch (2026-10-29, version 1.8.0),
 # installed from GitHub's archive of that commit (no git needed). MNE as that commit requires.

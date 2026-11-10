@@ -92,30 +92,81 @@ def _cache_stats():
         return {}
 
 
+def _file_name(path):
+    """Last part of a path written on any system (a marker written on Windows holds backslashes)."""
+    return [p for p in str(path).replace("\\", "/").split("/") if p][-1]
+
+
+def resolve_marker_files(m):
+    """{table: path} for the outputs a marker lists, or (None, reason). Release 4.4.3: a marker written before 4.4.3
+    holds absolute paths, which no longer exist after the project folder is moved (the 2026-11-08 run recomputed every
+    unit for this reason). A path that does not exist is looked up by its file name in results/tables/subject_level,
+    where every unit writes its outputs. The marker itself is not changed."""
+    files, moved, missing = {}, 0, []
+    for name, path in (m.get("files") or {}).items():
+        if os.path.exists(path):
+            files[name] = path
+            continue
+        alt = os.path.join(PATHS["subject_tables"], m.get("file_names", {}).get(name) or _file_name(path))
+        if os.path.exists(alt):
+            files[name] = alt
+            moved += 1
+        else:
+            missing.append(_file_name(path))
+    if missing:
+        return None, f"outputs missing: {len(missing)} of {len(m.get('files') or {})} files (first: {missing[0]})"
+    return files, ("outputs found by file name in results/tables/subject_level (marker written in another folder)"
+                   if moved else "")
+
+
+def marker_state(ctx, stage, unit, fn_objs, key=None):
+    """(state, marker, files, reason) of a unit's marker. state: 'match' (outputs can be reloaded), 'absent',
+    'fresh' (--fresh), 'key differs', 'outputs missing' or 'unreadable'."""
+    key = key or ctx.unit_key(stage, unit, list(fn_objs))
+    path = os.path.join(PATHS["markers"], f"{_safe(stage)}__{_safe(unit)}.json")
+    if not os.path.exists(path):
+        return "absent", None, None, "no marker (not computed before)"
+    if ctx.fresh:
+        return "fresh", None, None, "--fresh"
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            m = json.load(fh)
+    except Exception as e:
+        return "unreadable", None, None, f"marker unreadable ({type(e).__name__})"
+    if m.get("key") != key:
+        diff = [what for what, mine in (("config", ctx.config_hash),) if m.get("config_hash") not in (None, mine)]
+        return "key differs", m, None, ("marker key differs: " + (", ".join(diff) + " hash changed" if diff else
+                                                                    "the code of the unit, the core modules or the version changed"))
+    files, why = resolve_marker_files(m)
+    if files is None:
+        return "outputs missing", m, None, why
+    return "match", m, files, why
+
+
 def run_unit(ctx, stage, unit, fn, fn_objs, *args, **kwargs):
     """Runs fn(*args, **kwargs) -> {table_name: DataFrame}, or reloads its saved output if a matching
-    marker exists. Outputs go to results/tables/subject_level/<stage>__<unit>__<table>.csv."""
+    marker exists. Outputs go to results/tables/subject_level/<stage>__<unit>__<table>.csv. The reason a unit is
+    computed rather than reloaded goes to the 'Reason' column of logs/unit_timings.csv (release 4.4.3)."""
     key = ctx.unit_key(stage, unit, list(fn_objs) + [fn])
     marker = os.path.join(PATHS["markers"], f"{_safe(stage)}__{_safe(unit)}.json")
-    if os.path.exists(marker) and not ctx.fresh:
-        try:
-            with open(marker, "r", encoding="utf-8") as fh:
-                m = json.load(fh)
-            if m.get("key") == key and all(os.path.exists(p) for p in m["files"].values()):
-                out = {name: read_csv_safe(path) for name, path in m["files"].items()}
-                this_run = m.get("run_id") == ctx.run_id
-                if not this_run:
-                    print(f" [resume] {stage} / {unit}: finished earlier ({m.get('seconds', 0.0) / 60.0:.1f} min), outputs reloaded")
-                ctx.unit_log.append({"Stage": stage, "Unit": unit, "Status": "computed (worker)" if this_run else "reloaded",
-                                     "Seconds": float(m.get("seconds", np.nan)) if this_run else 0.0,
-                                     "Original_Seconds": m.get("seconds", np.nan),
-                                     "EEGNet_Trained": m.get("model_cache", {}).get("trained", np.nan) if this_run else 0,
-                                     "EEGNet_Reused": m.get("model_cache", {}).get("hits", np.nan) if this_run else 0,
-                                     "EEGNet_Train_Seconds": m.get("model_cache", {}).get("seconds_trained", np.nan) if this_run else 0.0,
-                                     "EEGNet_Seconds_Saved": m.get("model_cache", {}).get("seconds_saved", np.nan) if this_run else 0.0})
-                return out
-        except Exception:
-            pass
+    state, m, files, why = marker_state(ctx, stage, unit, None, key=key)
+    if state == "match":
+        out = {name: read_csv_safe(path) for name, path in files.items()}
+        this_run = m.get("run_id") == ctx.run_id
+        if not this_run:
+            print(f" [resume] {stage} / {unit}: finished earlier ({m.get('seconds', 0.0) / 60.0:.1f} min), outputs reloaded"
+                  + (f" ({why})" if why else ""))
+        ctx.unit_log.append({"Stage": stage, "Unit": unit, "Status": "computed (worker)" if this_run else "reloaded",
+                             "Seconds": float(m.get("seconds", np.nan)) if this_run else 0.0,
+                             "Original_Seconds": m.get("seconds", np.nan),
+                             "EEGNet_Trained": m.get("model_cache", {}).get("trained", np.nan) if this_run else 0,
+                             "EEGNet_Reused": m.get("model_cache", {}).get("hits", np.nan) if this_run else 0,
+                             "EEGNet_Train_Seconds": m.get("model_cache", {}).get("seconds_trained", np.nan) if this_run else 0.0,
+                             "EEGNet_Seconds_Saved": m.get("model_cache", {}).get("seconds_saved", np.nan) if this_run else 0.0,
+                             "Reason": m.get("computed_because", "") if this_run else why})
+        return out
+    if state in ("key differs", "outputs missing", "unreadable"):
+        print(f" [recompute] {stage} / {unit}: a marker exists but cannot be used - {why}")
     if (stage, unit) in ctx.parallel_failed:
         err, retryable = ctx.parallel_failed[(stage, unit)]
         if not retryable:
@@ -135,13 +186,15 @@ def run_unit(ctx, stage, unit, fn, fn_objs, *args, **kwargs):
         files[name] = path
     tmp = f"{marker}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump({"key": key, "files": files, "seconds": secs, "finished": datetime.now().isoformat(timespec="seconds"),
+        json.dump({"key": key, "files": files, "file_names": {n: os.path.basename(p) for n, p in files.items()},
+                   "seconds": secs, "finished": datetime.now().isoformat(timespec="seconds"),
                    "config_hash": ctx.config_hash, "run_id": ctx.run_id, "model_cache": delta,
-                   "process": "worker" if RUNTIME.get("in_worker") else "main"}, fh, indent=2)
+                   "process": "worker" if RUNTIME.get("in_worker") else "main", "computed_because": why}, fh, indent=2)
     os.replace(tmp, marker)
     ctx.unit_log.append({"Stage": stage, "Unit": unit, "Status": "computed", "Seconds": secs, "Original_Seconds": secs,
                          "EEGNet_Trained": delta.get("trained", 0), "EEGNet_Reused": delta.get("hits", 0),
-                         "EEGNet_Train_Seconds": delta.get("seconds_trained", 0.0), "EEGNet_Seconds_Saved": delta.get("seconds_saved", 0.0)})
+                         "EEGNet_Train_Seconds": delta.get("seconds_trained", 0.0), "EEGNet_Seconds_Saved": delta.get("seconds_saved", 0.0),
+                         "Reason": why})
     return out
 
 

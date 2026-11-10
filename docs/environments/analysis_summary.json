@@ -1,0 +1,12 @@
+{
+  "environment": "analysis",
+  "written": "2026-11-10T12:42:16",
+  "python": "3.13.9",
+  "os": "Windows 10.0.26300",
+  "conda_env": "base",
+  "n_packages": 428,
+  "lock_file": "requirements_analysis_lock.txt",
+  "lock_pins": 8,
+  "differences_from_lock": {},
+  "conda_list_written": true
+}

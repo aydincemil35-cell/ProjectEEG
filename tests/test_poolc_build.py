@@ -292,8 +292,9 @@ def test_zhou_correction():
     tmp, poolc = _setup("corr")
     write_reference(poolc)
     skip = _skip_all_but("Kumar2024", "Zhou2020")
-    # A. 4.4.0 behaviour (no store check) on a copy left incomplete by an interrupted download
+    # A. 4.4.0 behaviour (no store check, no declared correction) on a copy left incomplete by an interrupted download
     poolc.STORE_CHECK = set()
+    poolc.CORRECTIONS = {}
     drop = ([f"S02/session_1/run_{r:02d}.npz" for r in (5, 6)] + [f"S03/session_1/run_{r:02d}.npz" for r in range(1, 7)]
             + [f"S04/session_1/run_{r:02d}.npz" for r in range(1, 5)])
     fm.write_store("Zhou2020", drop=drop)
