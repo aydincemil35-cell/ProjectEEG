@@ -84,6 +84,7 @@ class _Base:
         self.paradigm = sp["paradigm"]
         self.code = sp.get("code", self.NAME)
         self.nemar_id = (sp.get("nemar_tree") or {}).get("nemar_id")
+        self.n_sessions = int((sp.get("nemar_tree") or {}).get("sessions", sp.get("sessions", 2)))
 
     def _dir(self):
         return os.path.join(ROOT["path"], "mne_data", f"MNE-{self.NAME.lower()}-data")
@@ -177,8 +178,12 @@ class _Base:
         read are skipped."""
         nt = self.spec.get("nemar_tree")
         if not nt:
+            # release 4.6.0: optional 'sessions' (default 2, as before), 'sessions_by_subject' and 'trials2_by_subject'
+            # (left/right trials of the sessions after the first)
             n = int(self.spec["trials_by_subject"].get(sub, self.spec["trials"]))
-            return [("0", [("0", n)]), ("1", [("0", n)])]
+            n2 = int(self.spec.get("trials2_by_subject", {}).get(sub, n))
+            n_ses = int(self.spec.get("sessions_by_subject", {}).get(sub, self.spec.get("sessions", 2)))
+            return [(str(k), [("0", n if k == 0 else n2)]) for k in range(n_ses)]
         subj = os.path.join(self._dir(), f"S{sub:02d}")
         out = []
         sess = sorted(d for d in os.listdir(subj) if os.path.isdir(os.path.join(subj, d))) if os.path.isdir(subj) else []

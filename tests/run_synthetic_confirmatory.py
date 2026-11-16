@@ -78,7 +78,7 @@ def main():
         write_heldout(data_dir)
     import main as entry
     argv = ["--data-dir", data_dir, "--results-dir", res_dir, "--yes", "--workers", str(workers), "--no-zip",
-            "--continue-on-difference"] + (["--smoke"] if smoke else [])
+            "--continue-on-difference", "--v42"] + (["--smoke"] if smoke else [])     # 4.6.0: the default mode is no longer v4.2
     rc = entry.main(argv)
     print(f" first run exit code {rc}")
     rc2 = entry.main(argv)

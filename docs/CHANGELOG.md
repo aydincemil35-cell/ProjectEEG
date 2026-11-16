@@ -1,5 +1,41 @@
 # Changelog
 
+## v4.6.0 (2026-11-15: the v4.6 confirmatory study on session 2 of pool c)
+
+The user accepted the v4.6 design on 2026-11-15 (system FBCSP + TSMNet + EEGNet-DANN, protocol Carry_CTTEA, H1
+non-inferiority then H2 superiority, Ma2022 included with its session 1 built new, the Part A ensemble descriptive only,
+sessions 3+ not used). The plan was written and frozen before any later session of pool c and before any of Ma2022 was
+downloaded. No frozen file, plan, settings, amendment, addendum or Part B implementation file changes (frozen check: 23 rows
+equal; `cross_session.py` 76d07db090 is now frozen as part of the system).
+
+- **Plan** `docs/CONFIRMATORY_PLAN_V46.md` (hash 58f94cddb375) with its settings `code/v46_settings.py` (settings hash
+  99ca66ec14ad; both in `FROZEN_PLAN_HASH`, `FROZEN_SETTINGS_HASH`). The different-day documentation of all seven datasets was checked against the MOABB docstrings at
+  the pinned commit and the original deposits before the freeze. Correction to the design note of 2026-11-15: its power
+  table assumed a dataset-level sign-flip test; the plan uses the v4.4 test (subject-level flips, datasets fixed), as the
+  note's analysis rule says, and its power table replaces the earlier one.
+- **Data (`code/build46.py`, `main.py --v46-import`, `--v46-build`).** Import of the corrected v4.4 manifest (hash
+  62ba1f926e96), the six session-1 checkpoints (SHA-256) and the Stage V checkpoint. Build: metadata, probe (channels equal to
+  the checkpoint's, session labels "0"/"1", the v4.4 event audit and trial-duration rule on session 2), both sessions per
+  subject in one MOABB call, S1 reproduction of the v4.4 checkpoint for every subject, Zhou2020's NEMAR copy completed and
+  sessions 1 and 2 audited, S2/S3/S4, subject and dataset rules, Ma2022's session-1 checkpoint with the v4.4 rules, O2 runs
+  test and the test set. A stop is per dataset (exit code 2, the others go on) and is not rebuilt automatically.
+- **Analysis (`code/unit46.py`, `run46.py`, `analysis46.py`, `report46.py`, `main.py --v46`).** The v4.5 frozen evaluation and
+  cross-session functions plus the Part B TSMNet functions as called in 4.5.5; the system and the comparator ensemble; H1/H2
+  with the v4.4 sign-flip test, HKSJ and prediction intervals beside them; sensitivity, contrasts X1-X6, harm, system
+  against comparator, development comparison.
+- **From the code reviews** (outside frozen files): TSMNet diagnostics per fold (output-layer row norms, M1; smallest
+  eigenvalue of the SPD matrices, L2, also a completeness check); completeness gate with finite Brier score, no duplicates
+  and no NaN (L5); a failed import stops the run (L6); `--report-only` needs the lock and never writes it (L8); harm shares
+  after rounding to 1e-9 pp (R2); block length and runs-test z per subject (4.5.3 review, L6). Not taken: Z1-Z4 and the
+  `cross_session.py` items L1/L2 (they change frozen files); the Part B items L1, L3, L4 (frozen implementation; L4 is
+  stated in the plan).
+- **Tests:** `tests/test_v46_build.py` (build on fake MOABB, import), `tests/test_v46_analysis.py` (settings, tests, fixed
+  sequence, harm rounding, completeness gate), `tests/run_synthetic_v46.py` (end to end on synthetic data, also `--smoke`).
+  `tests/fake_moabb44.py` gained optional session counts per dataset and subject (default behaviour unchanged).
+  `tests/run_synthetic_confirmatory.py` now passes `--v42`: it had failed since release 4.5.0, when the default mode became
+  v4.5 (found by the 4.6.0 release check; test only, no code change).
+- **Not tested here:** real MOABB downloads of the later sessions and the real networks (no torch in this workspace).
+
 ## v4.5.5 (2026-11-14: v4.5 Part B, TSMNet and EEG-SimpleConv)
 
 Part A (release 4.5.4) was run, locked and reported on 2026-11-14 (`claude/ProjectEEG_v4.5_RESULTS_AND_V46_OPTIONS.md` in the project notes). The user decided on 2026-11-14 to run Part B before v4.6, as the plan says, with TSMNet as a candidate to replace TS-LDA and its own causal domain normalisation. Nothing of Part A changes: no frozen file, plan, settings, amendment or Part A unit key (the inputs of the 9 Part A unit keys are identical to 4.5.4, checked in this workspace).

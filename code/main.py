@@ -129,6 +129,12 @@ def parse_args(argv=None):
                    "(a declared deviation, recorded in the manifest)")
     p.add_argument("--recheck-env", action="store_true", help="with --v44-build: repeat the data-environment check of "
                    "plan 3.2 even if it is recorded as passed (4.4.3)")
+    p.add_argument("--v46-import", action="append", default=[], metavar="FOLDER",
+                   help="v4.6: copy the session-1 inputs from an earlier project folder (the v4.4 folder and the v4.5 folder; "
+                        "docs/CONFIRMATORY_PLAN_V46.md section 3.3)")
+    p.add_argument("--v46-build", action="store_true", help="v4.6: build session 2 of pool c and Ma2022's session 1 (data "
+                   "environment, docs/CONFIRMATORY_PLAN_V46.md section 3)")
+    p.add_argument("--v46", action="store_true", help="v4.6: the confirmatory analysis (analysis environment)")
     return p.parse_args(argv)
 
 
@@ -402,6 +408,12 @@ def main(argv=None):
     t_start = time.perf_counter()
     if args.development or args.check_heldout or (args.check_data and args.v42):
         return run_development(args, t_start)
+    if args.v46_import:
+        return run_v46_import(args)
+    if args.v46_build:
+        return run_v46_build(args, t_start)
+    if args.v46:
+        return run_v46(args, t_start)
     if args.v45_build:
         return run_v45_build(args, t_start)
     if args.v44_build:
@@ -446,7 +458,10 @@ def _print_banner(ctx, prov, mode):
     workers = int(RUNTIME["workers"])
     print("=" * 100)
     print(f" ProjectEEG code release {config.CODE_RELEASE} (frozen core {VERSION}) | {mode}")
-    if "v4.5" in mode:
+    if "v4.6" in mode:
+        import v46_settings
+        plan_h = v46_settings.plan_hash()
+    elif "v4.5" in mode:
         import v45_settings
         plan_h = v45_settings.plan_hash()
     else:
@@ -972,6 +987,146 @@ def run_v45_build(args, t_start):
         print(" The build stopped by a rule of the plan (see above). Send results/logs/v45_build.log and data/v45_manifest.json.")
     print("=" * 100)
     return code
+
+
+def run_v46_import(args):
+    """v4.6 plan section 3.3: the corrected v4.4 manifest, the six session-1 checkpoints and the Stage V checkpoint."""
+    import build46
+    print(f" v4.6 import from: {'; '.join(args.v46_import)}  ->  {PATHS['data']}")
+    code, rows = build46.import_inputs(args.v46_import)
+    for r in rows:
+        print(f"   {'ok ' if r.get('Ok') else 'NO '} {str(r.get('Item')):<40} {r.get('Status')}")
+    print("\n " + ("IMPORT COMPLETE. Next (data environment):  python code/main.py --v46-build" if code == 0 else
+                   "IMPORT NOT COMPLETE (see the NO lines). Nothing was changed in the source folders."))
+    return code
+
+
+def run_v46_build(args, t_start):
+    """v4.6 plan section 3, data environment."""
+    import build46
+    man, code = build46.prepare_v46()
+    print("\n" + "=" * 100)
+    if code == 0:
+        print(" The v4.6 data are complete (data/v46_manifest.json). Next, in the ANALYSIS environment:  python code/main.py --v46")
+    elif code == 1:
+        print(" The build is not finished (see above). Run the same command again; finished subjects are kept.")
+    else:
+        print(" The build stopped by a rule of the plan (see above). Send results/logs/v46_build.log and data/v46_manifest.json.")
+    print("=" * 100)
+    return code
+
+
+def run_v46(args, t_start):
+    """v4.6 confirmatory analysis (docs/CONFIRMATORY_PLAN_V46.md sections 4-9), analysis environment."""
+    import stages
+    import confirmatory as cf
+    import build46
+    import run46
+    import report46
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.6 smoke test (stand-in session 2, 8 subjects, 1 epoch; numbers are NOT results)" if args.smoke else
+            ("v4.6 report only" if args.report_only else "v4.6 confirmatory analysis"))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    frozen_ok, frozen_rows = run46.frozen_check()
+    for n, a, b in frozen_rows:
+        print(f"   {n}: {b}{' (as frozen)' if a == b else ' (FROZEN: ' + a + ')'}")
+    if not args.smoke and not frozen_ok:
+        print("\n STOP: code, settings or plan differ from the frozen versions (see above). Restore them from the release zip.")
+        return 2
+    if args.smoke:
+        build46.smoke_session2()
+    m_ok, m_rows, man = timer.run("M", "session-1 inputs, v4.6 manifest and SHA-256", lambda c: build46.check_manifest(), ctx) \
+        or (False, [], None)
+    for r in m_rows:
+        print(f"   {str(r.get('Dataset')):<20} {r.get('Status')}")
+    if not m_ok:
+        print("\n STOP: the v4.6 data are not complete or differ from the manifest (see above).")
+        return 2
+    print(f" test set (plan 3.5): {', '.join(man.get('test_set', [])) or 'none'}; evaluated: {', '.join(run46.datasets_to_run(man))}")
+    tables = None
+    if not args.report_only:
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)",
+                             cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})")
+            if not passed and not args.smoke and not args.continue_on_difference:
+                print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv).")
+                return 2
+        elif not args.smoke:
+            print(f"\n STOP: the {cf.VERIFY_DATASET} checkpoint for Stage V was not found ({row.get('Note', '')}); run --v46-import "
+                  "with the v4.5 folder.")
+            return 2
+        lock_ok, lock, notes = run46.check_or_write_lock(man, ctx)
+        for n_ in notes:
+            print(f" [lock] {n_}")
+        if not lock_ok and not args.smoke:
+            print("\n STOP: results/logs/v46_lock.json was written for other data, plan or code (see the [lock] lines). The "
+                  "results in this folder are locked: use a new results folder instead of overwriting them.")
+            return 2
+        n_units = len(run46.datasets_to_run(man)) * len(CONFIG["V43"]["replicates"])
+        print(f"\n v4.6: {n_units} units (datasets x replicates); 1 worker (the units train networks)")
+        tables = timer.run("E", "v4.6 units (frozen evaluation, TSMNet, all arms)", lambda c: run46.stage_collect(c, man), ctx)
+    else:
+        # release 4.6.0 (review of 4.5.5, L8): report-only mode checks the frozen files and the lock, never writes the lock
+        lock_ok, lock, notes = run46.check_or_write_lock(man, ctx, write=False)
+        for n_ in notes:
+            print(f" [lock] {n_}")
+        if (not lock_ok or not frozen_ok) and not args.smoke:
+            print("\n STOP: --report-only needs the lock of this results folder and the frozen code (see above).")
+            return 2
+        tables = {k: stages.load_table(n) for k, n in run46.TABLES.items()}
+    comp_ok, comp = run46.completeness(tables, man, ctx.failures, smoke=bool(args.smoke))
+    stages.save_table(comp, "V46_completeness", ctx)
+    print(f" completeness gate: {'complete' if comp_ok else 'INCOMPLETE'} ({int(comp['Ok'].sum())} of {len(comp)} checks passed)")
+    if not comp_ok:
+        for _, r in comp[~comp["Ok"]].iterrows():
+            print(f"   {r['Dataset']} rep {r['Replicate']}: {r['Check']} - expected {r['Expected']}, found {r['Found']}")
+        if not args.smoke:
+            print("\n STOP: incomplete (plan section 4); no test is computed. Send results/logs/run.log.")
+            tables = None
+    res = timer.run("T", "tests, sensitivity, descriptive tables", lambda c: run46.analyse(c, tables, man), ctx) \
+        if tables is not None and len(tables.get("arms", [])) else None
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "manifest": man, "total_min": total_min, "smoke": bool(args.smoke), "completeness": comp,
+            "failures": dict(ctx.failures)}
+    rep_path = timer.run("REPORT", "report", lambda c: report46.write_report(info, timer.rows, res), ctx) if res else None
+    zip_path = None
+    if not args.no_zip:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min." + (f" Report: {rep_path}" if rep_path else ""))
+    if res is not None and len(res.get("tests", [])):
+        for _, r in res["tests"].iterrows():
+            p = r.get("p_one_sided")
+            print(f"   {r['Hypothesis']}: estimate {r.get('Estimate_pp', float('nan')):+.2f} pp, K {r['K_Datasets']}, N {r['N_Subjects']}, "
+                  f"p {('%.5f' % p) if p == p and p is not None else '-'} -> {r['Decision']}")
+    if args.smoke and res is not None:
+        tm = stages.load_table("V46_timing")
+        if tm is not None and len(tm):
+            per_subject = float((tm["Frozen_Evaluation_Min"] + tm["TSMNet_And_Arms_Min"]).sum() / max(tm["Subjects"].sum(), 1))
+            print(f"   smoke: {per_subject:.2f} min per subject and replicate with 1 epoch and 2 folds (the real run trains "
+                  "longer; not a projection)")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see logs/run.log:")
+        for k, v_ in ctx.failures.items():
+            print(f"   - {k}: {v_}")
+    print("=" * 100)
+    if not args.smoke and not comp_ok:
+        return 2
+    return 1 if ctx.failures else 0
 
 
 def run_v45_check_data():

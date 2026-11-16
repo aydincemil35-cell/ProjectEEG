@@ -1,2 +1,0 @@
-Dataset,Rows_v41,Rows_v42,Rows_Compared,Columns,Max_Abs_Diff,Rows_Different,Status,Reference,Config_Hash
-BNCI2014_001,45,45,45,Zero_Shot_BAcc;Fine_Tuned_BAcc;Swapped_BAcc;Swapped_SameFold_BAcc;Zero_Shot_AUC;Fine_Tuned_AUC;Zero_Shot_Brier;Fine_Tuned_Brier,0.0,0,identical,reference\v4.1\B__BNCI2014_001__subject_scores.csv,6327a92b59e8

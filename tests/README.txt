@@ -5,6 +5,22 @@ own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
                                            4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3, v4.4 and v4.5 plan and
                                            settings hashes; no later module reaches the frozen code
+  python tests/test_v46_analysis.py       4.6.0: v4.6 settings (frozen hashes; the v4.4 audit and v4.5 S3 values build46 reuses;
+                                           comparator; light frozen check = run45b.frozen_check + v4.6 rows); H1 is a
+                                           non-inferiority test (shift +0.5, p as stats.signflip_test); fixed sequence; harm
+                                           shares after rounding; HKSJ/PI; completeness gate (missing replicate, duplicate,
+                                           eigenvalue below 0.9e-4, failed unit)
+  python tests/test_v46_build.py          4.6.0, v4.6 build on fake MOABB: S1 stop per dataset (others go on, not rebuilt),
+                                           dataset rule, event audit on session 2, positional sessions (Farabbi2020), Ma2022
+                                           session 1 built with the v4.4 rules, Zhou2020 audit of sessions 1-2 (a skipped run
+                                           stops it), test set and O2, session-2 files, no download left, check_manifest
+                                           (incomplete / hand-edited / changed file refused), import (a changed checkpoint is
+                                           not copied)
+  python tests/run_synthetic_v46.py [--smoke]
+                                           4.6.0, the v4.6 analysis end to end on synthetic data (stand-in networks): resume,
+                                           rows, system = mean of its three members, H1/H2 recomputed with independent
+                                           sign-flip code, test set without the O2-failing dataset, diagnostics, report-only
+                                           needs the lock, the lock refuses a changed manifest, completeness catches NaN Brier
   python tests/test_partb_spd.py           4.5.5, Part B without torch: SPD statistics and tangent features; the running
                                            statistics are causal; TSMNet arms (stand-in matrices, real Part B code): a later
                                            trial changes no earlier output, label use per arm, session-1 use; the Part B

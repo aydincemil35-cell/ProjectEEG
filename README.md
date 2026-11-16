@@ -13,7 +13,20 @@ This shapes everything below:
 
 Small or negative results are reported in the same way as positive ones.
 
-## Where the project stands (v4.5, code release 4.5.5)
+## Where the project stands (v4.6, code release 4.6.0)
+
+**v4.6 is the confirmatory test of what v4.5 chose** (`docs/CONFIRMATORY_PLAN_V46.md`, frozen 2026-11-15 before any later
+session of pool c and before any of Ma2022 was downloaded).
+- **System:** the equal-weight ensemble of FBCSP, TSMNet and EEGNet-DANN (TSMNet frozen exactly as release 4.5.5, with the
+  two properties M1 and M2 stated in the plan). **Protocol:** Carry_CTTEA (the subject's labelled session 1 is carried over,
+  session 2 uses online alignment and no new label).
+- **H1 (primary, non-inferiority):** Carry_CTTEA - FT_New > -0.5 pp. **H2 (fixed sequence):** Carry_CTTEA - ZS_Static > 0.
+  One-sided sign-flip test of the mean of dataset means (the v4.4 test), alpha 0.025.
+- **Data:** session 2 of the pool c datasets with a documented second day: Kumar2024, Ma2022 (session 1 built new),
+  Farabbi2020, Pan2023, Pan2025, Wang2025, Zhou2020 (up to 7 datasets, about 114 subjects). Session 1 is the v4.4 checkpoint.
+- **Not tested here.** The build ran on fake MOABB datasets and the analysis on synthetic EEG with stand-in networks only.
+
+## Where the project stood before v4.6 (v4.5, code release 4.5.5)
 
 **Before v4.5.**
 - v4.1 (development) and v4.2 (confirmatory, 5 new datasets, 162 subjects): the labels of 20 calibration trials improved every model by less than 2 pp; the pre-registered FBCSP test did not reject (+0.43 pp [-0.10, +0.96], one-sided p = 0.0547). The choice of model changed accuracy far more.
@@ -31,6 +44,7 @@ Small or negative results are reported in the same way as positive ones.
 - **Not tested here.** The code was written where MOABB, NEMAR and GigaDB could not be reached and no EEG data was available. The build ran on fake MOABB datasets and the evaluation on synthetic EEG only. The first real run is therefore also the first real test of the build.
 
 Read in this order:
+- `docs/CONFIRMATORY_PLAN_V46.md`: the v4.6 confirmatory plan (system, data rules, hypotheses, tests, power);
 - `docs/DEV_PLAN_V45.md`: question, data rules, arms, contrasts, statistics, decision rules;
 - `docs/DEV_PLAN_V45_AMENDMENT_1.md`: rule S3 for datasets with variable trial counts (declared deviation, 2026-11-14);
 - `docs/CHANGELOG.md`: what changed since v4.4.2;
@@ -88,6 +102,26 @@ The project folder must be outside OneDrive, for example `C:\Projeler\ProjectEEG
 What the lock files cannot hold: packages that the run did not record (psutil, joblib, and in the analysis environment pymatreader) and every dependency these packages pull in. Step 5 writes them down.
 
 **Git.** `.gitattributes` holds `* -text`: git stores every file byte for byte and never converts line endings. `.gitignore` keeps `data/`, `__pycache__/`, zips, `run.log` and `warnings.log` out of the repository. `results/` is not ignored.
+
+## Running v4.6 (release 4.6.0; Windows, Anaconda Prompt)
+
+Use a new folder, so the locked v4.4 and v4.5 folders stay as they are: unpack `ProjectEEG_v4.6.0.zip` in `C:\Projeler`
+(it creates `C:\Projeler\ProjectEEG_v4.6`). Nothing in the v4.4 or v4.5 folder is changed.
+
+| Step | Command (Anaconda Prompt) | Time |
+|---|---|---|
+| 1. Import | `conda activate base`, `cd C:\Projeler\ProjectEEG_v4.6`, then `python code/main.py --v46-import "C:\Projeler\ProjectEEG_v4.4" --v46-import "C:\Projeler\ProjectEEG_v4.5"` | about 1 min |
+| 2. Checks | `python tests/test_frozen.py`, `python tests/test_v46_analysis.py`, `python tests/test_partb_torch.py` | about 2-5 min |
+| 3. Smoke test | `python code/main.py --v46 --smoke` (stand-in session 2 made from the imported session 1; numbers mean nothing) | about 15-30 min (estimate) |
+| 4. Build (data environment) | `conda activate eeg_data`, then `python code/main.py --v46-build` | downloads; Zhou2020 needs about 90 GB free at once |
+| 5. The study | `conda activate base`, then `python code/main.py --v46` | about 3-6 h (estimate) |
+
+- **Step 1** copies `data\v44_manifest.json` (its hash must be 62ba1f926e96), the six session-1 checkpoints (each with its
+  SHA-256) and the BNCI2014_001 checkpoint for Stage V. A file whose hash differs is not copied.
+- **Step 4** stops for a dataset when a rule of the plan says so (exit code 2) and goes on with the others; exit code 1 means
+  "not finished, run again". It writes `data\v46_manifest.json` and `results\logs\v46_build.log`.
+- **Step 5** checks the frozen code and data, runs Stage V, writes the lock, runs 21 units (7 datasets x 3 replicates) and
+  stops before any test if anything is incomplete. Send `ProjectEEG_v4.6.0_results.zip` (next to the `results` folder).
 
 ## Running v4.5 Part B (release 4.5.5; Windows, Anaconda Prompt)
 
