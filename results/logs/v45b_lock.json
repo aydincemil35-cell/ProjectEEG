@@ -1,0 +1,23 @@
+{
+  "manifest_hash": "e996a207cb41",
+  "plan_hash": "36e8cd48db94",
+  "settings_hash": "5d0f96f47ce0",
+  "partb_settings_hash": "5cc011fa0923",
+  "addendum_hash": "56801611356f",
+  "implementation_hash": "e7c74de8a475",
+  "core_code_hash": "082256fdf884",
+  "config_hash": "6327a92b59e8",
+  "unit_keys": {
+    "Lee2019_MI_rep1_4d29e54a": "eee7e72c3d707ee0",
+    "Lee2019_MI_rep2_4d29e54a": "5d0df963606ce88f",
+    "Lee2019_MI_rep3_4d29e54a": "eaf7fa3a95676065",
+    "BNCI2014_001_rep1_8978236a": "e6f63805ba1a07a6",
+    "BNCI2014_001_rep2_8978236a": "51d1c102e204cec7",
+    "BNCI2014_001_rep3_8978236a": "047508819a5cd0c6",
+    "Stieger2021_rep1_dda96466": "351903786c306b8b",
+    "Stieger2021_rep2_dda96466": "7c18be6c9787b109",
+    "Stieger2021_rep3_dda96466": "e199d6d66bcd2f64"
+  },
+  "code_release": "4.5.5",
+  "written": "2026-11-15T07:43:34"
+}

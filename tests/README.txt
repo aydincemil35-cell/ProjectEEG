@@ -1,8 +1,49 @@
-Tests (run from the project folder; they need numpy/scipy/sklearn/pandas/matplotlib; torch/mne/moabb can be
-absent - the held-out build test brings its own fake MNE/MOABB modules):
+Tests (run from the ProjectEEG_v4.5 folder, in the analysis environment; they need numpy/scipy/sklearn/pandas/matplotlib.
+Seven of them also import mne or torch (test_cross_session, test_online_alignment, test_no_leakage, test_equivalence,
+test_probability_clip, test_ensemble_and_audit, test_model_cache_logic); moabb can be absent - the build tests bring their
+own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
-                                           4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3 and v4.4 plan and
+                                           4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3, v4.4 and v4.5 plan and
                                            settings hashes; no later module reaches the frozen code
+  python tests/test_partb_spd.py           4.5.5, Part B without torch: SPD statistics and tangent features; the running
+                                           statistics are causal; TSMNet arms (stand-in matrices, real Part B code): a later
+                                           trial changes no earlier output, label use per arm, session-1 use; the Part B
+                                           settings, addendum and implementation hashes are as frozen
+  python tests/test_partb_torch.py         4.5.5, Part B with the REAL torch (analysis environment; fails if torch is
+                                           missing): gradients of the spectral functions, torch statistics = NumPy, TSMNet and
+                                           EEG-SimpleConv networks, fit / weight cache / determinism, batch-independent SPD
+                                           matrices and features, causality of the TSMNet arms with the real network
+  python tests/run_synthetic_v45b.py       4.5.5, Part B end to end on synthetic data (stand-in networks): refuses without
+                                           Part A, resume, rows, EEGNet-DANN check 0, exact agreement with the Part A table,
+                                           replacement rule recomputed, variant ensembles, report, lock
+  python tests/test_cross_session.py       v4.5 carry-over: equals the v4.1 personalisation when the labelled set is the 20
+                                           calibration trials; causality (a later evaluation trial changes no earlier output);
+                                           ZS arms do not depend on labels (FBCSP); session 1 and session 2 aligned by their
+                                           own reference; labelled-set effects on the arms
+  python tests/test_session2_sessions.py   4.5.2: the session-2 loader reads sessions 1 and 2 (Stieger2021's session-1
+                                           settings select session 1 only); config.py unchanged; a loader limited to one
+                                           session stops the build; an incomplete pair of session files is deleted; 4.5.3: its log
+                                           goes to a temporary folder
+  python tests/test_v454_checks.py         4.5.4 (code review of 2026-11-14): a lost fold or unit stops the analysis
+                                           (completeness gate, H1); Spearman resamples use mid-ranks and give a fixed
+                                           interval with ties (M1); the recovered share is not printed when the loss is
+                                           not above 0 and its undefined share is counted (M2); a hand-edited manifest is
+                                           refused (M3); a changed data_io.py fails the run-time frozen check (M5); the
+                                           lock records the unit keys and refuses changed unit code (M4); --fresh keeps
+                                           a locked results folder; decision wording and undetermined rows (L4)
+  python tests/test_s3_amendment.py        4.5.3: amendment 1 (rule S3) has its frozen hashes; the real trial counts of the
+                                           2026-11-13 build pass (Stieger2021 by the median test, Lee2019_MI and BNCI2014_001
+                                           by the modal test); half the trials, or more than 10% off the modal count with
+                                           fixed counts, still stops; on fake MOABB: median test end to end, a dataset stopped
+                                           by the 4.5.2 rule is included from its saved files (probe subject only downloaded),
+                                           a 4.5.2 manifest is annotated without a download and refused by the analysis before
+  python tests/test_session2_builder.py    v4.5 session-2 build on fake MOABB: rules S1-S5 (session-1 reproduction, missing
+                                           second session, trial counts, sample length, manifest), pending/stopped exit codes,
+                                           raw-file deletion, resume
+  python tests/run_synthetic_v45.py [--smoke] [--workers 2]
+                                           the v4.5 study end to end on synthetic data: manifest and SHA-256, units, resume,
+                                           contrasts / decisions / selection recomputed with independent code, a changed
+                                           manifest and a changed session-2 file are refused, report, figures
   python tests/test_release_442.py         4.4.2: core code hash and config hash equal the locked v4.4.0 run (unit keys
                                            unchanged); reference/v4.4.0 manifest gives its hash
   python tests/test_release_443.py         4.4.3: markers written in another folder are reloaded by file name (key and marker

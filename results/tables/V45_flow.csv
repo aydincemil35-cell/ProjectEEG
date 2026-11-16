@@ -1,0 +1,4 @@
+Dataset,Test_Subjects,Session2_Usable,Session1_Usable,Both_Usable,Median_N_S1,Median_N_S2,Median_Eval_S1,Median_Eval_S2,Exclusion_Reasons_S2,Config_Hash
+Lee2019_MI,54,54,54,54,100.0,100.0,77.0,77.0,,6327a92b59e8
+BNCI2014_001,9,9,9,9,144.0,144.0,123.0,123.0,,6327a92b59e8
+Stieger2021,60,60,60,60,126.0,124.5,104.5,103.0,,6327a92b59e8

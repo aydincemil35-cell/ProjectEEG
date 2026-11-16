@@ -1,5 +1,0 @@
-Dataset,Subject,Reference,Trials_Ref,Channels_Ref,Samples_Ref,Trials_New,Channels_New,Samples_New,Max_Abs_Diff_uV,SD_Ref_uV,Max_Abs_Diff_over_SD,Status,Reason,Config_Hash
-Weibo2014,1,checkpoint_v3_4_Weibo2014_sensorimotor_21_4007f9c68a.npz,160,21,560,160,21,560,9.5367431640625e-07,6.796230576077309,1.4032400839417926e-07,equal within tolerance,<= 0.001 x SD,6327a92b59e8
-Weibo2014,2,checkpoint_v3_4_Weibo2014_sensorimotor_21_4007f9c68a.npz,160,21,560,160,21,560,1.4901161193847656e-08,10.472826108111208,1.4228405055161472e-09,equal within tolerance,<= 0.001 x SD,6327a92b59e8
-Brandl2020,1,checkpoint_v3_4_Brandl2020_sensorimotor_21_8323a97b8c.npz,504,21,560,504,21,560,3.814697265625e-06,21.538671856428625,1.7710921504597932e-07,equal within tolerance,<= 0.001 x SD,6327a92b59e8
-Brandl2020,2,checkpoint_v3_4_Brandl2020_sensorimotor_21_8323a97b8c.npz,504,21,560,504,21,560,1.9073486328125e-06,14.257544970536893,1.3377819510680285e-07,equal within tolerance,<= 0.001 x SD,6327a92b59e8

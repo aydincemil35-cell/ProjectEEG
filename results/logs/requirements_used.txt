@@ -1,4 +1,4 @@
-# packages used by this run (ProjectEEG 4.4, 2026-11-08T17:19:50)
+# packages used by this run (ProjectEEG 4.4, 2026-11-15T07:43:31)
 numpy==2.3.5
 scipy==1.16.3
 scikit-learn==1.7.2

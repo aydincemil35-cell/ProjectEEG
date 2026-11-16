@@ -255,14 +255,14 @@ def test_onedrive_and_locks():
         txt = open(os.path.join(ROOT, f), encoding="utf-8").read()
         assert want is None or txt == want, (f, txt)
     gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read().split()
-    assert gi == ["data/", "__pycache__/", "*.zip", "run.log", "warnings.log"], gi
+    assert gi == ["data/", "__pycache__/", "*.zip", "run.log", "warnings.log", "results_smoke/"], gi   # 4.5.4: results_smoke/ (M6)
     shutil.rmtree(tmp, ignore_errors=True)
     print(" 4. OneDrive warning; lock differences reported; lock files readable (MOABB commit as the plan pins it); "
           ".gitattributes and .gitignore as declared")
 
 
 def main():
-    assert release.CODE_RELEASE == config.CODE_RELEASE and release.CODE_RELEASE in ("4.4.3", "4.5.1"), release.CODE_RELEASE
+    assert release.CODE_RELEASE == config.CODE_RELEASE and release.CODE_RELEASE in ("4.4.3", "4.5.1", "4.5.2", "4.5.3", "4.5.4", "4.5.5"), release.CODE_RELEASE
     test_markers_after_move()
     test_correction_gate()
     test_env_check_due()

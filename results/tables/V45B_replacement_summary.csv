@@ -1,0 +1,3 @@
+New,Replaces,Rule_Rows,Rule_Rows_Passed,Verdict,Worst_Lower_Bound_pp,Config_Hash
+TSMNet,TS-LDA,4,4,may replace,0.09827356510345626,6327a92b59e8
+EEG-SimpleConv,EEGNet-DANN,4,0,does not replace,-4.560200771180403,6327a92b59e8

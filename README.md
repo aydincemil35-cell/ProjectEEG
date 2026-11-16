@@ -13,91 +13,66 @@ This shapes everything below:
 
 Small or negative results are reported in the same way as positive ones.
 
-## Where the project stands (v4.4, code release 4.4.3)
+## Where the project stands (v4.5, code release 4.5.5)
 
-**v4.1 (development) and v4.2 (confirmatory, 5 new datasets, 162 subjects).**
-- The labels of 20 calibration trials improved every model by less than 2 pp.
-- The pre-registered test for FBCSP did not reject: +0.43 pp [-0.10, +0.96], one-sided p = 0.0547.
-- The choice of model changed accuracy far more: 6.3 pp on average within a dataset.
+**Before v4.5.**
+- v4.1 (development) and v4.2 (confirmatory, 5 new datasets, 162 subjects): the labels of 20 calibration trials improved every model by less than 2 pp; the pre-registered FBCSP test did not reject (+0.43 pp [-0.10, +0.96], one-sided p = 0.0547). The choice of model changed accuracy far more.
+- v4.3 (development study, 287 subjects): online alignment (CausalTTEA) joined the system; calibration labels and online alignment were worth about the same.
+- v4.4 (confirmatory, pool c): both hypotheses were rejected at the 2 pp threshold (H1 +0.49 pp, H2 +0.90 pp, locked analysis of 2026-11-01); release 4.4.2 corrected an incomplete Zhou2020 download as a declared deviation. Details: `docs/CHANGELOG.md`.
 
-**v4.3 (development study on the datasets used so far; code release 4.3.1 governs).** By fixed rules it chose the system and the one hypothesis that v4.4 tests:
-- **Online alignment (CausalTTEA) joins the system.** On 287 subjects, ZS-CausalTTEA beat static ZS by +0.97 pp for the master ensemble (HKSJ lower bound +0.11).
-- **Calibration labels and online alignment were worth about the same.** C4 for the master ensemble was -0.18 pp.
-- **EEGNet-DANN had the most robust label value:** +0.63 pp, prediction-interval lower bound +0.07.
-- **The full network and the safety gate are kept.**
-
-**v4.4 is the confirmatory study of that choice on datasets never used (pool c)** (`docs/CONFIRMATORY_PLAN_V44.md`, frozen before any pool c download).
-- **H1 (primary):** the 20 calibration labels improve EEGNet-DANN (FT - ZS > 0).
-- **H2:** online alignment improves the master ensemble without labels (C2 > 0). It is tested only if H1 is rejected.
-- **Data.** Pool c comes from MOABB's development version, pinned to one commit, because the candidates are not in MOABB 1.7.2. It is therefore built in a separate Python environment (the data environment). The evaluation runs in the v4.3.1 environment and reads the built files only.
-
-**The locked v4.4.0 analysis (2026-11-01; `reference/v4.4.0`).** Both hypotheses were rejected; both gains are smaller than the 2 pp threshold.
-- **H1:** +0.49 pp [+0.08, +0.90], K = 8, N = 160, one-sided p = 0.0082.
-- **H2:** +0.90 pp [+0.38, +1.41], K = 7, N = 140, p = 0.0003.
-- **Data defect found afterwards:** Zhou2020 had been read from an incomplete download.
-- **Release 4.4.2 corrects it as a declared deviation (plan section 10).** Zhou2020 is rebuilt from a checked copy and its evaluation is rerun. The report shows the locked and the corrected tests side by side, and the locked analysis stays as it is (see `docs/CHANGELOG.md`).
-
-**The corrected analysis (release 4.4.2, run 2026-11-08).** Zhou2020 has 20 subjects and 2425 trials instead of 16 and 1705.
-- **H1:** +0.30 pp [-0.10, +0.70], one-sided p = 0.0742: not rejected.
-- **H2:** not tested, because H1 was not rejected; descriptive +0.96 pp [+0.45, +1.47].
-- The seven other datasets gave exactly the locked numbers (largest difference 0.0).
-- Both analyses are reported. The locked one is not overwritten.
-
-**Release 4.4.3** adds technical fixes only: no rule, test, unit key or result changes (`docs/CHANGELOG.md`).
+**v4.5 Part A is a development study of returning users** (`docs/DEV_PLAN_V45.md`, plan hash 36e8cd48db94, frozen before any session-2 download). Nothing is tested and there is no alpha: every interval is an unadjusted 95% interval.
+- **Question.** For a subject who comes back for a second session, how much accuracy is lost, how much of it does online alignment recover, and does the subject's own earlier labelled session (carry-over) beat or match 20 new labels?
+- **System.** The frozen one, unchanged (FBCSP, TS-LDA, EEGNet-DANN and their equal-weight mean). The population models are trained on session 1 of other subjects only. Six arms in session 2: ZS_Static, ZS_CTTEA, FT_New, Carry, Carry_CTTEA, Carry_FT_New.
+- **Data.** Session 2 of Lee2019_MI (54 subjects), BNCI2014_001 (9) and Stieger2021 (60): N up to 123, subject level. The build has fail-closed rules S1-S5 (it proves that "session 2" is the second session; nothing is dropped silently).
+- **Build status (2026-11-13, release 4.5.2).** Lee2019_MI and BNCI2014_001 are built. Stieger2021 was read for all 60 subjects, but rule S3 stopped the build, because its trial counts vary by design: MOABB drops trials shorter than the 3-s window, and the session-1 checkpoint fails the same test. **Amendment 1** (`docs/DEV_PLAN_V45_AMENDMENT_1.md`, a declared deviation approved on 2026-11-14, written before any session-2 result) replaces the test for such a dataset with a median test. Release 4.5.3 implements it; the build was completed with it on 2026-11-14 (N = 123). Release 4.5.4 adds the fixes of the code review of 2026-11-14 (completeness gate, mid-ranks in the Spearman resamples, recovered-share cell, manifest hash, run-time core-hash check, lock with unit keys); none changes a unit key. Part A was run with 4.5.4 on 2026-11-14 (next bullet).
+- **Output.** Contrasts with intervals, decision rules D1-D6, and a recommendation for the v4.6 protocol by a fixed rule (fewest new labels among the arms within 0.5 pp of the best).
+- **Part A result (run 2026-11-14, release 4.5.4, locked).** N = 123. For the ensemble, online alignment helped in session 2 (+1.13 pp [+0.66, +1.63]); carry-over with online alignment (Carry_CTTEA) beat using no own data (+1.80 pp [+1.21, +2.39]) and was not worse than 20 new labels (+0.64 pp [+0.12, +1.18]); on average there was no session loss (session 2 was 1.6 pp better than session 1). The selection rule chose Carry_CTTEA (no new labels) for v4.6. Development evidence, no test.
+- **Part B** (plan section 9; addendum `docs/DEV_PLAN_V45_PART_B.md`, release 4.5.5): TSMNet (our causal version of its domain normalisation; candidate to replace TS-LDA) and EEG-SimpleConv (control of the EEGNet-DANN architecture), on the same data and arms. A new model may replace a member only if ZS and FT are not worse by more than 0.5 pp in both sessions. `python code/main.py --v45b`. The torch code of Part B was written without torch: `tests/test_partb_torch.py` and the smoke test on the analysis computer are its first runs.
+- **Not tested here.** The code was written where MOABB, NEMAR and GigaDB could not be reached and no EEG data was available. The build ran on fake MOABB datasets and the evaluation on synthetic EEG only. The first real run is therefore also the first real test of the build.
 
 Read in this order:
-- `docs/CONFIRMATORY_PLAN_V44.md`: candidates, rules, audits, hypotheses and tests;
-- `docs/CHANGELOG.md`: what changed since v4.3.1;
+- `docs/DEV_PLAN_V45.md`: question, data rules, arms, contrasts, statistics, decision rules;
+- `docs/DEV_PLAN_V45_AMENDMENT_1.md`: rule S3 for datasets with variable trial counts (declared deviation, 2026-11-14);
+- `docs/CHANGELOG.md`: what changed since v4.4.2;
 - `docs/METHODS.md`: what every stage computes.
 
 ## Folder layout
 
 ```
-ProjectEEG_v4.4/
+ProjectEEG_v4.5/
 ├── code/
 │   ├── main.py               entry point (run this)
-│   ├── config.py             every setting; hashes of the frozen pipeline, system and plans (as in 4.4.0)
-│   ├── release.py            the code release number (4.4.3; config.py stays byte-identical to 4.4.0)
-│   ├── poolc.py              v4.4 pool c build (data environment): checks, discovery, probe, audits, build  (new)
-│   ├── confirm44.py          v4.4 evaluation (analysis environment): manifest, H2 set, units, tests        (new)
-│   ├── report44.py           v4.4 report and figures                                                      (new)
+│   ├── config.py             every setting; hashes of the frozen pipeline, system and plans (byte-identical to 4.4.0)
+│   ├── release.py            the code release number (4.5.4)
+│   ├── v45_settings.py       v4.5 settings, their hash, the plan hash and amendment 1                       (new)
+│   ├── session2.py           session-2 build (data environment), manifest, loader with SHA-256 check         (new)
+│   ├── cross_session.py      the six arms: carry-over and online alignment across sessions, one unit         (new)
+│   ├── analysis45.py         contrasts, bootstrap, decision rules, selection                                 (new)
+│   ├── report45.py           report and figures                                                              (new)
+│   ├── run45.py              units, collection, frozen-system check, lock                                    (new)
 │   ├── dev_evaluation.py, online_alignment.py, ensemble.py   the v4.3.1 system (unchanged, checked at start)
 │   ├── models.py, evaluation.py   v4.1 code; evaluation.py adds only the 4.3.1 probability clip (checked at start)
-│   ├── dev_stages.py, dev_report.py, order_audit.py   v4.3 (kept; --v43)
+│   ├── poolc.py, confirm44.py, report44.py   v4.4 (kept; --v44)
+│   ├── dev_stages.py, dev_report.py, order_audit.py   v4.3 (kept)
 │   ├── confirmatory.py, report_confirmatory.py, heldout.py, heldout_disk.py   v4.2 (kept; --v42)
 │   └── data_io.py, stages.py, stats.py, parallel.py, figures.py, report.py
-├── data/checkpoints/         preprocessed EEG files (earlier datasets and, after the build, pool c)
+├── data/checkpoints/         preprocessed session-1 EEG files; after the build also data/session2/ and v45_manifest.json
 ├── reference/                earlier result tables (v4.1, v4.2, v4.3.0, v4.3.1) and the locked v4.4.0 analysis
 ├── results/                  filled by the runs
-├── tools/                    import_checkpoints.py, clean_heldout_downloads.py, freeze_environment.py (4.4.3)
+├── tools/                    import_checkpoints.py, clean_heldout_downloads.py, freeze_environment.py
 ├── tests/
-├── docs/                     CONFIRMATORY_PLAN_V44.md, DEVELOPMENT_PLAN.md (v4.3), CONFIRMATORY_PLAN.md (v4.2),
+├── docs/                     DEV_PLAN_V45.md, CONFIRMATORY_PLAN_V44.md, DEVELOPMENT_PLAN.md (v4.3), CONFIRMATORY_PLAN.md (v4.2),
 │                             ANALYSIS_PLAN.md (v4.1), METHODS.md, CHANGELOG.md, ROADMAP.md
 ├── requirements_analysis_lock.txt   the analysis environment, exact versions (4.4.3)
-├── requirements_data_env_lock.txt   the data environment, exact versions (4.4.3)
+├── requirements_data_env_lock.txt   the data environment, exact versions (4.4.3; MOABB commit bed9f0fa1b9c, MNE 1.13.2)
 ├── requirements.txt, requirements_data_env.txt   the loose lists of earlier releases
 ├── .gitattributes, .gitignore       git: files are stored byte for byte; data, caches, zips and run logs stay out
 └── README.md
 ```
 
-## Updating to 4.4.3 (nothing is run again)
-
-Release 4.4.3 changes no result, so neither the build nor the analysis needs to run again.
-
-| Step | Command (Anaconda Prompt) | Time |
-|---|---|---|
-| 1. Unpack over the existing folder | from `C:\Projeler`: `tar -xf ProjectEEG_v4.4.3.zip` | seconds |
-| 2. Check | `cd ProjectEEG_v4.4`, `conda activate base`, then `python tests/test_frozen.py`, `python tests/test_release_442.py` and `python tests/test_release_443.py` | about 1 min |
-| 3. Record the analysis environment | `python tools/freeze_environment.py analysis` | seconds |
-| 4. Record the data environment | `conda activate eeg_data`, then `python tools/freeze_environment.py data` | seconds |
-
-- **Step 1.** It replaces the code and the documents and leaves `data` and `results` as they are.
-- **Steps 3-4.** They write `docs/environments/` (complete package lists) and print any version that differs from the lock files. Send that folder back (or commit it).
-- **The next `--v44-build`** will print a warning: the data-environment check passed before 4.4.3, so it has no record of the environment it ran in. Nothing needs to be done unless the environment changed; then add `--recheck-env`.
-
 ## Installing from scratch (Windows)
 
-The project folder must be outside OneDrive, for example `C:\Projeler\ProjectEEG_v4.4`. Every run prints a warning if a project folder is inside OneDrive (4.4.3).
+The project folder must be outside OneDrive, for example `C:\Projeler\ProjectEEG_v4.5`. Every run prints a warning if a project folder is inside OneDrive (4.4.3, carried into 4.5.1).
 
 1. **Analysis environment.** Install Anaconda Distribution 2025.12-2 (64-bit). Then, in the Anaconda Prompt:
    - `conda activate base`
@@ -106,7 +81,7 @@ The project folder must be outside OneDrive, for example `C:\Projeler\ProjectEEG
    - `conda create -n eeg_data python=3.11.18 -y`
    - `conda activate eeg_data`
    - `python -m pip install -r requirements_data_env_lock.txt` (MOABB from GitHub's archive of the pinned commit; no git needed)
-3. **Data.** Copy `data\checkpoints` from the backup into the project (or `python tools/import_checkpoints.py "<backup>\data\checkpoints" --move`). Copy `data\v44_manifest.json` and `data\v44_pools.json` as well.
+3. **Data.** Copy `data\checkpoints` from the backup into the project (or `python tools/import_checkpoints.py "<backup>\data\checkpoints" --move`). For v4.5 only the session-1 checkpoints of Lee2019_MI, BNCI2014_001 and Stieger2021 are needed; `--v45-build` adds session 2.
 4. **Check.** In `base`: `python tests/test_frozen.py`, `python tests/test_release_442.py`, `python tests/test_release_443.py`, then `python code/main.py --check-data`.
 5. **Record.** `python tools/freeze_environment.py analysis` in `base` and `python tools/freeze_environment.py data` in `eeg_data`.
 
@@ -114,89 +89,67 @@ What the lock files cannot hold: packages that the run did not record (psutil, j
 
 **Git.** `.gitattributes` holds `* -text`: git stores every file byte for byte and never converts line endings. `.gitignore` keeps `data/`, `__pycache__/`, zips, `run.log` and `warnings.log` out of the repository. `results/` is not ignored.
 
-## The 4.4.2 correction (after the locked v4.4.0 analysis)
+## Running v4.5 Part B (release 4.5.5; Windows, Anaconda Prompt)
 
-Release 4.4.2 rebuilds Zhou2020 and evaluates it next to the locked analysis (see `docs/CHANGELOG.md`). The other datasets, the locked lock and the locked results are kept as they are.
+Part A must be finished in the same folder (`C:\Projeler\ProjectEEG_v4.5`, with `results\logs\v45_lock.json`). Nothing is downloaded and no Part A file is written. Keep `data\cache\models`: the EEGNet-DANN networks of Part A are read from it.
 
-| Step | Command (Windows command prompt) | Time |
+| Step | Command (Anaconda Prompt) | Time |
 |---|---|---|
-| 1. Unpack over the existing folder | from the folder that contains `ProjectEEG_v4.4`: `tar -xf ProjectEEG_v4.4.2.zip` | seconds |
-| 2. Rebuild Zhou2020 (data environment) | `cd ProjectEEG_v4.4`, `conda activate eeg_data`, `python code/main.py --v44-build` | about 1 h: the missing ~25-30 GB of the NEMAR copy, then 20 subjects |
-| 3. Corrected analysis (analysis environment) | `conda activate base`, `python code/main.py` | about 20-30 min: only Zhou2020's units are computed |
+| A. Update the code | `cd C:\Projeler`, then `tar -xf ProjectEEG_v4.5.5.zip` (replaces code, docs and tests; no `data\` or `results\` files) | seconds |
+| B. Checks | `conda activate base`, `cd C:\Projeler\ProjectEEG_v4.5`, then `python tests/test_frozen.py`, `python tests/test_release_442.py`, `python tests/test_partb_spd.py`, `python tests/test_partb_torch.py` | about 2-5 min |
+| C. Smoke test | `python code/main.py --v45b --smoke` (stand-in data in `results_smoke\`; numbers mean nothing; measures the time per unit) | about 15-30 min (estimate) |
+| D. Send | `results_smoke\reports\V45B_REPORT.md` and `results_smoke\logs\run.log` (not the smoke zip: it holds stand-in EEG) | - |
+| E. The run (after the smoke test was checked) | `python code/main.py --v45b` | not known before step C |
 
-- **Step 1.** It replaces the code and leaves `data` and `results` as they are. Keep the partial NEMAR copy in `C:\Users\aydin\mne_data\NEMAR\nm000237`; it shortens the download. It is deleted at the end of step 2.
-- **Step 2.** It completes and checks the copy before anything is read, then audits every subject (first session, every run). It ends with "pool c complete".
-  - If it stops with "STOP (download)", run it again.
-  - If it stops with "STOP (audit)", send `results\logs\poolc_build.log` and `data\v44_manifest.json`.
-  - Disk: about 93 GB free before the download.
-- **Step 3.** It checks that every other dataset is exactly the locked build, then writes the corrected lock and pools.
-  - It computes only Zhou2020 (the seven other datasets are reloaded from the locked run).
-  - The report adds the locked and the corrected tests side by side.
-  - Send back `ProjectEEG_v4.4.2_results.zip`.
+At the end of step E send `ProjectEEG_v4.5.5_partB_results.zip` (next to the `results` folder). If a step stops, send `results\logs\run.log`.
 
-## Running v4.4 (Windows command prompt)
+## Running v4.5 (Windows command prompt)
 
-Start from the folder that contains `ProjectEEG_v4.3` and the zip.
+**Coming from 4.5.3 with the build complete and the smoke test passed (your folder `C:\Projeler\ProjectEEG_v4.5`).** Nothing is downloaded and nothing is rebuilt; the unit keys are those of 4.5.3.
 
 | Step | Command | Time |
 |---|---|---|
-| 1. Unpack | `tar -xf ProjectEEG_v4.4.zip` then `cd ProjectEEG_v4.4` | seconds |
-| 2. Move the data | `python tools/import_checkpoints.py "..\ProjectEEG_v4.3\data\checkpoints" --move` | seconds |
-| 3. Create the data environment (once) | see "Installing from scratch", step 2 | about 5 min |
-| 4. Build pool c (data environment) | `conda activate eeg_data`, then `python code/main.py --v44-build` | about 3-5 h, mostly downloads |
-| 5. Smoke test (analysis environment, optional) | `python code/main.py --smoke` | about 10-20 min |
-| 6. The study (analysis environment) | `python code/main.py` | about 4-8 h with 1 worker |
+| A. Update the code | from `C:\Projeler`: `tar -xf ProjectEEG_v4.5.4.zip` (it replaces code, docs and tests; it holds no `data\` or `results\` files) | seconds |
+| B. Check (analysis environment) | `conda activate base`, then `python tests/test_frozen.py`, `python tests/test_release_442.py`, `python tests/test_v454_checks.py` | about 1-2 min |
+| C. The study | `python code/main.py`. A second smoke test is not needed (4.5.4 changes no unit code); run `python code/main.py --smoke` only if you want to see the new completeness line | about 2.5-6 h (estimate) |
 
-- **Step 2.** The run needs:
-  - BNCI2014_001 (Stage V);
-  - Weibo2014 and Brandl2020 (the data-environment check compares with them).
+**From scratch.** Start from the folder that contains the zip.
 
-  The other files may come along; they are not used.
-- **Step 3.** `requirements_data_env_lock.txt` installs MOABB at the pinned commit from GitHub (no git needed) together with MNE 1.13.2. Your usual environment stays as it is: it remains the analysis environment.
-- **Step 4.**
-  1. **Checks.** It checks the MOABB commit and the MNE version, and stops if they differ.
-  2. **Data-environment check.** It rebuilds subjects 1-2 of Weibo2014 and Brandl2020 (about 2 GB, deleted afterwards). They must equal the v4.2 checkpoints; otherwise it stops before any pool c download. From 4.4.3 it records the environment it ran in and repeats itself when the Python or package versions, the MOABB commit, the Windows build or the computer differ; `--recheck-env` repeats it on request.
-  3. **The candidates,** one after the other: probe, audits, build, delete the raw files.
-     - About 105 GB are downloaded in total. Most datasets are deleted subject by subject.
-     - Kumar2024 (one archive) and Zhou2020 are kept until their last subject. NEMAR holds Zhou2020 as one 77 GB set of files for all subjects, so Zhou2020 needs about 93 GB free at once.
-     - Everything is deleted at the end of its dataset.
-     - Every step is resumable: start the same command again.
-  4. **The manifest.** It ends with "pool c complete" and writes `data/v44_manifest.json`.
-- **Step 5.** It runs every analysis step on development datasets as stand-ins, in `results_smoke/`. Its numbers mean nothing.
+| Step | Command | Time |
+|---|---|---|
+| 1. Unpack | `tar -xf ProjectEEG_v4.5.4.zip` then `cd ProjectEEG_v4.5` | seconds |
+| 2. Session-1 data | copy the contents of your earlier `data\checkpoints` into `ProjectEEG_v4.5\data\checkpoints` (or `python tools/import_checkpoints.py "<old folder>\data\checkpoints" --move`) | seconds |
+| 3. Check the files (optional) | `python code/main.py --check-data` | about 1 min |
+| 4. Build session 2 (data environment) | `conda activate eeg_data`, then `python code/main.py --v45-build` | about 135 GB of downloads (see below) plus reading: about 5-9 h at 12 MB/s |
+| 5. Smoke test (analysis environment) | `conda activate base`, then `python code/main.py --smoke` | about 10-20 min (estimate); prints the time per unit |
+| 6. The study (analysis environment) | `python code/main.py` | estimated 3-6 h with 1 worker (9 units); the smoke test gives a better figure |
+
+- **Step 2.** The run needs the session-1 checkpoints of Lee2019_MI, BNCI2014_001 and Stieger2021. Other files may come along; they are not used.
+- **Step 4: download.** Sessions 1 and 2 of every subject are downloaded (session 1 again, for rule S1) and deleted after the subject, so the disk never holds more than one subject (at most 1.7 GB) plus a 6 GB margin.
+  - Stieger2021: 77.5 GB for all 62 subjects (figshare listing, 2026-11-11; about 75 GB for the 60 subjects of the checkpoint).
+  - Lee2019_MI: about 60 GB for 54 subjects (NEMAR's copy is 60.8 GB; GigaDB's files, which MOABB reads, were not measured).
+  - BNCI2014_001: under 1 GB.
+  - Time is about 135 GB divided by the download speed: about 3 h at 12 MB/s (megabytes), about 25 h at 12 Mbit/s (megabits). Reading the files adds about 1-3 min per subject (estimate, 123 subjects). The servers (figshare, GigaDB) may be slower than the line.
+- **Step 4: checks.**
+  1. It checks the MOABB commit and the MNE version and stops if they differ.
+  2. For every subject it reads the first session and compares it with the session-1 checkpoint (rule S1); only then does it read session 2.
+  3. It deletes the downloaded files after each subject. Resumable: start the same command again.
+  4. It ends with "Session 2 is complete" and writes `data/v45_manifest.json`.
+  - Exit code 1: not finished (download error, disk): run it again. Exit code 2: a rule stopped it; send the files named below.
 - **Step 6.**
-  1. It checks the code, the plans and the manifest with the SHA-256 of every pool c file.
-  2. It fixes the H2 set from the trial order, once.
-  3. It runs Stage V (about 3 min).
-  4. It writes the lock.
-  5. It evaluates every pool c dataset with 3 replicates (the stress stratum with 1). EEGNet is trained new for pool c, so this is the long part.
-  6. It runs the tests and writes the report and the results zip.
+  1. It checks the frozen system, the plan hash and the manifest (SHA-256 of every session-2 file).
+  2. It runs the verification that the frozen pipeline reproduces v4.1 (about 3 min).
+  3. It writes the lock, then runs 9 units (3 datasets x 3 replicates). EEGNet-DANN is trained in each unit, so this is the long part.
+  4. It writes the contrasts, decisions, the choice for v4.6, figures, report and the results zip.
+  - Resumable: start the same command again. Do not use `--continue-on-difference` unless the verification stops and you have asked first.
 
-  It is resumable: start the same command again.
-
-**If step 4 stops:**
-- **Disk:** free space and start it again.
-- **A download error:** start it again; a candidate whose first subject fails in two runs is excluded as "build failed", as in v4.2.
-- **The data-environment check or the environment:** send `results\logs\poolc_build.log` and `data\v44_manifest.json`.
-
-Options:
-- `--workers N`;
-- `--report-only`;
-- `--keep-raw`: keep the pool c downloads;
-- `--continue-on-difference`: only after asking me;
-- `--v43`, `--v42`: rebuild the earlier reports;
-- `--check-data`: the manifest and the pool c files;
-- `--recheck-env` (with `--v44-build`): repeat the data-environment check.
+Options: `--workers N`, `--report-only`, `--check-data`, `--v44` and `--v42` (earlier reports), `--fresh`.
 
 ## What to send back
 
-**One file:** `ProjectEEG_v<release>_results.zip` (for example `ProjectEEG_v4.4.2_results.zip`), written next to the `results` folder at the end of step 6. It holds:
-- the report `reports/ProjectEEG_v4.4_confirmatory_report.txt`;
-- the tables `V44_*.csv`;
-- the figures and the logs (including `poolc_build.log`, `v44_manifest.json` and `v44_pools.json`).
-
-It holds no EEG data.
+**One file:** `ProjectEEG_v4.5.4_results.zip`, written next to the `results` folder at the end of step 6. It holds the report `reports/V45_REPORT.md`, the tables `V45_*.csv`, the figures `V45_*.png` and the logs (including `v45_build.log`, `v45_manifest.json` and the lock). It holds no EEG data.
 
 **If a step stops with an error, send:**
 - `results\logs\run.log`;
-- `results\logs\poolc_build.log`;
-- `data\v44_manifest.json`.
+- `results\logs\v45_build.log` (step 4);
+- `data\v45_manifest.json` (step 4).

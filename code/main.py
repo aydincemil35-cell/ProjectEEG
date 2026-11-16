@@ -1,24 +1,29 @@
 """
-ProjectEEG v4.3 - main entry point.
+ProjectEEG code release 4.5.0 (frozen core v4.3.1) - main entry point.
 
-    python code/main.py --smoke          the v4.3 machinery on 3 development datasets + 1 stress dataset (8 subjects, 1 epoch,
-                                         2 replicates); results_smoke/; numbers mean nothing
-    python code/main.py                  the v4.3 development study (docs/DEVELOPMENT_PLAN.md):
-                                           O  data checks and audits (files, SHA-256, Forenzo2023 events, trial order)
-                                              -> data/v43_pools.json, fixed once
+    python code/main.py --v45-build      (data environment) build session 2 of Lee2019_MI, BNCI2014_001 and Stieger2021 into
+                                         data/session2/ with the fail-closed rules S1-S5 of docs/DEV_PLAN_V45.md; resumable;
+                                         hours, mostly downloads; writes data/v45_manifest.json
+    python code/main.py --smoke          the v4.5 machinery on synthetic stand-in data (8 subjects, 2 folds, 1 epoch,
+                                         2 replicates); results_smoke/; numbers mean nothing; measures the time per unit
+    python code/main.py                  the v4.5 development study of returning users (docs/DEV_PLAN_V45.md):
+                                           check of the frozen system, the plan and the session-2 manifest (SHA-256)
                                            V  verification: the frozen pipeline reproduces v4.1 on this machine
-                                           H  evaluation, one unit per dataset and replicate (resumable)
-                                           reproduction check, analyses, decisions for v4.4, figures, report, results zip
+                                           one unit per dataset and replicate (9 units, resumable): frozen evaluation of
+                                           session 1, then the six session-2 arms (population, online alignment, carry-over)
+                                           statistics, decision rules, choice for v4.6, figures, report, results zip
                                          resumes automatically if interrupted (same command)
+    python code/main.py --v45b           v4.5 Part B (docs/DEV_PLAN_V45_PART_B.md): TSMNet and EEG-SimpleConv on the same
+                                         session-2 data and arms; needs the finished Part A in the same results
+                                         folder (its tables are read, not written); --v45b --smoke on stand-in data
     python code/main.py --report-only    rebuild the analyses, figures and report from the saved tables
-    python code/main.py --check-data     only check that the data files of all 12 datasets are in place, and the SHA-256 of
-                                         the five former held-out files (about a minute)
+    python code/main.py --check-data     only check that the session-1 checkpoints and the session-2 files are in place, and
+                                         their SHA-256 (about a minute)
+    python code/main.py --v44            the v4.4 confirmatory study and its tools (finished; kept so its report can be rebuilt)
     python code/main.py --v42            the v4.2 confirmatory study (finished; kept so its report can be rebuilt)
     python code/main.py --development    the v4.1 development run (Stages A-R) with this code
 
 Options:
-    --forenzo-dir PATH             read Forenzo2023 subject 1 from PATH instead of downloading it (audit, plan 2.3)
-    --keep-raw                     keep the files downloaded for the Forenzo2023 audit
     --continue-on-difference       evaluate even if the verification (V) does not reproduce v4.1 exactly
     --workers N                    parallel worker processes (default: automatic). Results do not depend on N.
     --cache-dir PATH               caches (default: data/cache, or a local folder outside OneDrive)
@@ -33,6 +38,7 @@ import os
 import sys
 import json
 import time
+import glob
 import shutil
 import zipfile
 import argparse
@@ -101,6 +107,8 @@ def parse_args(argv=None):
     p.add_argument("--results-dir", default=None)
     p.add_argument("--data-dir", default=None, help="folder that contains checkpoints/ (default: ./data)")
     p.add_argument("--yes", action="store_true", help="do not ask before deleting with --fresh")
+    p.add_argument("--delete-locked-results", action="store_true",
+                   help="with --fresh: also delete a results folder that holds a lock (release 4.5.4)")
     p.add_argument("--development", action="store_true", help="run the v4.1 development stages instead of the v4.3 study")
     p.add_argument("--prepare-only", action="store_true")
     p.add_argument("--skip-heldout", action="append", default=[])
@@ -110,6 +118,10 @@ def parse_args(argv=None):
     p.add_argument("--v42", action="store_true", help="the v4.2 confirmatory study instead of the v4.3 development study")
     p.add_argument("--forenzo-dir", default=None, help="folder with the Forenzo2023 subject-1 .mat files (audit)")
     p.add_argument("--v43", action="store_true", help="the v4.3 development study (finished; kept so its report can be rebuilt)")
+    p.add_argument("--v45-build", action="store_true", help="build session 2 of the three development datasets (data environment, "
+                                                         "docs/DEV_PLAN_V45.md section 3)")
+    p.add_argument("--v45b", action="store_true", help="v4.5 Part B: TSMNet and EEG-SimpleConv (docs/DEV_PLAN_V45_PART_B.md)")
+    p.add_argument("--v44", action="store_true", help="the v4.4 confirmatory analysis on pool c (finished; kept so its report can be rebuilt)")
     p.add_argument("--v44-build", action="store_true", help="build pool c (data environment, plan section 3)")
     p.add_argument("--v44-skip", action="append", default=[], help="NAME[:reason] candidate left out of the build "
                    "(a declared deviation, recorded in the manifest)")
@@ -201,6 +213,13 @@ def setup_runtime(args):
     if args.fresh and not args.report_only:
         # results and the two caches; never the held-out download/build state (data/, heldout_build/)
         targets = [PATHS["results"], PATHS["cov_cache"], PATHS["model_cache"]]
+        # release 4.5.4 (finding M4): a results folder with a lock holds locked results; --fresh alone does not delete it
+        locks = sorted(glob.glob(os.path.join(PATHS["results"], "logs", "*lock*.json")))
+        if locks and not args.delete_locked_results:
+            print(" STOP: --fresh would delete locked results:\n   " + "\n   ".join(locks) +
+                  "\n Use a new results folder (--results-dir) instead. Only if these results are already archived elsewhere, add "
+                  "--delete-locked-results.")
+            sys.exit(2)
         if not args.yes and sys.stdin.isatty():
             ans = input(" --fresh will delete:\n   " + "\n   ".join(targets) + "\n Continue? [y/N] ").strip().lower()
             if ans not in ("y", "yes"):
@@ -383,17 +402,25 @@ def main(argv=None):
     t_start = time.perf_counter()
     if args.development or args.check_heldout or (args.check_data and args.v42):
         return run_development(args, t_start)
+    if args.v45_build:
+        return run_v45_build(args, t_start)
     if args.v44_build:
         return run_v44_build(args, t_start)
     if args.check_data and args.v43:
         return run_v43_check_data()
-    if args.check_data:
+    if args.check_data and args.v44:
         return run_v44_check_data()
+    if args.check_data:
+        return run_v45_check_data()
     if args.v42:
         return run_confirmatory(args, t_start)
     if args.v43:
         return run_v43(args, t_start)
-    return run_v44(args, t_start)
+    if args.v44:
+        return run_v44(args, t_start)
+    if args.v45b:
+        return run_v45b(args, t_start)
+    return run_v45(args, t_start)
 
 
 def parallel_phase(todo, ctx, timer, workers):
@@ -418,8 +445,13 @@ def parallel_phase(todo, ctx, timer, workers):
 def _print_banner(ctx, prov, mode):
     workers = int(RUNTIME["workers"])
     print("=" * 100)
-    print(f" ProjectEEG {VERSION} (code release {config.CODE_RELEASE}) | {mode}")
-    plan_h = (prov.get("v44_plan_hash") if "v4.4" in mode else
+    print(f" ProjectEEG code release {config.CODE_RELEASE} (frozen core {VERSION}) | {mode}")
+    if "v4.5" in mode:
+        import v45_settings
+        plan_h = v45_settings.plan_hash()
+    else:
+        plan_h = None
+    plan_h = plan_h or (prov.get("v44_plan_hash") if "v4.4" in mode else
               (prov.get("development_plan_hash") if mode_is_v43(mode) else prov["confirmatory_plan_hash"]))
     print(f" started {prov['started']} | config {ctx.config_hash} | code {prov['code_hash']} | plan "
           f"{plan_h} | pipeline "
@@ -914,6 +946,268 @@ def run_v44(args, t_start):
         for k, v_ in ctx.failures.items():
             print(f"   - {k}: {v_}")
     print("=" * 100)
+    return 1 if ctx.failures else 0
+
+
+def run_v45_build(args, t_start):
+    """Session 2 of the three development datasets (docs/DEV_PLAN_V45.md section 3), data environment."""
+    import session2
+    import v45_settings as vs
+    frozen = [("docs/DEV_PLAN_V45.md", vs.FROZEN_PLAN_HASH, vs.plan_hash()),
+              ("v4.5 settings", vs.FROZEN_SETTINGS_HASH, vs.settings_hash()),
+              ("docs/DEV_PLAN_V45_AMENDMENT_1.md", vs.FROZEN_AMENDMENT_1_HASH, vs.amendment_1_hash()),
+              ("AMENDMENT_1 settings", vs.FROZEN_AMENDMENT_1_SETTINGS_HASH, vs.amendment_1_settings_hash())]
+    print(" " + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}" for n, a, b in frozen))
+    if any(a != b for _, a, b in frozen):
+        print("\n STOP: the plan, its amendment or the settings differ from the frozen versions (see the line above). "
+              "Restore them from the v4.5 zip.")
+        return 2
+    man, code = session2.prepare_session2()
+    print("\n" + "=" * 100)
+    if code == 0:
+        print(" Session 2 is complete (data/v45_manifest.json). Next, in the ANALYSIS environment:  python code/main.py")
+    elif code == 1:
+        print(" The build is not finished (see above). Run the same command again; finished subjects are kept.")
+    else:
+        print(" The build stopped by a rule of the plan (see above). Send results/logs/v45_build.log and data/v45_manifest.json.")
+    print("=" * 100)
+    return code
+
+
+def run_v45_check_data():
+    """--check-data: the three session-1 checkpoints and the session-2 manifest with its files."""
+    import session2
+    from data_io import inventory_row
+    from v45_settings import V45
+    ok = True
+    for ds in V45["datasets"]:
+        row = inventory_row(ds, config.EXPECTED_SUBJECT_COUNTS.get(ds))
+        print(f"   {ds:<20} session 1  {row.get('Status')}")
+        ok = ok and row.get("Status") == "ok"
+    m_ok, rows, man = session2.check_manifest()
+    for r in rows:
+        print(f"   {str(r.get('Dataset')):<20} session 2  {r.get('Status')}")
+    ok = ok and m_ok
+    print("\n " + ("ALL DATA FOUND." if ok else "SOMETHING IS MISSING OR DIFFERENT (see above)."))
+    return 0 if ok else 2
+
+
+def run_v45(args, t_start):
+    """The v4.5 cross-session study (docs/DEV_PLAN_V45.md), analysis environment."""
+    import stages
+    import confirmatory as cf
+    import session2
+    import run45
+    import report45
+    import pandas as pd
+    from v45_settings import V45
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.5 smoke test (stand-in session 2 made from session 1, 8 subjects, 1 epoch; numbers are NOT results)" if args.smoke else
+            ("v4.5 report only" if args.report_only else "v4.5 cross-session study (returning users)"))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    frozen_ok, frozen_rows = run45.frozen_check()
+    print(" " + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}" for n, a, b in frozen_rows))
+    if not args.smoke and not args.report_only and not frozen_ok:
+        print("\n STOP: code, settings or plans differ from the frozen versions (see the line above). Restore them from the v4.5 zip.")
+        return 2
+    if args.smoke:
+        session2.smoke_session2()
+    m_ok, m_rows, man = timer.run("M", "session-2 manifest and SHA-256", lambda c: session2.check_manifest(), ctx) or (False, [], None)
+    for r in m_rows:
+        print(f"   {str(r.get('Dataset')):<20} {r.get('Status')}")
+    if not m_ok:
+        print("\n STOP: session 2 is not complete or differs from the manifest (see above). Run the build in the DATA environment "
+              "first: python code/main.py --v45-build")
+        return 2
+    tables = None
+    if not args.report_only:
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)", cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})"
+                      + ("  - expected in the smoke test" if args.smoke else ""))
+            if not passed and not args.smoke and not args.continue_on_difference:
+                print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv). Most likely a package "
+                      "version changed (compare logs/requirements_used.txt with the v4.3.1 run).")
+                return 2
+        elif not args.smoke:
+            print(f"\n STOP: the {cf.VERIFY_DATASET} checkpoint for Stage V was not found ({row.get('Note', '')}).")
+            return 2
+        lock_ok, lock, lock_notes = run45.check_or_write_lock(man, ctx)
+        for n_ in lock_notes:
+            print(f" [lock] {n_}")
+        if not lock_ok:
+            print(f"\n STOP: results/logs/v45_lock.json was written for manifest {lock.get('manifest_hash')} / plan {lock.get('plan_hash')} / "
+                  f"settings {lock.get('settings_hash')} / amendments {sorted((lock.get('amendments') or {}).keys())} / core code "
+                  f"{lock.get('core_code_hash', 'not recorded')}; this run differs (see the [lock] lines). The results in this folder are "
+                  "locked: use a new results folder (--results-dir) instead of overwriting them.")
+            return 2
+        import dev_stages as dst
+        units = run45.units_v45(man, dst.size_info(V45["datasets"]))
+        workers = int(RUNTIME["workers"])
+        print(f"\n Evaluation: {len(units)} units ({len(V45['datasets'])} datasets x {len(CONFIG['V43']['replicates'])} replicates)")
+        if workers > 1 and units:
+            todo = [u for u in units if not _marker_matches(ctx, u)]
+            print(f" {len(units) - len(todo)} unit(s) finished earlier")
+            if todo:
+                parallel_phase(todo, ctx, timer, workers)
+        tables = timer.run("E", "evaluation units (session 1 benchmark, session 2 arms, carry-over)", lambda c: run45.stage_collect(c, man), ctx)
+    else:
+        tables = {k: stages.load_table(n) for k, n in run45.TABLES.items()}
+    # release 4.5.4 (finding H1): no contrast, decision or selection from an incomplete set of units
+    comp_ok, comp = run45.completeness(tables, man, ctx.failures)
+    stages.save_table(comp, "V45_completeness", ctx)
+    print(f" completeness: {'complete' if comp_ok else 'INCOMPLETE'} ({int(comp['Ok'].sum())} of {len(comp)} checks passed; "
+          "tables/V45_completeness.csv)")
+    if not comp_ok:
+        for _, r in comp[~comp["Ok"]].iterrows():
+            print(f"   {r['Dataset']} rep {r['Replicate']}: {r['Check']} - expected {r['Expected']}, found {r['Found']}")
+        print("\n STOP: the evaluation is incomplete, so no contrast, decision or selection is computed (plan section 5: every "
+              "subject is a test subject in every replicate). Run the same command again: finished units are reloaded and the "
+              "missing ones recomputed. Send results/logs/run.log if it stops again.")
+        tables = None
+    res = timer.run("T", "contrasts, decisions and selection (plan sections 5-7)", lambda c: run45.analyse(c, tables), ctx) \
+        if tables is not None and len(tables.get("arms", [])) else None
+    figs = timer.run("FIG", "figures", lambda c: report45.make_figures({**res, "subjects": tables["subjects"]}), ctx) if res else []
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "manifest": man, "total_min": total_min, "smoke": bool(args.smoke), "completeness": comp}
+    rep_path = timer.run("REPORT", "report", lambda c: report45.write_report(info, timer.rows, figs or [], res), ctx) if res else None
+    zip_path = None
+    if not args.no_zip:
+        try:
+            shutil.copy2(session2.manifest_path(), os.path.join(PATHS["logs"], "v45_manifest.json"))
+        except Exception:
+            pass
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min." + (f" Report: {rep_path}" if rep_path else ""))
+    if res and len(res.get("decisions", [])):
+        d = res["decisions"]
+        for _, r in d[d["Model"] == V45["ensemble"]].iterrows():
+            print(f"   {r['Rule']} {r['Supported']:<12} {r['Detail']}  - {r['Claim']}")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see the report and logs/run.log:")
+        for k, v_ in ctx.failures.items():
+            print(f"   - {k}: {v_}")
+    print("=" * 100)
+    if not comp_ok:
+        return 2
+    return 1 if ctx.failures else 0
+
+
+def run_v45b(args, t_start):
+    """v4.5 Part B (docs/DEV_PLAN_V45.md section 9, docs/DEV_PLAN_V45_PART_B.md), analysis environment."""
+    import stages
+    import confirmatory as cf
+    import session2
+    import run45b
+    import report45b
+    from v45_settings import V45
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.5 Part B smoke test (stand-in session 2, 8 subjects, 1 epoch; numbers are NOT results)" if args.smoke else
+            ("v4.5 Part B report only" if args.report_only else "v4.5 Part B: TSMNet and EEG-SimpleConv"))
+    _print_banner(ctx, prov, mode)
+    timer = StageTimer()
+    frozen_ok, frozen_rows = run45b.frozen_check()
+    print(" " + "; ".join(f"{n}: {b}{' (as frozen)' if a == b else ' (frozen: ' + a + ')'}" for n, a, b in frozen_rows))
+    if not args.smoke and not args.report_only and not frozen_ok:
+        print("\n STOP: code, settings, plan or addendum differ from the frozen versions (see the line above). Restore them from "
+              "the release zip.")
+        return 2
+    if args.smoke:
+        session2.smoke_session2()
+    m_ok, m_rows, man = timer.run("M", "session-2 manifest and SHA-256", lambda c: session2.check_manifest(), ctx) or (False, [], None)
+    for r in m_rows:
+        print(f"   {str(r.get('Dataset')):<20} {r.get('Status')}")
+    if not m_ok:
+        print("\n STOP: session 2 is not complete or differs from the manifest (see above).")
+        return 2
+    if not args.smoke and not os.path.exists(os.path.join(PATHS["logs"], "v45_lock.json")):
+        print("\n STOP: Part B runs after Part A in the same results folder (results/logs/v45_lock.json not found).")
+        return 2
+    tables = None
+    if not args.report_only:
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)", cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                print(f" verification: {r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})")
+            if not passed and not args.smoke and not args.continue_on_difference:
+                print("\n STOP: this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv).")
+                return 2
+        elif not args.smoke:
+            print(f"\n STOP: the {cf.VERIFY_DATASET} checkpoint for Stage V was not found ({row.get('Note', '')}).")
+            return 2
+        lock_ok, lock, notes = run45b.check_or_write_lock(man, ctx)
+        for n_ in notes:
+            print(f" [lock] {n_}")
+        if not lock_ok and not args.smoke:
+            print("\n STOP: results/logs/v45b_lock.json was written by other Part B code or data (see the [lock] lines). The "
+                  "results in this folder are locked: use a new results folder instead of overwriting them.")
+            return 2
+        print(f"\n Part B: {len(V45['datasets']) * len(CONFIG['V43']['replicates'])} units (datasets x replicates); "
+              "1 worker (the units train networks)")
+        tables = timer.run("E", "Part B units (new networks, all arms)", lambda c: run45b.stage_collect(c, man), ctx)
+    else:
+        tables = {k: stages.load_table(n) for k, n in run45b.TABLES.items()}
+    comp_ok, comp = run45b.completeness(tables, man, ctx.failures)
+    stages.save_table(comp, "V45B_completeness", ctx)
+    print(f" completeness: {'complete' if comp_ok else 'INCOMPLETE'} ({int(comp['Ok'].sum())} of {len(comp)} checks passed)")
+    agr_ok, agr = run45b.agreement_with_part_a(tables["arms"], smoke=bool(args.smoke)) if tables and len(tables.get("arms", [])) \
+        else (False, None)
+    if agr is not None:
+        stages.save_table(agr, "V45B_agreement_part_a", ctx)
+        print(f" agreement with the locked Part A table: {'equal' if agr_ok else 'DIFFERENT'} (tables/V45B_agreement_part_a.csv)")
+    if not comp_ok or not agr_ok:
+        for _, r in comp[~comp["Ok"]].iterrows():
+            print(f"   {r['Dataset']} rep {r['Replicate']}: {r['Check']} - expected {r['Expected']}, found {r['Found']}")
+        if not args.smoke:
+            print("\n STOP: incomplete, or the Part A systems are not reproduced; no comparison is computed. Send results/logs/run.log.")
+            tables = None
+    res = timer.run("T", "replacement rule, ensembles, contrasts", lambda c: run45b.analyse(c, tables), ctx) \
+        if tables is not None and len(tables.get("arms", [])) else None
+    total_min = (time.perf_counter() - t_start) / 60.0
+    info = {"mode": mode, "prov": prov, "manifest": man, "total_min": total_min, "smoke": bool(args.smoke), "completeness": comp,
+            "agreement": agr, "training": tables.get("training") if tables else None}
+    rep_path = timer.run("REPORT", "report", lambda c: report45b.write_report(info, timer.rows, res), ctx) if res else None
+    zip_path = None
+    if not args.no_zip:
+        try:
+            zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_partB_{'smoke_' if args.smoke else ''}results.zip")
+        except Exception as e:
+            print(f" [warn] could not write the results zip: {e}")
+    print("\n" + "=" * 100)
+    print(f" Finished in {total_min:.1f} min." + (f" Report: {rep_path}" if rep_path else ""))
+    if res is not None and len(res.get("rule_summary", [])):
+        for _, r in res["rule_summary"].iterrows():
+            print(f"   {r['New']} in place of {r['Replaces']}: {r['Verdict']} ({r['Rule_Rows_Passed']} of {r['Rule_Rows']} rule rows; "
+                  f"worst lower bound {r['Worst_Lower_Bound_pp']:+.2f} pp)")
+    if zip_path:
+        print(f" Send back this file: {zip_path}")
+    if ctx.failures:
+        print(f" {len(ctx.failures)} part(s) failed; see logs/run.log:")
+        for k, v_ in ctx.failures.items():
+            print(f"   - {k}: {v_}")
+    print("=" * 100)
+    if not args.smoke and (not comp_ok or not agr_ok):
+        return 2
     return 1 if ctx.failures else 0
 
 

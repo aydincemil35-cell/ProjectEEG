@@ -45,6 +45,28 @@ def test_frozen():
         assert 'CONFIG["V43"]' not in src and "CONFIG['V43']" not in src, f
 
 
+def test_frozen_v45():
+    """Release 4.5.0: the frozen core is untouched; the v4.5 settings and plan have their frozen hashes; the frozen modules do
+    not import any v4.5 module."""
+    import v45_settings as vs
+    assert vs.FROZEN_PLAN_HASH != "pending", "the v4.5 plan hash is not frozen yet"
+    assert vs.settings_hash() == vs.FROZEN_SETTINGS_HASH, (vs.settings_hash(), vs.FROZEN_SETTINGS_HASH)
+    assert vs.plan_hash() == vs.FROZEN_PLAN_HASH, (vs.plan_hash(), vs.FROZEN_PLAN_HASH)
+    for f in ("models.py", "evaluation.py", "dev_evaluation.py", "online_alignment.py", "ensemble.py", "config.py", "data_io.py"):
+        src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+        for mod in ("cross_session", "session2", "analysis45", "report45", "run45", "v45_settings"):
+            assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+        assert 'CONFIG["V45"]' not in src and "CONFIG['V45']" not in src, f
+    # release 4.5.3: amendment 1 (rule S3) has its own frozen hashes; the plan and the settings above are unchanged
+    assert vs.amendment_1_hash() == vs.FROZEN_AMENDMENT_1_HASH, (vs.amendment_1_hash(), vs.FROZEN_AMENDMENT_1_HASH)
+    assert vs.amendment_1_settings_hash() == vs.FROZEN_AMENDMENT_1_SETTINGS_HASH
+    assert (vs.FROZEN_PLAN_HASH, vs.FROZEN_SETTINGS_HASH) == ("36e8cd48db94", "5d0f96f47ce0")
+    for f in ("models.py", "evaluation.py", "dev_evaluation.py", "online_alignment.py", "ensemble.py", "config.py", "data_io.py"):
+        src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+        assert "AMENDMENT_1" not in src, f
+
+
 if __name__ == "__main__":
     test_frozen()
+    test_frozen_v45()
     print("test_frozen: passed")

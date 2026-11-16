@@ -1,5 +1,94 @@
 # Changelog
 
+## v4.5.5 (2026-11-14: v4.5 Part B, TSMNet and EEG-SimpleConv)
+
+Part A (release 4.5.4) was run, locked and reported on 2026-11-14 (`claude/ProjectEEG_v4.5_RESULTS_AND_V46_OPTIONS.md` in the project notes). The user decided on 2026-11-14 to run Part B before v4.6, as the plan says, with TSMNet as a candidate to replace TS-LDA and its own causal domain normalisation. Nothing of Part A changes: no frozen file, plan, settings, amendment or Part A unit key (the inputs of the 9 Part A unit keys are identical to 4.5.4, checked in this workspace).
+
+- **Addendum** `docs/DEV_PLAN_V45_PART_B.md` (plan section 9): the two models, the member each may replace (TSMNet - TS-LDA, EEG-SimpleConv - EEGNet-DANN), the causal version of TSMNet's domain normalisation, the training settings and their differences from the papers, the rule (ZS_Static and FT_New, sessions 1 and 2, lower bound >= -0.5 pp), the descriptive outputs and the fail-closed checks. It states the implementation hash and discloses that Part A was known, and that TS-LDA was the weakest Part A member (so TSMNet is also printed against EEGNet-DANN).
+- **New code (no frozen file touched):** `v45b_settings.py` (settings, addendum and implementation hashes), `partb_spd.py` (NumPy SPD statistics and tangent features), `partb_models.py` (TSMNet and EEG-SimpleConv networks; wrappers that subclass the frozen `TorchClassifierWrapper`, so the personalisation is the frozen one), `partb.py` (the unit and the arms), `run45b.py`, `analysis45b.py`, `report45b.py`; `main.py --v45b` (and `--v45b --smoke`).
+- **Checks of a Part B run:** the Part A frozen check plus the Part B settings, addendum and implementation hashes; Part B refuses to start without the Part A lock; it writes only V45B_* tables, its own markers and `logs/v45b_lock.json`; the Part A systems are recomputed in every unit and must equal the locked `V45_arms.csv` exactly, and EEGNet-DANN run through the Part B functions must equal Part A (difference 0); an incomplete set of units stops the analysis.
+- **Tests:** `tests/test_partb_spd.py` (NumPy statistics, causality of the running statistics, causality and label use of the TSMNet arms, frozen Part B hashes), `tests/test_partb_torch.py` (needs the real torch: gradients of the spectral functions, torch statistics equal NumPy, the networks, fit / cache / determinism, batch-independent SPD matrices and features, causality with the real network), `tests/run_synthetic_v45b.py` (end to end with stand-ins), `tests/fake_partb.py`.
+- **Not tested here:** the real networks. This workspace has no torch; `tests/test_partb_torch.py` and the smoke test on the user's computer are the first runs of the torch code.
+
+## v4.5.4 (2026-11-14: fixes from the independent code review, before the real v4.5 run)
+
+Source: `claude/CODE_REVIEW_v4.5.3_2026-11-14.md` (a separate review session; no STOP finding, no leakage, frozen files intact). These fixes were made after the build and the smoke test and before the real analysis, so no session-2 result had been seen. No frozen file, plan, settings, amendment or unit key changes: the inputs of the 9 unit keys (69 function sources, core code 082256fdf884, config 6327a92b59e8) are identical to 4.5.3, checked in this workspace.
+
+- **H1, completeness gate (`run45.completeness`, `main.py`).** Until 4.5.3 a lost fold, model or unit did not stop the analysis: the subject's value became the mean over the replicates present, and the report said nothing (v4.3.0's lost Dreyer2023 folds had the same mechanism). Now the analysis runs only if no unit failed, every subject of the session-1 checkpoint is a test subject in every replicate, and every usable subject has all 4 systems x 6 arms (and 4 x 3 session-1 arms) with a finite balanced accuracy. Otherwise it stops (exit code 2) before any contrast, decision or selection; the checks are written to `tables/V45_completeness.csv`, and the report states the completeness in one line.
+- **M1, Spearman resamples (`analysis45.boot_spearman`).** The resamples now use mid-ranks (`scipy.stats.rankdata`), as the point estimate. Until 4.5.3 they used ordinal ranks from `np.argsort`, whose order among ties NumPy does not define, so the X7 intervals (and rule D5 near 0) could differ between machines. The share of undefined resamples is now reported (`V45_moderators.csv`).
+- **M2, recovered share (`analysis45.boot_ratio`, `report45.ratio_cell`).** The report cell no longer prints the share when the loss interval is not above 0 (plan section 6; rule D6 already said so). The undefined share is now counted also when the mean loss is not positive (it was stored as 1.0), and the point estimate is left empty then.
+- **M3, manifest hash (`session2.check_manifest`).** The stored manifest hash is recomputed from the content; a hand-edited manifest is refused.
+- **M5, run-time frozen check (`run45.frozen_check`).** It now also compares the core code hash (config.py, data_io.py, models.py, evaluation.py, stats.py) with 082256fdf884 and the config hash with 6327a92b59e8. Until 4.5.3 only `tests/test_release_442.py` did.
+- **M4, lock (`run45.check_or_write_lock`, `main.py`).** The lock now records the core code hash, the config hash, the code release and the 9 unit keys; a later run whose unit key differs is refused (use a new results folder). A lock written before 4.5.4 passes with a note. `--fresh` no longer deletes a results folder that holds a lock unless `--delete-locked-results` is given.
+- **M6.** `.gitignore` now holds `results_smoke/` (115 MB of stand-in EEG made from session 1 must not enter the repository that becomes public).
+- **L3, L4.** `tests/README.txt` names the seven tests that need mne or torch. Decisions print the plan's words (supported / not supported / undetermined), and a rule whose contrast is missing gets an "undetermined" row instead of no row.
+- **Test fixes.** `tests/run_synthetic_v45.py` ended its best-arm check in `or True`; it now recomputes the best arm on the subjects with every arm, ties by complexity. New `tests/test_v454_checks.py` covers H1, M1-M5 and L4.
+- **Not done (later):** L1, L2, L5, L6 and the frozen-file items Z1-Z4 of the review (they change unit keys or frozen hashes; v4.6 plan).
+
+## v4.5.3 (2026-11-14: amendment 1, rule S3 for datasets with variable trial counts; declared deviation)
+
+- **What happened.** The session-2 build of release 4.5.2 ran from 2026-11-11 to 2026-11-13.
+  - Lee2019_MI (54 subjects, 5400 trials) and BNCI2014_001 (9 subjects, 1296 trials) were included. Rule S1 passed for every subject (largest difference 2.97e-07 SD and 8.70e-08 SD).
+  - Stieger2021 was read for all 60 subjects (S1 passed, largest difference 1.32e-06 SD). The build then stopped by rule S3 (exit code 2): "40 of 60 subjects deviate by more than 10% from the modal session-2 trial count (125)".
+  - No session-2 classification result existed. The analysis had not started and there was no lock.
+- **Why S3 stopped it.** S3 assumed a fixed number of trials per session. That holds for Lee2019_MI (100) and BNCI2014_001 (144), but not for Stieger2021.
+  - With the interval [0, 3] s of the session-1 build, MOABB rejects trials shorter than the window. The build log reports 17-71% rejected per session-1 record and 29-73% per session-2 record.
+  - The same test applied to the session-1 checkpoint also fails: 41 of 60 subjects are off its modal count (123).
+- **Amendment 1** (`docs/DEV_PLAN_V45_AMENDMENT_1.md`, hash c3efaea074e8; values `AMENDMENT_1` in `code/v45_settings.py`, hash 0b9ea4e1250f). This is a declared deviation, approved by the user on 2026-11-14.
+  - The modal-count test is first applied to the session-1 checkpoint. If it passes there, S3 is unchanged.
+  - If it fails there, the median session-2 count must lie within 10% of the median session-1 count.
+  - The per-subject minimum (60 trials, both classes) and rules S1, S2, S4 and S5 are unchanged.
+  - It was written after the build stopped and after the trial counts were seen, before any classification result and before the lock. It uses trial counts only.
+  - The plan file and the v4.5 settings are unchanged: 36e8cd48db94 and 5d0f96f47ce0.
+- **Code.**
+  - `session2.s3_count_test` holds the rule.
+  - `session2.audit_and_assemble` records the test used and its values in the manifest.
+  - `session2.annotate_s3` adds the same fields to datasets that 4.5.2 included. It reads their checkpoint and session-2 file, changes no file and downloads nothing, and it stops if the amended rule would stop the dataset.
+  - The manifest, the lock (`results/logs/v45_lock.json`) and the report record the amendment. The analysis refuses a manifest without it.
+  - `--v45-build` now checks the plan, the settings and the amendment against their frozen hashes before it starts.
+  - The report opens with a section "Declared deviations from the plan".
+- **What the next build does on the user's computer** (checked in this workspace on a copy of the user's build state, with MOABB's probe replaced):
+  - Lee2019_MI and BNCI2014_001 are kept (same SHA-256) and annotated with the modal test.
+  - Stieger2021 passes the median test: 124.5 against 126, -1.2%. It is assembled from the 60 saved per-subject files, giving 7186 trials and N = 123 in total.
+  - Only the probe subject is downloaded again: Stieger2021 subject 1, about 1.25 GB.
+- **Packaging fixes (4.5.2 defects; no effect on any run).**
+  - `tests/test_session2_sessions.py` wrote two lines into the project's `results/logs/v45_build.log`, which then shipped in the 4.5.2 zip. It now writes to a temporary folder and checks that the project's log is untouched.
+  - The 4.5.2 zip also shipped `code/main.py.orig`, a leftover copy that nothing imports. It is removed.
+  - The release zip carries no `results/` files, so unpacking it over a project folder cannot overwrite a log.
+- **Tests:** `tests/test_s3_amendment.py` is new. `test_frozen` checks the amendment hashes. `test_session2_sessions` is changed. `run_synthetic_v45` writes the amendments into its manifest. `test_release_442` and `test_release_443` accept 4.5.3.
+- **What does not change.** The frozen system, `config.py` and `data_io.py` (byte-identical), and the unit keys (core 082256fdf884, config 6327a92b59e8).
+- **Still open:** the environment constraint files (`docs/environments/` as pip constraints).
+
+## v4.5.2 (2026-11-11: session 2 of Stieger2021 is read; technical fix before any v4.5 run)
+
+- **Defect (found while estimating the download for the user, before any real run).** The session-1 settings limit Stieger2021's loader to its first session (`CONFIG["DATASETS"]["Stieger2021"]["init_kwargs"]["sessions"] = [1]`, so that the other 6-10 sessions were never downloaded). Releases 4.5.0-4.5.1 created the session-2 loader with the same settings. MOABB would therefore have returned session 1 only, and rule S2 would have stopped the build for Stieger2021 (fail closed, not silent). The synthetic tests did not see it, because their fake loaders ignore `sessions`.
+- **Fix** (`session2._dataset_for_session2`): the loader gets exactly the session-1 settings, except `sessions = [1, 2]` for Stieger2021 (`SESSIONS_V45`). `config.py` stays frozen and byte-identical. A loader that still selects fewer than 2 sessions stops the build.
+- **Interrupted downloads** (`session2.clear_incomplete_sessions`). Stieger2021's loader reads the session files already on disk and then downloads nothing. If a run stopped between a subject's two files, session 1 alone would be read and the subject excluded wrongly. An incomplete pair is now deleted before the subject is read.
+- **Download estimate in the log and README:**
+  - Stieger2021: 1.25 GB per subject, from figshare's file listing (sessions 1 and 2 of 62 subjects = 77.5 GB).
+  - Lee2019_MI: about 1.1 GB per subject (NEMAR copy 60.8 GB; GigaDB not measured).
+  - Total about 135 GB.
+- **Test:** `tests/test_session2_sessions.py`.
+- **What does not change.**
+  - The plan, the settings, the frozen system and the unit keys: plan 36e8cd48db94, settings 5d0f96f47ce0.
+  - No v4.5 result exists yet.
+- **Still open:** the environment constraint files promised after 4.4.3 (exact versions of every package, from `docs/environments/`). They are not in this release.
+
+## v4.5.1 (2026-11-09: release 4.5.0 plus the technical fixes of 4.4.3)
+
+- **What changed.** Release 4.5.0 carries the 4.4.3 fixes, byte for byte the same code:
+  - `stages.py`: unit markers survive a moved project folder, and every unit records why it was computed;
+  - `poolc.py`: the correction gate and the data-environment fingerprint;
+  - `report44.py`;
+  - `main.py`: OneDrive warning, `--recheck-env`, lock differences.
+- **New files:** the environment lock files, `tools/freeze_environment.py`, `.gitattributes`, `.gitignore` and `tests/test_release_443.py`. The entry below gives the details.
+- **What does not change.**
+  - The v4.5 plan and settings hashes are unchanged: 36e8cd48db94 and 5d0f96f47ce0.
+  - The frozen system is unchanged, as are the unit keys (core 082256fdf884, config 6327a92b59e8).
+  - No v4.5 run has been made yet, so no v4.5 result can be affected.
+- **Test fix.** In 4.5.0, `tests/run_synthetic_v44.py` did not pass `--v44`, so on the 4.5.0 tree it ran the v4.5 mode and failed. It now passes `--v44` whenever `main.py` has that mode. This affected only the test, not any run.
+- **Zip name.** The results zip is named after the release: `ProjectEEG_v4.5.1_results.zip`. Section 10 of the frozen plan names `ProjectEEG_v4.5.0_results.zip`; it is the same file under the release number of the code that runs.
+
 ## v4.4.3 (technical fixes; plan section 10; 2026-11-09, after the lock of the corrected analysis)
 
 **What this entry is.** It records the 2026-11-08 run of release 4.4.2 on a reinstalled computer and the technical fixes that run showed.
@@ -100,6 +189,31 @@ Each fix is a technical fix (plan section 10) and cannot change the numbers of a
   - `test_release_442.py` accepts release 4.4.3; its core and config hash checks are unchanged.
   - In `test_poolc_build.py`, the simulated 4.4.0 build runs without a declared correction, as 4.4.0 had none.
 - **Release number** 4.4.3 (`code/release.py`).
+
+## v4.5.0 (Part A: returning users; plan docs/DEV_PLAN_V45.md, 2026-11-08)
+
+**What it is.** A development study of one question: for a subject who comes back for a second session, how much accuracy is lost, how much does online alignment recover, and does the subject's own earlier labelled session (carry-over) beat or match 20 new labels. Session 2 of Lee2019_MI, BNCI2014_001 and Stieger2021 (N up to 123).
+
+**Unchanged (checked at the start of every run).** The v4.1 pipeline, the v4.3.1 system files, `CONFIG["V43"]`, `CONFIG["V44"]`, and `config.py` and `data_io.py` byte for byte (release 4.4.0). The release number lives in `code/release.py` (4.5.0). The v4.5 settings hash is 5d0f96f47ce0 and the plan hash is 36e8cd48db94 (`code/v45_settings.py`).
+
+### Build (data environment, `--v45-build`)
+- `session2.py` builds session 2 with exactly the steps of the session-1 build, one subject at a time, and deletes the downloaded files after each subject.
+- **Fail-closed rules S1-S5.** S1: the first session read now must reproduce the session-1 checkpoint for every subject (trial count, labels, at most 0.001 SD). S2: a subject without a second session is recorded; more than 10% stops the build. S3: trial counts against the modal count, fewer than 60 trials or one class only is excluded, more than 10% stops. S4: session 2 must be at least as long as the session-1 samples. S5: a manifest with SHA-256 per file and the plan and settings hashes.
+- Exit codes: 0 complete, 1 unfinished (run again), 2 stopped by a rule.
+
+### Analysis (analysis environment, `python code/main.py`)
+- `cross_session.py`: one unit per dataset and replicate. It runs the frozen evaluation of session 1, then the six session-2 arms (ZS_Static, ZS_CTTEA, FT_New, Carry, Carry_CTTEA, Carry_FT_New) for FBCSP, TS-LDA, EEGNet-DANN and the equal-weight mean ensemble. Each session is aligned by its own reference. The carry-over code reproduces the v4.1 personalisation exactly when the labelled set is the 20 calibration trials (test_cross_session.py).
+- `analysis45.py`: subject-level contrasts X1-X7, the recovery ratio, decision rules D1-D6, the selection rule for v4.6. Dataset-stratified percentile bootstrap (B = 10000, seed 4501), unadjusted 95% intervals. No test, no alpha.
+- `report45.py`: the report `results/reports/V45_REPORT.md`, three figures, runtime consistency checks (every number in the report text is formatted from the tables).
+- `run45.py`: units, collection, the frozen-system check and the lock (a changed manifest, plan or settings is refused; a changed session-2 file is refused by its SHA-256).
+- `main.py`: `--v45-build`; the default mode is now the v4.5 study; `--v44` keeps the v4.4 modes.
+
+### Tests
+- New: `test_cross_session.py`, `test_session2_builder.py`, `run_synthetic_v45.py`. `test_frozen.py` also checks the v4.5 hashes and that no frozen module imports a v4.5 module.
+
+### Not in this release
+- Part B (TSMNet with our own causal version, EEG-SimpleConv) is declared in the plan (section 9) and comes after Part A is reported.
+- The real MOABB / NEMAR / GigaDB services and the real session-2 data were not available where the code was written. The build and the evaluation were tested on fake MOABB datasets and synthetic EEG only.
 
 ## v4.4.2 (declared correction of Zhou2020; plan section 10; 2026-11-02, after the locked v4.4.0 analysis)
 

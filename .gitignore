@@ -3,3 +3,4 @@ __pycache__/
 *.zip
 run.log
 warnings.log
+results_smoke/

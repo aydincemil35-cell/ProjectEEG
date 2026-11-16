@@ -1,0 +1,17 @@
+Model,Moderator,Label,N_Subjects,Spearman,CI_Low,CI_High,Share_Undefined_Resamples,Config_Hash
+FBCSP,X7a,online-alignment gain in session 2 vs reference drift in session 2,123,0.15637783516683595,-0.03692733353951254,0.32641285194034186,0.0,6327a92b59e8
+FBCSP,X7b,online-alignment gain in session 1 vs reference drift in session 1,123,0.1803753720915258,-0.001822040455519366,0.35172311123097516,0.0,6327a92b59e8
+FBCSP,X7c,carry-over + online gain vs session-to-session shift of the reference,123,0.12602858755035196,-0.04478527877084368,0.2847211753834821,0.0,6327a92b59e8
+FBCSP,X7d,session loss vs session-to-session shift of the reference,123,-0.031173291286172643,-0.21622145866908923,0.1541666763074717,0.0,6327a92b59e8
+TS-LDA,X7a,online-alignment gain in session 2 vs reference drift in session 2,123,-0.07840819336063996,-0.2600576268084315,0.10721772932328887,0.0,6327a92b59e8
+TS-LDA,X7b,online-alignment gain in session 1 vs reference drift in session 1,123,0.06902891891663249,-0.13043364630518217,0.2539385116459607,0.0,6327a92b59e8
+TS-LDA,X7c,carry-over + online gain vs session-to-session shift of the reference,123,0.12609984719395845,-0.05060809713062207,0.29848964418527096,0.0,6327a92b59e8
+TS-LDA,X7d,session loss vs session-to-session shift of the reference,123,-0.12327297118468415,-0.29437213897649295,0.05675313786534347,0.0,6327a92b59e8
+EEGNet-DANN,X7a,online-alignment gain in session 2 vs reference drift in session 2,123,0.09598851855633539,-0.07369775448393136,0.26957909562636845,0.0,6327a92b59e8
+EEGNet-DANN,X7b,online-alignment gain in session 1 vs reference drift in session 1,123,-0.006220605578793355,-0.18762087600013472,0.1801189261379996,0.0,6327a92b59e8
+EEGNet-DANN,X7c,carry-over + online gain vs session-to-session shift of the reference,123,-0.12079047261361942,-0.2839191272852089,0.0508711939065341,0.0,6327a92b59e8
+EEGNet-DANN,X7d,session loss vs session-to-session shift of the reference,123,-0.19753547331453872,-0.3664535381912406,-0.017058563168889353,0.0,6327a92b59e8
+Ensemble FBCSP+TS+DANN,X7a,online-alignment gain in session 2 vs reference drift in session 2,123,0.027289328842414234,-0.14847987854692285,0.20250334472524745,0.0,6327a92b59e8
+Ensemble FBCSP+TS+DANN,X7b,online-alignment gain in session 1 vs reference drift in session 1,123,0.15185097307733994,-0.028479659799935227,0.32919708527117386,0.0,6327a92b59e8
+Ensemble FBCSP+TS+DANN,X7c,carry-over + online gain vs session-to-session shift of the reference,123,0.10424450887757514,-0.07019094711341076,0.2723998154502172,0.0,6327a92b59e8
+Ensemble FBCSP+TS+DANN,X7d,session loss vs session-to-session shift of the reference,123,-0.1311125837546773,-0.2994752133532068,0.04487246494146599,0.0,6327a92b59e8

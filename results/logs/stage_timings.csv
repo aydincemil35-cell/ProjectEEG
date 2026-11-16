@@ -1,14 +1,6 @@
 Stage,Label,Start,Seconds,Minutes,Units_Computed,Units_Reloaded,Unit_Compute_Minutes,Status
-M,pool c manifest and checkpoint SHA-256,2026-11-08T17:19:50,1.0,0.02,0,0,0.0,ok
-P,"pools, order audit and the H2 set (fixed once)",2026-11-08T17:19:51,0.0,0.0,0,0,0.0,ok
-P-T,pool tables,2026-11-08T17:19:51,0.0,0.0,0,0,0.0,ok
-V,verification: v4.1 Stage B of BNCI2014_001 recomputed (weight cache off),2026-11-08T17:19:51,0.1,0.0,0,1,0.0,ok
-E,"evaluation units (protocol S, master ensemble, gate, protocol C)",2026-11-08T17:19:51,8874.0,147.9,25,0,147.87,ok
-T,"confirmatory tests H1, H2 (plan section 5)",2026-11-08T19:47:45,0.1,0.0,0,0,0.0,ok
-T-K,locked v4.4.0 tests next to the corrected ones (plan section 10),2026-11-08T19:47:46,0.0,0.0,0,0,0.0,ok
-T-S,sensitivity analyses (plan 6.5),2026-11-08T19:47:46,0.0,0.0,0,0,0.0,ok
-T-D,"descriptive analyses (plan 6.1-6.4, 6.8)",2026-11-08T19:47:46,4.4,0.07,0,0,0.0,ok
-T-C,development comparison (plan 6.7),2026-11-08T19:47:50,0.0,0.0,0,0,0.0,ok
-T-L,label direction (plan 6.6),2026-11-08T19:47:50,0.0,0.0,0,0,0.0,ok
-FIG,figures,2026-11-08T19:47:50,0.3,0.01,0,0,0.0,ok
-REPORT,report,2026-11-08T19:47:50,0.2,0.0,0,0,0.0,ok
+M,session-2 manifest and SHA-256,2026-11-15T07:43:32,1.0,0.02,0,0,0.0,ok
+V,verification: v4.1 Stage B of BNCI2014_001 recomputed (weight cache off),2026-11-15T07:43:33,0.1,0.0,0,1,0.0,ok
+E,"Part B units (new networks, all arms)",2026-11-15T07:43:34,15531.6,258.86,9,0,258.84,ok
+T,"replacement rule, ensembles, contrasts",2026-11-15T12:02:26,3.5,0.06,0,0,0.0,ok
+REPORT,report,2026-11-15T12:02:29,0.0,0.0,0,0,0.0,ok

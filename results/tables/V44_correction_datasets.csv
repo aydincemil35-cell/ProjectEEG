@@ -1,3 +1,0 @@
-Dataset,Build,Status,Subjects,Trials,Subjects_Excluded,In_H2_Set,Checkpoint_SHA256,Config_Hash
-Zhou2020,v4.4.0 (locked),included,16,1705,8;14;16;19,True,cf27fde602692500fe9e255f1f0cc2bbf40d91bfb9758229cee8886bc954b266,6327a92b59e8
-Zhou2020,4.4.2 (corrected),included,20,2425,,True,0e32a42acfd142451e689fb05372df4bd6016a813fef857a1de6ade90093e2d9,6327a92b59e8
