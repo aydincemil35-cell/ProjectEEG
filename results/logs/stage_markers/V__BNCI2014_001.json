@@ -1,0 +1,21 @@
+{
+  "key": "2373f433debf9590",
+  "files": {
+    "subject_scores": "C:\\Projeler\\ProjectEEG_v4.6\\results\\tables\\subject_level\\V__BNCI2014_001__subject_scores.csv"
+  },
+  "file_names": {
+    "subject_scores": "V__BNCI2014_001__subject_scores.csv"
+  },
+  "seconds": 228.22912949998863,
+  "finished": "2026-11-17T10:25:29",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261117T102128-14372",
+  "model_cache": {
+    "trained": 10,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 174.2202271001297
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}

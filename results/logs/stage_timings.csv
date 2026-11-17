@@ -1,0 +1,6 @@
+Stage,Label,Start,Seconds,Minutes,Units_Computed,Units_Reloaded,Unit_Compute_Minutes,Status
+M,"session-1 inputs, v4.6 manifest and SHA-256",2026-11-17T10:21:38,2.9,0.05,0,0,0.0,ok
+V,verification: v4.1 Stage B of BNCI2014_001 recomputed (weight cache off),2026-11-17T10:21:41,228.4,3.81,1,0,3.8,ok
+E,"v4.6 units (frozen evaluation, TSMNet, all arms)",2026-11-17T10:25:30,15361.0,256.02,18,0,255.99,ok
+T,"tests, sensitivity, descriptive tables",2026-11-17T14:41:31,0.6,0.01,0,0,0.0,ok
+REPORT,report,2026-11-17T14:41:32,0.0,0.0,0,0,0.0,ok

@@ -1,0 +1,849 @@
+{
+  "VERSION": "4.4",
+  "SEED": 42,
+  "CPU_THREADS": 4,
+  "CHANNEL_MODE": "sensorimotor_21",
+  "STAGES": {
+    "repeated_cv": {
+      "datasets": [
+        "PhysionetMI",
+        "Cho2017",
+        "BNCI2014_001"
+      ],
+      "replicates": [
+        {
+          "partition_seed": 101,
+          "seed_base": 1042
+        },
+        {
+          "partition_seed": 202,
+          "seed_base": 2042
+        }
+      ]
+    },
+    "ablation_datasets": [
+      "PhysionetMI",
+      "Cho2017",
+      "BNCI2014_001"
+    ],
+    "extended_curve_datasets": [
+      "Cho2017",
+      "Dreyer2023"
+    ],
+    "extended_calibration_budgets": [
+      10,
+      20,
+      30,
+      40,
+      60,
+      80,
+      100,
+      120
+    ],
+    "extended_fixed_eval_offset": 120,
+    "run_physionet_preproc_control": true,
+    "physionet_preproc_conditions": [
+      "filter_only",
+      "baseline_only",
+      "ica_only",
+      "autoreject_only",
+      "legacy_full"
+    ]
+  },
+  "CROSS_DATASET": {
+    "common_active_tmax": 3.0,
+    "pairs": [
+      [
+        "PhysionetMI",
+        "Cho2017"
+      ],
+      [
+        "Cho2017",
+        "PhysionetMI"
+      ],
+      [
+        "Cho2017",
+        "BNCI2014_001"
+      ],
+      [
+        "PhysionetMI",
+        "BNCI2014_001"
+      ],
+      [
+        "Lee2019_MI",
+        "Cho2017"
+      ],
+      [
+        "PhysionetMI+Cho2017",
+        "BNCI2014_001"
+      ],
+      [
+        "PhysionetMI+Cho2017",
+        "Lee2019_MI"
+      ]
+    ],
+    "regime_b_pairs": [
+      "PhysionetMI -> Cho2017",
+      "Cho2017 -> PhysionetMI"
+    ]
+  },
+  "DATASETS": {
+    "PhysionetMI": {
+      "enabled": true,
+      "moabb_class": "PhysionetMI",
+      "group": "Core-5",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1,
+      "runs": [
+        4,
+        8,
+        12
+      ]
+    },
+    "BNCI2014_001": {
+      "enabled": true,
+      "moabb_class": "BNCI2014_001",
+      "group": "Core-5",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Cho2017": {
+      "enabled": true,
+      "moabb_class": "Cho2017",
+      "group": "Core-5",
+      "active_tmin": 0.5,
+      "active_tmax": 3.0,
+      "max_sessions": 1
+    },
+    "Dreyer2023": {
+      "enabled": true,
+      "moabb_class": "Dreyer2023",
+      "group": "Core-5",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Lee2019_MI": {
+      "enabled": true,
+      "moabb_class": "Lee2019_MI",
+      "group": "Core-5",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Liu2024": {
+      "enabled": true,
+      "moabb_class": "Liu2024",
+      "group": "Extension",
+      "active_tmin": 0.5,
+      "active_tmax": 2.5,
+      "max_sessions": 1,
+      "min_sensorimotor_channels": 14
+    },
+    "Shin2017A": {
+      "enabled": true,
+      "moabb_class": "Shin2017A",
+      "group": "Extension",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 3
+    },
+    "Weibo2014": {
+      "enabled": false,
+      "moabb_class": "Weibo2014",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Ma2022": {
+      "enabled": false,
+      "moabb_class": "Ma2022",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Zhou2016": {
+      "enabled": false,
+      "moabb_class": "Zhou2016",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Schirrmeister2017": {
+      "enabled": false,
+      "moabb_class": "Schirrmeister2017",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "GrosseWentrup2009": {
+      "enabled": false,
+      "moabb_class": "GrosseWentrup2009",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Batista2022": {
+      "enabled": false,
+      "moabb_class": "Batista2022",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Brandl2020": {
+      "enabled": false,
+      "moabb_class": "Brandl2020",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Alawieh2025": {
+      "enabled": false,
+      "moabb_class": "Alawieh2025",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Chang2025": {
+      "enabled": false,
+      "moabb_class": "Chang2025",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Forenzo2023": {
+      "enabled": false,
+      "moabb_class": "Forenzo2023",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Farabbi2020": {
+      "enabled": false,
+      "moabb_class": "Farabbi2020",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 4.0,
+      "max_sessions": 1
+    },
+    "Stieger2021": {
+      "enabled": false,
+      "moabb_class": "Stieger2021",
+      "group": "Held-out",
+      "active_tmin": 0.5,
+      "active_tmax": 3.0,
+      "max_sessions": 1,
+      "init_kwargs": {
+        "interval": [
+          0,
+          3
+        ],
+        "sessions": [
+          1
+        ],
+        "fix_bads": true
+      }
+    }
+  },
+  "DATA": {
+    "runs": [
+      4,
+      8,
+      12
+    ],
+    "target_sfreq": 160.0,
+    "tmin": -1.0,
+    "tmax": 4.0,
+    "active_tmin": 0.5,
+    "active_tmax": 4.0,
+    "c3_index": 8,
+    "c4_index": 12,
+    "channel_mode": "sensorimotor_21"
+  },
+  "BANDS": {
+    "mu": [
+      8,
+      12
+    ],
+    "beta": [
+      13,
+      24
+    ],
+    "gamma": [
+      25,
+      40
+    ]
+  },
+  "RIEMANN_BAND": [
+    8.0,
+    30.0
+  ],
+  "FBCSP_BANDS": [
+    [
+      4.0,
+      8.0
+    ],
+    [
+      8.0,
+      12.0
+    ],
+    [
+      12.0,
+      16.0
+    ],
+    [
+      16.0,
+      20.0
+    ],
+    [
+      20.0,
+      24.0
+    ],
+    [
+      24.0,
+      30.0
+    ],
+    [
+      30.0,
+      40.0
+    ]
+  ],
+  "TRAINING": {
+    "n_splits": 5,
+    "cnn_epochs": 10,
+    "ft_epochs": 25,
+    "lr": 0.001,
+    "ft_lr": 0.0005,
+    "batch_size": 64,
+    "l2_sp_weight": 0.3,
+    "domain_loss_weight": 0.15,
+    "proto_align_weight": 0.08,
+    "label_smoothing": 0.05,
+    "calibration_mode": "fixed_trials",
+    "calibration_trials": 20,
+    "calibration_ratio": 0.4,
+    "max_calib_fraction": 0.45,
+    "target_weight_ratio": 0.25,
+    "ft_blend_alpha": 0.45,
+    "recenter_tau": 4.0,
+    "bias_t_threshold": 1.25,
+    "eb_t_threshold_fbcsp": 1.85,
+    "eb_t_threshold_dann": 1.5,
+    "eb_t_threshold_riemann": 1.85,
+    "dann_nn_fusion_weight": 0.55,
+    "fbcsp_n_components": 4,
+    "fbcsp_k": 20,
+    "riemann_k": 110,
+    "lda_shrinkage": 0.08,
+    "bootstrap_resamples": 10000,
+    "device": "cpu"
+  },
+  "ENSEMBLE_WEIGHTS": {
+    "dual_fbcsp": 0.44,
+    "dual_dann": 0.56,
+    "tri_fbcsp": 0.28,
+    "tri_dann": 0.5,
+    "tri_riemann": 0.22
+  },
+  "TUNING_GRID": {
+    "inner_val_subjects": 15,
+    "inner_seed_offset": 7919,
+    "fbcsp_k_grid": [
+      16,
+      20,
+      24
+    ],
+    "riemann_k_grid": [
+      80,
+      110,
+      140
+    ],
+    "lda_shrinkage_grid": [
+      0.05,
+      0.08,
+      0.12
+    ],
+    "target_weight_ratios": [
+      0.18,
+      0.25,
+      0.32
+    ],
+    "ft_blend_alphas": [
+      0.35,
+      0.45,
+      0.55
+    ],
+    "dann_target_ratios": [
+      0.18,
+      0.25,
+      0.32
+    ],
+    "dann_blend_alphas": [
+      0.35,
+      0.45,
+      0.55
+    ]
+  },
+  "ABLATION": {
+    "use_ea": true,
+    "use_car_before_ea": true,
+    "use_dual_stream_spectral_ea": true,
+    "use_adaptive_ea_shrinkage": false,
+    "use_multiscale_cnn": true,
+    "use_channel_attention": true,
+    "use_class_conditional_proto_loss": true,
+    "use_balanced_chrono_split": true,
+    "use_l2_sp_ft": true,
+    "use_dann_lda_head_fusion": true,
+    "use_multiband_riemann": true,
+    "use_itsa_norm_rescaling": true,
+    "use_band_balanced_ts_select": false,
+    "use_symmetric_csp": true,
+    "use_relative_band_csp": false,
+    "use_empirical_bayes_lda": true,
+    "use_loo_confidence_gated_ft": true,
+    "use_bias_t_gated_recentering": false,
+    "use_recentered_prior_blending": true,
+    "use_nested_hyperparam_tuning": true,
+    "use_inner_cv_ensemble_weights": true,
+    "use_fair_fixed_fold_ensemble_weights": true,
+    "use_reliability_modulated_ensemble": false,
+    "use_cross_fold_full_donor_pool": true,
+    "use_analytical_adaptive_lda": true,
+    "use_feature_recentering": true
+  },
+  "STATS": {
+    "alpha": 0.05,
+    "sesoi_pp": 2.0,
+    "stage_bootstrap_resamples": 5000,
+    "lme": {
+      "heteroscedastic": true,
+      "two_level_bootstrap_n": 2000,
+      "seed": 42
+    },
+    "null_calibration": {
+      "scenarios": [
+        "Core-5",
+        "All-7"
+      ],
+      "models": [
+        "FBCSP",
+        "TS-LDA"
+      ],
+      "n_sim": 1000,
+      "n_boot": 200,
+      "seed": 2026
+    },
+    "multiplicity": {
+      "scenarios": [
+        "Core-5",
+        "All-7"
+      ],
+      "primary_family": [
+        "FBCSP",
+        "TS-LDA",
+        "EEGNet-DANN"
+      ],
+      "secondary_family": [
+        "Ensemble FBCSP+DANN",
+        "Ensemble FBCSP+TS+DANN"
+      ],
+      "n_sim": 20000,
+      "seed": 4242
+    },
+    "moderators": {
+      "scenario": "All-7",
+      "min_subjects": 8
+    }
+  },
+  "EXPLORATORY": {
+    "rho_gate": {
+      "rho_threshold": 2.0,
+      "kappa": 12.0,
+      "shrinkage": 0.1,
+      "delta_loo_floor": -0.05
+    },
+    "loo_tie_rule": "prefer_full",
+    "brier_tau": 0.1,
+    "brier_invalid_threshold": 0.25,
+    "head_gate_cos_threshold": 0.1,
+    "head_gate_zs_bacc_floor": 0.52
+  },
+  "HELDOUT": {
+    "min_trials_per_subject": 60,
+    "min_subjects": 10,
+    "min_grid_channels": 12,
+    "probe_screen": true,
+    "not_imagery": {
+      "Schirrmeister2017": "the trials are executed movements (finger tapping, toe clenching; Schirrmeister et al., 2017, Hum Brain Mapp 38:5391)"
+    },
+    "search_moabb": true,
+    "replicates": [
+      null,
+      {
+        "partition_seed": 101,
+        "seed_base": 1042
+      },
+      {
+        "partition_seed": 202,
+        "seed_base": 2042
+      }
+    ]
+  },
+  "CONFIRMATORY": {
+    "hypothesis_order": [
+      "FBCSP",
+      "Ensemble FBCSP+DANN",
+      "TS-LDA",
+      "Ensemble FBCSP+TS+DANN",
+      "EEGNet-DANN"
+    ],
+    "alpha_one_sided": 0.025,
+    "weights": "dataset",
+    "n_flips": 100000,
+    "flip_seed": 4202,
+    "sesoi_pp": 2.0
+  },
+  "V43": {
+    "pool_a": [
+      "Cho2017",
+      "Dreyer2023",
+      "Lee2019_MI",
+      "Weibo2014",
+      "Stieger2021",
+      "Brandl2020",
+      "Yang2025"
+    ],
+    "pool_b": [
+      "Liu2024",
+      "PhysionetMI",
+      "Shin2017A",
+      "BNCI2014_001"
+    ],
+    "audited": {
+      "Forenzo2023": "forenzo_event_audit"
+    },
+    "former_heldout": [
+      "Weibo2014",
+      "Stieger2021",
+      "Brandl2020",
+      "Forenzo2023",
+      "Yang2025"
+    ],
+    "replicates": [
+      null,
+      {
+        "partition_seed": 101,
+        "seed_base": 1042
+      },
+      {
+        "partition_seed": 202,
+        "seed_base": 2042
+      }
+    ],
+    "replicates_pool_b": 1,
+    "order_o1": {
+      "Cho2017": false,
+      "Brandl2020": false,
+      "Dreyer2023": true,
+      "Lee2019_MI": true,
+      "Weibo2014": true,
+      "Stieger2021": true,
+      "Yang2025": true,
+      "Forenzo2023": true,
+      "PhysionetMI": true,
+      "BNCI2014_001": true,
+      "Liu2024": true,
+      "Shin2017A": true
+    },
+    "order_o2_min_median_z": -3.0,
+    "forenzo_audit": {
+      "subject": 1,
+      "task": "MI",
+      "axis": "LR",
+      "min_gap_s": 4.0,
+      "min_fraction": 0.95,
+      "codes": [
+        1,
+        2
+      ]
+    },
+    "protocol_c": {
+      "min_eval_trials": 20,
+      "min_per_class": 5
+    },
+    "master": {
+      "grid_step": 0.1,
+      "lambda_grid": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "brier_tau": 0.1,
+      "brier_invalid_threshold": 0.25,
+      "logloss_weight": 0.05
+    },
+    "simplified_overrides": {
+      "use_multiscale_cnn": false,
+      "use_channel_attention": false,
+      "use_class_conditional_proto_loss": false
+    },
+    "simplified_scope": {
+      "pool": "a",
+      "replicates": [
+        1
+      ]
+    },
+    "gate": {
+      "models": [
+        "FBCSP",
+        "TS-LDA"
+      ],
+      "threshold": 0.0
+    },
+    "budget": {
+      "models": [
+        "FBCSP",
+        "TS-LDA"
+      ],
+      "budgets": [
+        10,
+        20,
+        40
+      ],
+      "eval_after_per_class": 20,
+      "min_eval_per_class": 10,
+      "min_eval_total": 40,
+      "pool": "a",
+      "replicates": [
+        1
+      ]
+    },
+    "stats": {
+      "n_flips": 100000,
+      "flip_seed": 4303,
+      "loss_threshold_pp": 2.0,
+      "ni_margin_pp": 0.5,
+      "level": 0.95
+    },
+    "d4_candidates": [
+      "FBCSP",
+      "TS-LDA",
+      "EEGNet-DANN",
+      "Ensemble FBCSP+DANN",
+      "Ensemble FBCSP+TS+DANN",
+      "Master ensemble"
+    ]
+  },
+  "V44": {
+    "moabb_commit": "bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5",
+    "moabb_version": "1.8.0",
+    "mne_min": "1.13",
+    "mne_below": "1.14",
+    "download_provider": "auto",
+    "env_check": {
+      "datasets": {
+        "Weibo2014": [
+          1,
+          2
+        ],
+        "Brandl2020": [
+          1,
+          2
+        ]
+      },
+      "max_abs_diff_sd": 0.001
+    },
+    "used": [
+      "Cho2017",
+      "Dreyer2023",
+      "Lee2019_MI",
+      "Liu2024",
+      "PhysionetMI",
+      "Shin2017A",
+      "BNCI2014_001",
+      "Weibo2014",
+      "Stieger2021",
+      "Brandl2020",
+      "Yang2025",
+      "Forenzo2023"
+    ],
+    "primary": [
+      "Kumar2024",
+      "Ma2022",
+      "Batista2022",
+      "Farabbi2020",
+      "Leeuwis2021",
+      "Pan2023",
+      "Pan2025",
+      "Wang2025",
+      "Zhou2020"
+    ],
+    "stress": [
+      "Alawieh2025"
+    ],
+    "declared_exclusions": {
+      "Vagaja2023": "40 left/right trials (one run)",
+      "MIMED2024": "14-channel headset: 2 grid channels, no C3/Cz/C4",
+      "Kodera2023": "9 channels",
+      "Shin2022": "channels unnamed (EEG1-EEG16); BCI2000 reader not in MOABB's dependencies",
+      "GrosseWentrup2009": "channels numbered 1-128 (0 grid channels, as in v4.2)",
+      "Jia2019": "stroke patients; channels unnamed (Ch1-Ch63); left and right trials stored as separate blocks",
+      "Wairagkar2018": "3 grid channels (v4.2 probe)",
+      "Chang2025": "20 left/right trials per session",
+      "GuttmannFlury2025_MI": "40 trials per session",
+      "GuttmannFlury2025_ME": "executed movements",
+      "HefmiIch2025": "30 trials per session; 20 of 37 participants are patients",
+      "Schirrmeister2017": "executed movements",
+      "BNCI2022_001": "joystick-controlled drone flight, not discrete cued imagery",
+      "Wang2026": "the loader drops trials shorter than 5 s (trial selection related to performance); trial count not documented; 0 trials in v4.2",
+      "Forenzo2024": "removed from MOABB (continuous pursuit)"
+    },
+    "rules": {
+      "min_subjects": 10,
+      "min_trials": 60,
+      "min_grid_channels": 11,
+      "core_channels": [
+        "C3",
+        "Cz",
+        "C4"
+      ],
+      "attempts_per_run": 2,
+      "failed_runs_to_exclude": 2
+    },
+    "count_ranges": {
+      "Kumar2024": [
+        72,
+        88
+      ],
+      "Ma2022": [
+        67,
+        110
+      ],
+      "Farabbi2020": [
+        144,
+        176
+      ],
+      "Leeuwis2021": [
+        144,
+        176
+      ],
+      "Pan2023": [
+        108,
+        132
+      ],
+      "Pan2025": [
+        135,
+        225
+      ],
+      "Wang2025": [
+        180,
+        220
+      ],
+      "Zhou2020": [
+        90,
+        150
+      ],
+      "Alawieh2025": [
+        54,
+        88
+      ]
+    },
+    "duration": {
+      "window_end_s": 4.0,
+      "vary_range_s": 0.5,
+      "min_measured_fraction": 0.5,
+      "min_long_fraction": 0.8,
+      "end_codes": [
+        897,
+        898
+      ],
+      "end_texts": [
+        "trial_end",
+        "trialend",
+        "end_of_trial"
+      ]
+    },
+    "archive": [
+      "Kumar2024"
+    ],
+    "gb_per_subject": {
+      "Kumar2024": 0.0,
+      "Ma2022": 0.15,
+      "Batista2022": 0.2,
+      "Farabbi2020": 0.25,
+      "Leeuwis2021": 0.15,
+      "Pan2023": 0.15,
+      "Pan2025": 0.2,
+      "Wang2025": 0.6,
+      "Zhou2020": 1.3,
+      "Alawieh2025": 0.4,
+      "Weibo2014": 0.4,
+      "Brandl2020": 0.7
+    },
+    "archive_gb": {
+      "Kumar2024": 12.0
+    },
+    "order_o1": {
+      "Kumar2024": true,
+      "Ma2022": true,
+      "Batista2022": true,
+      "Farabbi2020": true,
+      "Leeuwis2021": true,
+      "Pan2023": true,
+      "Pan2025": true,
+      "Wang2025": true,
+      "Zhou2020": true,
+      "Alawieh2025": true
+    },
+    "order_o2_min_median_z": -3.0,
+    "replicates_primary": 3,
+    "replicates_stress": 1,
+    "tests": {
+      "h1_model": "EEGNet-DANN",
+      "h2_model": "Master ensemble",
+      "alpha_one_sided": 0.025,
+      "n_flips": 100000,
+      "seed_h1": 4404,
+      "seed_h2": 4405,
+      "min_datasets": 2,
+      "sesoi_pp": 2.0
+    }
+  },
+  "ACTIVE_DATASETS": [
+    "PhysionetMI",
+    "BNCI2014_001",
+    "Cho2017",
+    "Dreyer2023",
+    "Lee2019_MI",
+    "Liu2024",
+    "Shin2017A"
+  ],
+  "HELDOUT_DATASETS": [
+    "Weibo2014",
+    "Ma2022",
+    "Zhou2016",
+    "Schirrmeister2017",
+    "GrosseWentrup2009",
+    "Batista2022",
+    "Brandl2020",
+    "Alawieh2025",
+    "Chang2025",
+    "Forenzo2023",
+    "Farabbi2020",
+    "Stieger2021"
+  ]
+}
