@@ -1,0 +1,2 @@
+Dataset,Session,Replicate,Frozen_Evaluation_Min,TSMNet_And_Arms_Min,Subjects,Folds,Trials
+XEnvHybridGraz,ses-01,4,8.329459918335003,6.1672692399995865,48,5,3839

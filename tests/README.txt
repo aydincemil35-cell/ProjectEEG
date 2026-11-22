@@ -5,6 +5,29 @@ own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
                                            4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3, v4.4 and v4.5 plan and
                                            settings hashes; no later module reaches the frozen code
+  python tests/test_py311_syntax.py       4.7.1: every .py file compiles with the running Python, without a warning;
+                                           run it also in eeg_data (Python 3.11); under 3.12+ a token scan flags f-strings
+                                           that Python 3.11 rejects
+  python tests/test_v47_analysis.py       4.7.0: v4.7 settings (frozen check = the v4.6 rows + plan, settings, unit46.py;
+                                           replicates, arms, system, comparator); the build's protocol C check equals
+                                           split_subject_trials + causal_split (3000 label sequences); unit47's session path
+                                           gives exactly v4.6's session-1 probabilities (stand-in networks); subject values
+                                           (replicates, then sessions), H1 non-inferiority, fixed sequence, < 2 datasets,
+                                           harm rounding, sensitivity; completeness gate
+  python tests/test_v47_loaders.py        4.7.0, no MNE: window arithmetic (data_io / MOABB), EDF reader (scaling,
+                                           annotations signal, blank calibration, n_records -1), events.tsv rules
+                                           (duplicates, gaps, labels, Ma2022 timelines), MAT detection and cross-check,
+                                           pinned listings and downloads (size, MD5, ETag)
+  python tests/test_v47_build.py          4.7.0, v4.7 build on fake MNE/MOABB and fake OpenNeuro/figshare servers: loader
+                                           equivalence (pass; failure stops before any v4.7 request), release check,
+                                           probe (MAT cross-check), missing / short / duplicated / blocked / other-timeline
+                                           sessions, count rule, O2 and test set, stored npz, load_session, check_manifest
+                                           (hand edit, changed file), resume without downloads, import
+  python tests/run_synthetic_v47.py [--smoke]
+                                           4.7.0, the v4.7 analysis end to end on synthetic data (stand-in networks, 3
+                                           replicates): resume, rows, subject values, H1/H2 recomputed with independent
+                                           sign-flip code, test set without the O2-failing dataset, system = mean of its
+                                           three members, completeness, lock; --smoke: main.py --v47 --smoke (18 units)
   python tests/test_v46_analysis.py       4.6.0: v4.6 settings (frozen hashes; the v4.4 audit and v4.5 S3 values build46 reuses;
                                            comparator; light frozen check = run45b.frozen_check + v4.6 rows); H1 is a
                                            non-inferiority test (shift +0.5, p as stats.signflip_test); fixed sequence; harm

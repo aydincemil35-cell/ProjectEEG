@@ -13,7 +13,30 @@ This shapes everything below:
 
 Small or negative results are reported in the same way as positive ones.
 
-## Where the project stands (v4.6, code release 4.6.0)
+## Where the project stands (v4.7, code release 4.7.1)
+
+**v4.7 tests a zero-label start on datasets this project has never used** (`docs/CONFIRMATORY_PLAN_V47.md`, frozen
+2026-11-20 with this release, before any v4.7 data file was downloaded; binding from the first `--v47-build`).
+- **Question:** can a user whom the model has never seen start a session with no labelled trials at all?
+- **System:** unchanged since v4.6 (equal-weight ensemble of FBCSP, TSMNet and EEGNet-DANN, code frozen as release 4.6.0).
+  Every session of an unseen subject is an independent cold start, evaluated exactly as session 1 in v4.6 (`unit46.py`'s
+  session-1 path; `code/unit47.py` repeats it and a test shows the probabilities are identical). 10 replicates.
+- **H1 (primary, non-inferiority):** ZS_CTTEA - FT_New > -0.5 pp. **H2 (fixed sequence):** ZS_CTTEA - ZS_Static > 0.
+  One-sided sign-flip test of the mean of dataset means (the v4.4 test), seeds 4701/4702, alpha 0.025.
+- **Data (outside MOABB):** XEnvGraz (OpenNeuro ds007221 1.0.3, 14 subjects, 2 sessions), XEnvHybridGraz (ds007221, 48
+  subjects, offline Graz runs, 2 sessions), Ma2022 (figshare version 1, 25 subjects, 5 sessions). New readers
+  (`code/loaders47.py`) repeat MOABB's processing step by step; before any v4.7 file is downloaded the build checks that they
+  reproduce the BNCI2014_001 checkpoint of subject 1 within 0.001 SD.
+- **Not tested here.** The build ran on fake MNE/MOABB modules and fake OpenNeuro/figshare servers, the analysis on
+  synthetic EEG with stand-in networks. The loader equivalence check and the smoke test on the user's computer are the first
+  runs with real MNE, MOABB and torch.
+- **Secondary family** (plan section 7, later sessions of seen subjects): not in this release; reported as "not run".
+
+**v4.6 (finished 2026-11-17, release 4.6.0):** H1 rejected (Carry_CTTEA - FT_New +1.06 pp [+0.53, +1.60], K 6, N 89) and H2
+rejected (Carry_CTTEA - ZS_Static +1.88 pp [+1.23, +2.52]); Ma2022 was excluded by the build rule (its MOABB source could
+not be downloaded), so K was 6.
+
+## Where the project stood before v4.7 (v4.6, code release 4.6.0)
 
 **v4.6 is the confirmatory test of what v4.5 chose** (`docs/CONFIRMATORY_PLAN_V46.md`, frozen 2026-11-15 before any later
 session of pool c and before any of Ma2022 was downloaded).
@@ -24,7 +47,8 @@ session of pool c and before any of Ma2022 was downloaded).
   One-sided sign-flip test of the mean of dataset means (the v4.4 test), alpha 0.025.
 - **Data:** session 2 of the pool c datasets with a documented second day: Kumar2024, Ma2022 (session 1 built new),
   Farabbi2020, Pan2023, Pan2025, Wang2025, Zhou2020 (up to 7 datasets, about 114 subjects). Session 1 is the v4.4 checkpoint.
-- **Not tested here.** The build ran on fake MOABB datasets and the analysis on synthetic EEG with stand-in networks only.
+- **Not tested here** (at release 4.6.0). The build ran on fake MOABB datasets and the analysis on synthetic EEG with
+  stand-in networks only.
 
 ## Where the project stood before v4.6 (v4.5, code release 4.5.5)
 
@@ -102,6 +126,33 @@ The project folder must be outside OneDrive, for example `C:\Projeler\ProjectEEG
 What the lock files cannot hold: packages that the run did not record (psutil, joblib, and in the analysis environment pymatreader) and every dependency these packages pull in. Step 5 writes them down.
 
 **Git.** `.gitattributes` holds `* -text`: git stores every file byte for byte and never converts line endings. `.gitignore` keeps `data/`, `__pycache__/`, zips, `run.log` and `warnings.log` out of the repository. `results/` is not ignored.
+
+## Running v4.7 (release 4.7.1; Windows, Anaconda Prompt)
+
+Use a new folder, so the v4.6 folder stays as it is: unpack `ProjectEEG_v4.7.1.zip` in `C:\Projeler` (it creates
+`C:\Projeler\ProjectEEG_v4.7`; over a 4.7.0 folder it replaces the code and keeps `data\` and `results_smoke\`). Nothing in earlier folders is changed. The raw downloads go to `D:\ProjectEEG_data\raw`
+(`--raw-dir PATH` for another folder) and are deleted subject by subject; the stored data (under 1 GB, estimate) go to
+`data\v47\`.
+
+| Step | Command (Anaconda Prompt) | Time |
+|---|---|---|
+| 1. Import | `conda activate base`, `cd C:\Projeler\ProjectEEG_v4.7`, then `python code/main.py --v47-import "C:\Projeler\ProjectEEG_v4.6"` | under 1 min |
+| 2. Checks | `python tests/test_frozen.py`, `python tests/test_v47_analysis.py`, `python tests/test_v47_loaders.py`, `python tests/test_partb_torch.py` | about 5-10 min |
+| 3. Smoke test | `python code/main.py --v47 --smoke` (stand-in data made from the BNCI2014_001 checkpoint; numbers mean nothing) | about 20-60 min (estimate) |
+| 4. Build (data environment) | `conda activate eeg_data`, then `python tests/test_py311_syntax.py`, `python tests/test_v47_loaders.py`, `python tests/test_v47_build.py`, then `python code/main.py --v47-build` | about 39 GB of downloads plus reading (not measured) |
+| 5. The study | `conda activate base`, then `python code/main.py --v47` | about 15-25 h with 1 worker (estimate from the v4.6 run time per unit, not measured; 90 units) |
+
+- **Step 1** copies the BNCI2014_001 checkpoint (its name must carry the settings hash data_io expects). It is needed by the
+  loader equivalence check (step 4), Stage V (step 5) and the smoke test.
+- **Step 4:** the three tests check the build code under the data environment's Python (3.11) and packages. The build
+  first runs the loader equivalence check (BNCI2014_001 subject 1, through MOABB at the pinned commit; a small
+  download of seen data). If it fails, nothing of v4.7 is downloaded and the build stops (exit code 2). Then it saves the
+  pinned file lists, checks the release, probes each dataset and builds the subjects one at a time. A rule that stops a
+  dataset gives exit code 2 and the others go on; exit code 1 means "not finished, run again". It writes
+  `data\v47_manifest.json` and `results\logs\v47_build.log`.
+- **Step 5** checks the frozen code and data, runs Stage V, writes the lock, runs the units (datasets x sessions x 10
+  replicates; resumable) and stops before any test if anything is incomplete. Send `ProjectEEG_v4.7.1_results.zip` (next to
+  the `results` folder).
 
 ## Running v4.6 (release 4.6.0; Windows, Anaconda Prompt)
 

@@ -1,5 +1,81 @@
 # Changelog
 
+## v4.7.1 (2026-11-20: technical fix, the build runs under Python 3.11)
+
+`python code/main.py --v47-build` stopped in the data environment `eeg_data` before doing anything: `code/build47.py` held two
+f-strings that reuse the quote of the enclosing f-string inside a replacement field, which only Python 3.12+ accepts
+(PEP 701); `eeg_data` runs Python 3.11.18 (environment recorded in the v4.6 manifest). The smoke test had passed because
+the analysis environment `base` runs Python 3.13. Nothing was downloaded, built or written by the failed call.
+
+- **Fix (`code/build47.py`):** the session list of the build log line in `assemble` and of the Stage M line in
+  `check_manifest` is built first into a variable `ses_txt`, then put into the f-string. The text produced is the same
+  (checked on sample manifests). No other line changes; the abstract syntax trees of all other functions are identical.
+- **Fix (`code/main.py`, docstring only):** the `--raw-dir` help line had `D:\ProjectEEG_data\raw` with single
+  backslashes: Python read `\r` as a carriage return (the `--help` text broke there) and `\P` gave a SyntaxWarning in
+  Python 3.12+. The backslashes are now doubled in the source; only the module docstring changes.
+- **New test `tests/test_py311_syntax.py`:** every file under `code/` and `tests/` compiles with the running Python without a
+  warning (decisive when run in `eeg_data`); under Python 3.12+ a token scan also flags the f-string forms Python 3.11
+  rejects. It fails on 4.7.0 (Python 3.11: build47.py line 1072; Python 3.13: the main.py docstring) and passes on 4.7.1.
+- **Plan section 11:** a technical fix of data-preparation code that cannot change an included dataset's numbers, made
+  before any v4.7 data were built and before the lock; logged here. Plan, settings and plan section 12 unchanged (plan
+  b471eb0dbea4, settings cb9eee5b43e5).
+- **Unchanged:** frozen check 26 of 26 rows (core code 082256fdf884, config 6327a92b59e8); unit-key inputs of v4.5 Part A
+  (69 function sources), Part B (102), v4.6 (110) and v4.7 (116) identical to 4.7.0, so the 4.7.0 smoke test stays valid
+  and no unit recomputes. `release.py` 4.7.1; `tests/test_release_442.py` and `test_release_443.py` accept 4.7.1.
+- **Tests:** all files compiled with Python 3.11.18, 3.12.3 and 3.13.18 in Claude's workspace; the suite and the synthetic
+  runs as for 4.7.0 (stubs as there). The loader and build tests (fake MNE, fake servers) have not yet run under the real
+  `eeg_data` packages (numpy 2.4.6, pandas 3.1.0, scipy 1.17.1): the user runs them there before the build.
+- **Declared deviations:** none.
+
+## v4.7.0 (2026-11-20: the v4.7 confirmatory study on unseen datasets)
+
+The user settled the v4.7 design on 2026-11-20 (H1 non-inferiority ZS_CTTEA - FT_New > -0.5 pp, H2 in fixed sequence
+ZS_CTTEA - ZS_Static > 0; datasets XEnvGraz and XEnvHybridGraz from OpenNeuro ds007221 1.0.3 and Ma2022 from figshare
+version 1; every session of an unseen subject an independent cold start; 10 replicates) and accepted the plan draft the same
+day. The plan was frozen with this release, before any v4.7 data file was downloaded. No frozen file, plan, settings,
+amendment, addendum or Part B implementation file changes; no v4.4-v4.6 module changes.
+
+- **Plan** `docs/CONFIRMATORY_PLAN_V47.md` (hash b471eb0dbea4) with its settings `code/v47_settings.py` (settings hash
+  cb9eee5b43e5). Sections 1-11 are the accepted draft. Added before the freeze: section 0 lists the metadata read while the
+  code was written (S3 listings of sub-01, sub-37, sub-74 ses-01; some `recordings.tsv` rows; the `events.tsv` of sub-74
+  ses-01 hybridonline graz run-01, which lists every marker twice; the figshare file list of sub-001/002; MOABB's paradigm,
+  preprocessing and Ma2022 source at the pinned commit; no EEG value); section 12 fixes the implementation details the
+  draft left open (the raw-to-epochs steps as MOABB at the pinned commit; intervals, Ma2022 0 to 4 - 1/250 s with EDGE
+  boundaries as MOABB's Ma2022 loader; duplicate events collapsed; documented counts from `recordings.tsv`; the EDF reader;
+  the MAT cross-check; channels; the protocol C check in the build; pinned listings and downloads; stored data; timing
+  check; first session; the secondary family in a later release).
+- **Data (`code/loaders47.py`, `code/build47.py`, `main.py --v47-import`, `--v47-build [--raw-dir]`).** Import of the
+  BNCI2014_001 checkpoint (name-hash checked). Build: environment and frozen check; rule 1, the loader equivalence check on
+  BNCI2014_001 subject 1 through MOABB's raw runs (before any v4.7 request; a failure stops everything); pinned listings
+  (OpenNeuro snapshot API, figshare version API) saved with their SHA-256; release check; probe (channels and
+  `channels.tsv`, sampling rate, event audit, Ma2022 MAT cross-check); subjects one at a time with size/MD5-checked
+  downloads, every session epoched and stored as npz if usable, raw files deleted; count rule, subject and dataset rules,
+  O2 and the test set; timing-check file for ds007221. A stop is per dataset (exit code 2); exit code 1 = run again.
+- **Analysis (`code/unit47.py`, `run47.py`, `analysis47.py`, `report47.py`, `main.py --v47` with `--smoke`,
+  `--report-only`).** One unit = dataset x session x replicate: the frozen evaluation, TSMNet per fold (as 4.6.0), and the
+  three arms by the session-1 branches of `cross_session.subject_probabilities` and `partb.tsm_member_probs`, copied line
+  by line into `unit47.py` (a test shows the probabilities are identical). Subject value = mean over replicates within a
+  session, then over sessions; H1/H2 with the v4.4 sign-flip test (seeds 4701/4702); HKSJ and prediction intervals;
+  sensitivity (subject-weighted, leave one out, without Ma2022, Hybrid and Hybrid-online split, O2-failing added), by
+  session (first session, each session, environment if documented), harm, system against comparator, development
+  comparison, TSMNet diagnostics, timing check, subject flow, secondary family "not run". Completeness gate and lock as v4.6.
+- **Smoke test** (`--v47 --smoke`): stand-in data made from the imported BNCI2014_001 checkpoint for every dataset and
+  session (8 subjects, 1 epoch, 2 folds, 2 replicates); prints the time per unit.
+- **Unchanged:** frozen check 23 of 23 rows of v4.6 (core code 082256fdf884, config 6327a92b59e8, `cross_session.py`
+  76d07db090, v4.6 plan 58f94cddb375 and settings 99ca66ec14ad); `unit46.py` d720f57f75 is now part of the frozen check
+  (26 rows). Unit-key inputs of v4.5 Part A (69 function sources), Part B (102) and v4.6 (110) identical to 4.6.0. The v4.7
+  units are new (116 function sources).
+- **Changed files besides the new ones:** `main.py` (the v4.7 commands and `--raw-dir`; the banner shows the v4.7 plan hash),
+  `release.py` (4.7.0), `README.md`, `tests/README.txt`, `tests/test_frozen.py` (new `test_frozen_v47`; nothing removed).
+- **Tests:** `tests/test_v47_loaders.py` (no MNE), `tests/test_v47_analysis.py`, `tests/test_v47_build.py` (fake MNE/MOABB and
+  fake OpenNeuro/figshare servers: `tests/fake_mne47.py`, `tests/fake_v47_sources.py`), `tests/run_synthetic_v47.py` (also
+  `--smoke`). In this workspace torch and MNE were replaced by review stubs (not shipped); the networks by
+  `tests/fake_dann.py` and `tests/fake_partb.py`.
+- **Not done here:** the secondary family (plan section 7; a later release). Real MNE, MOABB, OpenNeuro, figshare and torch
+  were not reachable: the equivalence check, the smoke test and `tests/test_partb_torch.py` on the user's computer are their
+  first runs.
+- **Declared deviations:** none.
+
 ## v4.6.0 (2026-11-15: the v4.6 confirmatory study on session 2 of pool c)
 
 The user accepted the v4.6 design on 2026-11-15 (system FBCSP + TSMNet + EEGNet-DANN, protocol Carry_CTTEA, H1

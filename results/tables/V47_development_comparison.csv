@@ -1,0 +1,4 @@
+Hypothesis,Contrast,Development_pp (v4.6 session 1),Development_CI_Lo,Development_CI_Hi,v4.7_Estimate_pp,v4.7_CI95_Lo,v4.7_CI95_Hi,Ratio_to_Development,Config_Hash
+H1,"ZS_CTTEA - FT_New (pp), every session a cold start",0.74,0.31,1.17,0.051539281041049406,-0.3548623969767736,0.45794095905887233,0.0696476770824992,6327a92b59e8
+H2,"ZS_CTTEA - ZS_Static (pp), every session a cold start",1.04,0.55,1.53,1.1905153658175924,0.7405170746319145,1.6405136570032703,1.1447263132861465,6327a92b59e8
+"H1 (v4.6 session 2, for comparison)",ZS_CTTEA - FT_New (pp),0.47,-0.02,0.96,,,,,6327a92b59e8

@@ -1,8 +1,0 @@
-Dataset,Status,Reason,In_Test_Set,O2_Median_z,Subjects_Session1,Subjects_Session2_Built,Excluded_By_Build,Test_Subjects,Evaluated_Session2,Evaluated_Session1_Benchmark,Eval_Trials_S2_Median,Block_Length_S2_Median,Runs_z_S2_Median,Config_Hash
-Kumar2024,included,meets all rules,True,0.22503560971771924,18,18,0,18,18,18,60.0,20.0,0.22503560971771924,6327a92b59e8
-Ma2022,excluded,build failed: the probe subject could not be loaded in 2 runs (2 attempts each); last error: NemarDownloadError: Could not download NEMAR dataset nm000288. <- caused by TransportError: Error when retrieving NEMAR index for nm000288: HTTP 404 Dataset not found,False,,,,0,,,,,,,6327a92b59e8
-Farabbi2020,included,meets all rules,True,1.6654412689293983,12,12,0,12,12,12,138.5,21.5,1.6654412689293983,6327a92b59e8
-Pan2023,included,meets all rules,True,5.225365934797521,14,14,0,14,14,14,100.0,20.0,5.225365934797521,6327a92b59e8
-Pan2025,included,meets all rules,True,-0.11243483865401019,10,10,0,10,10,10,158.5,21.0,-0.11243483865401019,6327a92b59e8
-Wang2025,included,meets all rules,True,7.5142356480042185,15,15,0,15,15,15,180.0,20.0,7.5142356480042185,6327a92b59e8
-Zhou2020,included,meets all rules,True,0.5500385194523707,20,20,0,20,20,20,100.0,20.0,0.5500385194523707,6327a92b59e8

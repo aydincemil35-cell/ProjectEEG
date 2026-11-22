@@ -66,7 +66,26 @@ def test_frozen_v45():
         assert "AMENDMENT_1" not in src, f
 
 
+def test_frozen_v47():
+    """Release 4.7.0: the v4.7 frozen check (the 23 rows of v4.6 plus the v4.7 plan, settings and unit46.py) passes, and no
+    frozen or v4.6 module imports a v4.7 module."""
+    import v47_settings as v7
+    ok, rows = v7.frozen_check()
+    for name, expected, actual in rows[-3:]:
+        print(f" {name:<42} expected {expected}  actual {actual}  {'ok' if expected == actual else 'DIFFERENT'}")
+    assert ok, [r for r in rows if r[1] != r[2]]
+    assert v7.FROZEN_PLAN_HASH != "PENDING" and v7.FROZEN_SETTINGS_HASH != "PENDING"
+    frozen = ("models.py", "evaluation.py", "dev_evaluation.py", "online_alignment.py", "ensemble.py", "config.py", "data_io.py",
+              "stats.py", "cross_session.py", "partb.py", "partb_spd.py", "partb_models.py", "unit46.py", "build46.py",
+              "run46.py", "analysis46.py")
+    for f in frozen:
+        src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+        for mod in ("v47_settings", "build47", "loaders47", "unit47", "run47", "analysis47", "report47"):
+            assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+
+
 if __name__ == "__main__":
     test_frozen()
     test_frozen_v45()
+    test_frozen_v47()
     print("test_frozen: passed")

@@ -262,7 +262,7 @@ def test_onedrive_and_locks():
 
 
 def main():
-    assert release.CODE_RELEASE == config.CODE_RELEASE and release.CODE_RELEASE in ("4.4.3", "4.5.1", "4.5.2", "4.5.3", "4.5.4", "4.5.5", "4.6.0"), release.CODE_RELEASE
+    assert release.CODE_RELEASE == config.CODE_RELEASE and release.CODE_RELEASE in ("4.4.3", "4.5.1", "4.5.2", "4.5.3", "4.5.4", "4.5.5", "4.6.0", "4.7.0", "4.7.1"), release.CODE_RELEASE
     test_markers_after_move()
     test_correction_gate()
     test_env_check_due()

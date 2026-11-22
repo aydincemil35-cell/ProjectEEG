@@ -1,0 +1,13 @@
+Dataset,Session,Status,Reason,In_Test_Set,O2_Median_z,Subjects_Documented,Subjects_Included,Subjects_Built,Subjects_Usable,Subjects_Missing_From_Listing,Evaluated,Eval_Trials_Median,Block_Length_Median,Runs_z_Median,Config_Hash
+XEnvGraz,all,included,meets all rules,True,5.317039021372916,14,14,,,,,,,,6327a92b59e8
+XEnvGraz,ses-01,,,,,,,14,14,0,14,100.0,20.0,4.950346675071336,6327a92b59e8
+XEnvGraz,ses-02,,,,,,,14,14,0,14,100.0,20.0,5.683731367674497,6327a92b59e8
+XEnvHybridGraz,all,included,meets all rules,True,0.900142438870877,48,48,,,,,,,,6327a92b59e8
+XEnvHybridGraz,ses-01,,,,,,,48,48,0,48,58.0,22.0,0.900142438870877,6327a92b59e8
+XEnvHybridGraz,ses-02,,,,,,,48,48,0,48,56.0,24.0,0.900142438870877,6327a92b59e8
+Ma2022,all,included,meets all rules,True,0.22408233299628888,25,25,,,,,,,,6327a92b59e8
+Ma2022,ses-01,,,,,,,25,25,0,25,75.0,21.0,-0.19009903522754112,6327a92b59e8
+Ma2022,ses-02,,,,,,,25,25,0,25,75.0,20.0,0.01768363118395704,6327a92b59e8
+Ma2022,ses-03,,,,,,,25,25,0,25,74.0,21.0,0.603053454834441,6327a92b59e8
+Ma2022,ses-04,,,,,,,25,24,0,24,75.0,20.0,0.402035636556294,6327a92b59e8
+Ma2022,ses-05,,,,,,,25,25,0,25,76.0,21.0,0.11303380649417145,6327a92b59e8

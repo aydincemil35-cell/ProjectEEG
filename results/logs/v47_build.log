@@ -1,0 +1,53 @@
+2026-11-21T00:13:17 ==========================================================================================
+2026-11-21T00:13:17 ProjectEEG v4.7 build (code release 4.7.1) - plan b471eb0dbea4, settings cb9eee5b43e5
+2026-11-21T00:13:17   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-11-21T00:13:17   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-11-21T00:13:17   pymatreader  required installed | found 1.3.2 | ok
+2026-11-21T00:13:17 loader equivalence check (plan 3.4 rule 1): BNCI2014_001 subject 1 through loaders47.raw_to_epochs
+2026-11-21T00:13:54 loader equivalence passed: max abs difference 2.91e-08 SD (<= 0.001); MOABB's own paradigm: 2.3230787280097538e-07
+2026-11-21T00:14:01 XEnvGraz: probe (subject 1, ses-01: channels, sampling rate, event audit)
+2026-11-21T00:18:19 XEnvGraz: probe ok - 21 grid channels; subject 1 ses-01: 120 left/right trials
+2026-11-21T00:18:19 XEnvGraz: building 13 of 14 subjects (raw files in D:\ProjectEEG_data\raw, deleted after each subject)
+2026-11-21T00:40:13 XEnvGraz: 5/13 subjects (21.9 min)
+2026-11-21T01:00:28 XEnvGraz: 10/13 subjects (42.1 min)
+2026-11-21T01:13:16 XEnvGraz: 13/13 subjects (55.0 min)
+2026-11-21T01:13:16 XEnvGraz: included - 14 of 14 subjects; sessions ses-01 14, ses-02 14; O2 median z +5.32 (passes)
+2026-11-21T01:13:17 XEnvHybridGraz: probe (subject 37, ses-01: channels, sampling rate, event audit)
+2026-11-21T01:14:54 XEnvHybridGraz: probe ok - 21 grid channels; subject 37 ses-01: 80 left/right trials
+2026-11-21T01:14:54 XEnvHybridGraz: building 47 of 48 subjects (raw files in D:\ProjectEEG_data\raw, deleted after each subject)
+2026-11-21T01:23:26 XEnvHybridGraz: 5/47 subjects (8.5 min)
+2026-11-21T01:32:50 XEnvHybridGraz: 10/47 subjects (17.9 min)
+2026-11-21T01:41:58 XEnvHybridGraz: 15/47 subjects (27.1 min)
+2026-11-21T01:50:12 XEnvHybridGraz: 20/47 subjects (35.3 min)
+2026-11-21T01:58:54 XEnvHybridGraz: 25/47 subjects (44.0 min)
+2026-11-21T02:10:05 XEnvHybridGraz: 30/47 subjects (55.2 min)
+2026-11-21T02:20:59 XEnvHybridGraz: 35/47 subjects (66.1 min)
+2026-11-21T02:28:40 XEnvHybridGraz subject 75: attempt 1 FAILED - RuntimeError: sub-75/ses-02/eeg/sub-75_ses-02_task-hybridonline_acq-graz_run-02_eeg.eeg: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1
+2026-11-21T02:29:30 XEnvHybridGraz subject 75: attempt 2 FAILED - RuntimeError: sub-75/ses-01/eeg/sub-75_ses-01_task-hybridonline_acq-graz_run-01_eeg.vhdr: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:
+2026-11-21T02:30:01 XEnvHybridGraz subject 76: attempt 1 FAILED - RuntimeError: sub-76/ses-01/eeg/sub-76_ses-01_task-hybridonline_acq-graz_run-01_eeg.vhdr: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:
+2026-11-21T02:33:52 XEnvHybridGraz subject 76: attempt 2 FAILED - RuntimeError: sub-76/ses-02/eeg/sub-76_ses-02_task-hybridonline_acq-graz_run-01_eeg.eeg: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1
+2026-11-21T02:34:22 XEnvHybridGraz subject 77: attempt 1 FAILED - RuntimeError: sub-77/ses-01/eeg/sub-77_ses-01_task-hybridonline_acq-graz_run-01_eeg.vhdr: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:
+2026-11-21T02:35:12 XEnvHybridGraz subject 77: attempt 2 FAILED - RuntimeError: sub-77/ses-01/eeg/sub-77_ses-01_task-hybridonline_acq-graz_run-01_eeg.vhdr: download failed 3 times - URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)> <- caused by URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:
+2026-11-21T02:35:12 XEnvHybridGraz: 40/47 subjects (80.3 min)
+2026-11-21T02:43:35 XEnvHybridGraz: 45/47 subjects (88.7 min)
+2026-11-21T02:46:21 XEnvHybridGraz: 47/47 subjects (91.5 min)
+2026-11-21T02:46:21 XEnvHybridGraz: subjects [75, 76, 77] are not built yet; run the same command again (a subject is given up after 4 attempts)
+2026-11-21T02:46:22 Ma2022: probe (subject 1, ses-01: channels, sampling rate, event audit, MAT cross-check)
+2026-11-21T02:47:58 Ma2022: probe ok - 11 grid channels; subject 1 ses-01: 100 left/right trials
+2026-11-21T02:47:58 Ma2022: building 24 of 25 subjects (raw files in D:\ProjectEEG_data\raw, deleted after each subject)
+2026-11-21T03:02:14 Ma2022: 5/24 subjects (14.3 min)
+2026-11-21T03:07:25 Ma2022: 10/24 subjects (19.5 min)
+2026-11-21T03:12:33 Ma2022: 15/24 subjects (24.6 min)
+2026-11-21T03:17:13 Ma2022: 20/24 subjects (29.3 min)
+2026-11-21T03:20:32 Ma2022: 24/24 subjects (32.6 min)
+2026-11-21T03:20:32 Ma2022: included - 25 of 25 subjects; sessions ses-01 25, ses-02 25, ses-03 25, ses-04 24, ses-05 25; O2 median z +0.22 (passes)
+2026-11-21T03:20:32 manifest ad1063244fd0: included ['XEnvGraz', 'Ma2022']; test set ['XEnvGraz', 'Ma2022']; NOT complete
+2026-11-21T08:01:15 ==========================================================================================
+2026-11-21T08:01:15 ProjectEEG v4.7 build (code release 4.7.1) - plan b471eb0dbea4, settings cb9eee5b43e5
+2026-11-21T08:01:15   MOABB commit required bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | found bed9f0fa1b9c4d3f71c7f2ddb22e4e44383211b5 | ok
+2026-11-21T08:01:15   MNE          required >= 1.13 and < 1.14 | found 1.13.2 | ok
+2026-11-21T08:01:15   pymatreader  required installed | found 1.3.2 | ok
+2026-11-21T08:01:16 XEnvHybridGraz: building 3 of 48 subjects (raw files in D:\ProjectEEG_data\raw, deleted after each subject)
+2026-11-21T08:04:45 XEnvHybridGraz: 3/3 subjects (3.5 min)
+2026-11-21T08:04:47 XEnvHybridGraz: included - 48 of 48 subjects; sessions ses-01 48, ses-02 48; O2 median z +0.90 (passes)
+2026-11-21T08:04:50 manifest ea63b24a9763: included ['XEnvGraz', 'XEnvHybridGraz', 'Ma2022']; test set ['XEnvGraz', 'XEnvHybridGraz', 'Ma2022']; complete
