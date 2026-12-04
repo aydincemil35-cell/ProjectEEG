@@ -84,8 +84,29 @@ def test_frozen_v47():
             assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
 
 
+def test_frozen_v472():
+    """Release 4.7.2: the v4.7.2 frozen check (the 26 v4.7 rows plus amendment 1, the v4.7.2 settings and the six v4.7
+    modules of release 4.7.1) passes; the v4.7 plan and settings keep their hashes; no frozen, v4.6 or v4.7 module imports a
+    v4.7.2 module."""
+    import v472_settings as v72
+    ok, rows = v72.frozen_check()
+    for name, expected, actual in rows[-8:]:
+        print(f" {name:<42} expected {expected}  actual {actual}  {'ok' if expected == actual else 'DIFFERENT'}")
+    assert ok, [r for r in rows if r[1] != r[2]]
+    assert (v72.FROZEN_AMENDMENT_HASH, len(rows)) == ("889eb67c9420", 34)
+    frozen = ("models.py", "evaluation.py", "dev_evaluation.py", "online_alignment.py", "ensemble.py", "config.py", "data_io.py",
+              "stats.py", "cross_session.py", "partb.py", "partb_spd.py", "partb_models.py", "unit46.py", "build46.py",
+              "run46.py", "analysis46.py", "v47_settings.py", "build47.py", "loaders47.py", "unit47.py", "run47.py",
+              "analysis47.py", "report47.py")
+    for f in frozen:
+        src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+        for mod in ("v472_settings", "build472", "unit472", "run472", "analysis472", "report472"):
+            assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+
+
 if __name__ == "__main__":
     test_frozen()
     test_frozen_v45()
     test_frozen_v47()
+    test_frozen_v472()
     print("test_frozen: passed")

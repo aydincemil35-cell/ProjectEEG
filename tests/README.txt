@@ -4,10 +4,28 @@ test_probability_clip, test_ensemble_and_audit, test_model_cache_logic); moabb c
 own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
                                            4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3, v4.4 and v4.5 plan and
-                                           settings hashes; no later module reaches the frozen code
+                                           settings hashes; no later module reaches the frozen code; 4.7.2: the v4.7.2 frozen
+                                           check (v4.7 rows, amendment 1, v4.7.2 settings, six v4.7 modules of 4.7.1)
   python tests/test_py311_syntax.py       4.7.1: every .py file compiles with the running Python, without a warning;
                                            run it also in eeg_data (Python 3.11); under 3.12+ a token scan flags f-strings
                                            that Python 3.11 rejects
+  python tests/test_v472_build.py        4.7.2, amendment 1 (docs/CONFIRMATORY_PLAN_V47_AMENDMENT_1.md) section 3: median
+                                           trial SD, R1 factor and copies (4.7.1 files untouched), R2 gate, R3 scan in three
+                                           bands (exact copy, near copy, half copied, partial, repeats in one session), R4,
+                                           trials above 5,000 microvolts; build on synthetic 4.7.1-like data; STOPs (partial
+                                           copy, dead channel, file above 500 microvolts; a stop stays); the raw check on fake
+                                           OpenNeuro files through the unsigned address (fake MNE): pass, a 1% change stops,
+                                           a passed check is reused. Run it in eeg_data too (Python 3.11)
+  python tests/test_v472_analysis.py      4.7.2: settings and frozen check (34 rows); no old module imports a v4.7.2
+                                           module; unit472 gives exactly unit47's BAcc and Brier (stand-in networks); G1
+                                           P1_SD; G2 clamp share (all / half at the floor, float32 lower bound); S1-S3 rows
+                                           and their descriptive p recomputed by hand; locked-vs-corrected table
+  python tests/run_synthetic_v472.py [--smoke]
+                                           4.7.2 end to end: --v472-build (raw check stubbed), --v472 stops without a pushed
+                                           amendment commit (git replaced by a stand-in), runs and resumes, outputs only in
+                                           results_v472/, duplicates not evaluated, H1/H2 and S1/S2 recomputed, G1-G3 and
+                                           data-rule tables, report sections, NaN gate, lock, --v472-skip-git-check recorded;
+                                           --smoke: main.py --v472 --smoke (18 units)
   python tests/test_v47_analysis.py       4.7.0: v4.7 settings (frozen check = the v4.6 rows + plan, settings, unit46.py;
                                            replicates, arms, system, comparator); the build's protocol C check equals
                                            split_subject_trials + causal_split (3000 label sequences); unit47's session path

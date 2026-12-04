@@ -1,5 +1,68 @@
 # Changelog
 
+## v4.7.2 (2026-12-03: the corrected v4.7 analysis, amendment 1, a declared deviation)
+
+Re-checks of the locked 4.7.1 analysis (run 2026-11-21; lock: plan b471eb0dbea4, settings cb9eee5b43e5, manifest
+ea63b24a9763) found two errors in the published data that the plan's rules did not catch: the ds007221 values of XEnvGraz
+and of XEnvHybridGraz sub-37..73 are stored about 1e6 too large while sub-74..84 are in microvolts (TSMNet's output was
+constant in those 11 subjects), and nine pairs of subject-sessions hold the same recording (one XEnvHybridGraz pair inside
+one evaluation unit, eight Ma2022 pairs, two of them with labels that disagree). The user approved amendment 1 on
+2026-12-03. It is frozen with this release, before any v4.7.2 unit is computed, and is committed and pushed before the run
+(amendment section 2). The v4.7 plan, the v4.7 settings and every v4.7 module are unchanged; the locked 4.7.1 results
+stay as they are and are reported beside the corrected ones.
+
+- **Amendment** `docs/CONFIRMATORY_PLAN_V47_AMENDMENT_1.md` (hash 889eb67c9420) with its settings `code/v472_settings.py`
+  (hash f41184397fd5). Frozen check of v4.7.2: 34 rows = the 26 rows of v4.7 + the amendment + the v4.7.2 settings + the
+  six v4.7 modules it calls, as released in 4.7.1 (`unit47.py`, `build47.py`, `loaders47.py`, `analysis47.py`, `run47.py`,
+  `report47.py`).
+- **Data (`code/build472.py`, `main.py --v472-build [--raw-dir]`, data environment).** Reads the locked 4.7.1 data
+  (`data/v47_manifest.json` must have the locked hash and every file its SHA-256) and never changes them. R1: every
+  ds007221 subject-session with a median trial SD above 1,000 is multiplied by 1e-6, Ma2022 is unchanged; copies in
+  `data/v472/` with the factor and the median SD before and after. R1 check: XEnvGraz sub-01 ses-01, XEnvHybridGraz sub-37
+  ses-01 and sub-74 ses-01 are fetched through OpenNeuro's public unsigned address (sizes compared with the pinned listing
+  and logged), rebuilt with the 4.7.1 loader and the R1 factor, and must equal the new files within 0.001 SD; raw files are
+  deleted afterwards; a passed check is reused while its three target arrays are unchanged. R2: median trial SD 0.1-500
+  microvolts per subject-session and largest/smallest <= 50 per dataset. R3: trial-level correlation scan per source
+  (ds007221 together, Ma2022), every trial against every trial of every other subject-session; m >= half of the shorter
+  session's trials -> both not usable; 1 <= m < half -> STOP. R4: a channel SD below 1e-4 x the session's median channel SD
+  -> STOP. Trials above 5,000 microvolts are listed and kept. Then the plan's subject and dataset rules, O2 and the test set
+  on what remains. A STOP stays until a declared deviation; exit code 1 = run again (for example no network for the raw
+  check). Writes `data/v472_manifest.json` and `results_v472/logs/v472_build.log`.
+- **Analysis (`code/unit472.py`, `run472.py`, `analysis472.py`, `report472.py`, `main.py --v472` with `--smoke`,
+  `--report-only`, `--v472-skip-git-check`).** All 90 units again (stage V472) on the v4.7.2 files; the unit is unit47's
+  loop with unit47's functions called unchanged, plus G1 (SD of the class-1 probability per model, arm, subject-session and
+  replicate; below 1e-6 flagged), G2 (TSMNet ReEig clamp share per fold and per test subject-session; flagged above 90%; a
+  lower bound with float32 matrices) and G3 (networks loaded from the cache). None of them stops a unit. The completeness
+  gate and the tests are those of 4.7.1 (`run47.completeness`, `analysis47.run_analysis`, unchanged); their decisions are
+  the confirmatory decisions of v4.7. Added: S1-S3 (estimates with a descriptive p), the G1-G3 tables, the data-rule
+  tables, and the locked 4.7.1 results beside the corrected ones. Before the first unit, `--v472` stops unless git shows
+  the amendment committed and the commit on a remote branch (read-only queries); `--v472-skip-git-check` runs anyway and
+  the report says the commit was not verified. Report `results_v472/reports/V472_REPORT.md`; lock
+  `results_v472/logs/v472_lock.json`; results zip `ProjectEEG_v4.7.2_results.zip`.
+- **Folders (amendment G3).** `results_v472/`, `data/v472/`, `data/v472_manifest.json`, new caches `data/cache_v472/`
+  (`%LOCALAPPDATA%\ProjectEEG\cache_v472` when the project is inside OneDrive); smoke test `results_smoke/v472/` (already
+  ignored by git) and `data/cache_v472/smoke/`. Nothing under `results/`, `data/v47/` or `data/cache/` is written.
+  `.gitignore` is unchanged.
+- **README.md:** the Status line no longer points to a section that does not exist ("(see "Authorship and AI
+  assistance")" removed; the user's decision of 2026-12-03). README.md, LICENSE and docs/RUNNING.md are now in the release
+  as on GitHub main (commit f27c2eff, 2026-12-02).
+- **Tests:** new `tests/test_v472_build.py`, `tests/test_v472_analysis.py`, `tests/run_synthetic_v472.py` (and helper
+  `tests/synthetic_v472.py`); `tests/test_frozen.py` adds `test_frozen_v472`; `tests/fake_v47_sources.py` takes an
+  optional per-subject `scale` (stored values x factor) for the raw-check test; `test_release_442/443` accept 4.7.2.
+- **Unchanged:** frozen check of v4.7, 26 of 26 rows (core code 082256fdf884, config 6327a92b59e8); unit-key inputs of
+  v4.5 Part A (69 function sources), Part B (102), v4.6 (110) and v4.7 (116) identical to 4.7.1, so no earlier result can
+  recompute. The v4.7.2 units have their own key (121 function sources) and their own results folder.
+- **Commands (the user's machine).** Data environment (`eeg_data`): `python tests/test_py311_syntax.py`,
+  `python tests/test_v47_build.py`, `python tests/test_v472_build.py`, then `python code/main.py --v472-build` (reads
+  `data/v47/`, writes `data/v472/`; the raw check downloads about 1 GB into the raw folder and deletes it). Analysis
+  environment (`base`): `python tests/test_frozen.py`, `python tests/test_v472_analysis.py`,
+  `python tests/run_synthetic_v472.py`, then `python code/main.py --v472 --smoke`. After the amendment and this code are
+  committed and pushed: `python code/main.py --v472` (about 14 h; resumable with the same command).
+- **Not done:** the README rows for v4.7.2 (after the run, wording with the user); the report to the dataset authors;
+  the secondary family of the v4.7 plan; v4.8.
+- **Declared deviation:** amendment 1 itself (v4.7 plan section 11), chosen after the locked results and after
+  descriptive re-analyses of them (amendment section 2).
+
 ## v4.7.1 (2026-11-20: technical fix, the build runs under Python 3.11)
 
 `python code/main.py --v47-build` stopped in the data environment `eeg_data` before doing anything: `code/build47.py` held two

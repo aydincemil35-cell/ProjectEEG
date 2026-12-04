@@ -4,7 +4,7 @@ Calibration of motor-imagery brain-computer interfaces (BCIs) on open EEG data: 
 
 **In short.** Twenty new labelled calibration trials added at most about 0.5 percentage points (pp) of balanced accuracy: significant in the locked v4.4 analysis, not significant after a declared data correction. In v4.6 and v4.7, starting without new labels was not worse than recalibrating with 20 of them. Label-free online alignment consistently added about 1 pp. All effects are small (0 to 2 pp at about 60 to 67% balanced accuracy), offline, in healthy adults.
 
-**Status (November 2026).** Single author, not peer reviewed. A preprint is planned for January 2027. The code was written with AI assistance (see "Authorship and AI assistance").
+**Status (November 2026).** Single author, not peer reviewed. A preprint is planned for January 2027. The code was written with AI assistance.
 
 ## Why this project exists
 

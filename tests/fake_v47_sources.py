@@ -119,8 +119,8 @@ def _labels(rng, kind, n):
 
 
 def write_ds007221(server, remote, spec, sfreq):
-    """spec: {subject: {'group': 'graz'|'hybrid'|'hybridonline', 'sessions': {ses: {'runs': n, 'trials': {run: n},
-    'missing': [run], 'dup': bool, 'order': 'random'|'blocked'}}}}."""
+    """spec: {subject: {'group': 'graz'|'hybrid'|'hybridonline', 'scale': factor (optional, 4.7.2 tests), 'sessions': {ses:
+    {'runs': n, 'trials': {run: n}, 'missing': [run], 'dup': bool, 'order': 'random'|'blocked'}}}}."""
     rows = []
     for sub, sp in sorted(spec.items()):
         sl = f"sub-{sub:02d}"
@@ -146,6 +146,7 @@ def write_ds007221(server, remote, spec, sfreq):
                         b = int((onsets[k] + 4.0) * sfreq)
                         ch = DS_CH.index("C4" if lab == "left_hand" else "C3")
                         data[ch, a:b] *= 0.7
+                data = data * float(sp.get("scale", 1.0))     # 4.7.2 tests: values stored 1e6 too large, as in ds007221
                 d = os.path.join(remote, "ds", sl, ses, "eeg")
                 os.makedirs(d, exist_ok=True)
                 base = os.path.join(d, stem + "_eeg")
