@@ -1,0 +1,82 @@
+2026-12-03T21:57:25 ==========================================================================================
+2026-12-03T21:57:25 ProjectEEG v4.7.2 build (code release 4.7.2) - amendment 889eb67c9420, v4.7.2 settings f41184397fd5, v4.7 plan b471eb0dbea4, v4.7 settings cb9eee5b43e5
+2026-12-03T21:57:32 R1 XEnvGraz: 28 subject-sessions copied to v472/XEnvGraz; 28 multiplied by 1e-06
+2026-12-03T21:57:42 R1 XEnvHybridGraz: 96 subject-sessions copied to v472/XEnvHybridGraz; 74 multiplied by 1e-06
+2026-12-03T21:57:48 R1 Ma2022: 124 subject-sessions copied to v472/Ma2022; 0 multiplied by 1e-06
+2026-12-03T21:57:48 R1 check: three subject-sessions rebuilt from the raw files (OpenNeuro ds007221 1.0.3, public unsigned address)
+2026-12-03T21:57:50 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-01_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:57:51 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-01_eeg.vmrk 1754 bytes (listing 1754; downloaded)
+2026-12-03T21:58:00 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-01_eeg.eeg 94585200 bytes (listing 94585200; downloaded)
+2026-12-03T21:58:01 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-01_events.tsv 1164 bytes (listing 1164; downloaded)
+2026-12-03T21:58:01 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-01_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:58:02 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-02_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:58:03 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-02_eeg.vmrk 1754 bytes (listing 1754; downloaded)
+2026-12-03T21:58:14 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-02_eeg.eeg 94502400 bytes (listing 94502400; downloaded)
+2026-12-03T21:58:14 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-02_events.tsv 1168 bytes (listing 1168; downloaded)
+2026-12-03T21:58:15 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-02_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:58:16 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-03_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:58:17 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-03_eeg.vmrk 1752 bytes (listing 1752; downloaded)
+2026-12-03T21:58:33 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-03_eeg.eeg 91438800 bytes (listing 91438800; downloaded)
+2026-12-03T21:58:34 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-03_events.tsv 1163 bytes (listing 1163; downloaded)
+2026-12-03T21:58:34 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-03_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:58:35 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-04_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:58:36 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-04_eeg.vmrk 1752 bytes (listing 1752; downloaded)
+2026-12-03T21:58:53 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-04_eeg.eeg 91245600 bytes (listing 91245600; downloaded)
+2026-12-03T21:58:53 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-04_events.tsv 1162 bytes (listing 1162; downloaded)
+2026-12-03T21:58:54 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-04_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:58:54 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-05_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:58:55 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-05_eeg.vmrk 1751 bytes (listing 1751; downloaded)
+2026-12-03T21:59:09 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-05_eeg.eeg 91549200 bytes (listing 91549200; downloaded)
+2026-12-03T21:59:09 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-05_events.tsv 1162 bytes (listing 1162; downloaded)
+2026-12-03T21:59:10 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-05_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:59:10 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-06_eeg.vhdr 1994 bytes (listing 1994; downloaded)
+2026-12-03T21:59:11 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-06_eeg.vmrk 1752 bytes (listing 1752; downloaded)
+2026-12-03T21:59:31 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-06_eeg.eeg 91576800 bytes (listing 91576800; downloaded)
+2026-12-03T21:59:32 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-06_events.tsv 1160 bytes (listing 1160; downloaded)
+2026-12-03T21:59:32 raw check XEnvGraz sub-001 ses-01: sub-01/ses-01/eeg/sub-01_ses-01_task-graz_run-06_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T21:59:43 raw check XEnvGraz sub-001 ses-01: passed (max abs difference 0.00e+00 SD, factor 1e-06)
+2026-12-03T21:59:43 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-01_eeg.vhdr 2016 bytes (listing 2016; downloaded)
+2026-12-03T21:59:44 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-01_eeg.vmrk 1770 bytes (listing 1770; downloaded)
+2026-12-03T21:59:59 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-01_eeg.eeg 125193600 bytes (listing 125193600; downloaded)
+2026-12-03T22:00:00 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-01_events.tsv 1290 bytes (listing 1290; downloaded)
+2026-12-03T22:00:00 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-01_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T22:00:01 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-02_eeg.vhdr 2016 bytes (listing 2016; downloaded)
+2026-12-03T22:00:01 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-02_eeg.vmrk 1765 bytes (listing 1765; downloaded)
+2026-12-03T22:00:14 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-02_eeg.eeg 114760800 bytes (listing 114760800; downloaded)
+2026-12-03T22:00:15 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-02_events.tsv 1276 bytes (listing 1276; downloaded)
+2026-12-03T22:00:15 raw check XEnvHybridGraz sub-037 ses-01: sub-37/ses-01/eeg/sub-37_ses-01_task-hybrid_acq-graz_run-02_channels.tsv 4004 bytes (listing 4004; downloaded)
+2026-12-03T22:00:17 raw check XEnvHybridGraz sub-037 ses-01: passed (max abs difference 0.00e+00 SD, factor 1e-06)
+2026-12-03T22:00:17 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-01_eeg.vhdr 2005 bytes (listing 2005; downloaded)
+2026-12-03T22:00:18 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-01_eeg.vmrk 2996 bytes (listing 2996; downloaded)
+2026-12-03T22:00:32 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-01_eeg.eeg 89335680 bytes (listing 89335680; downloaded)
+2026-12-03T22:00:33 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-01_events.tsv 2510 bytes (listing 2510; downloaded)
+2026-12-03T22:00:33 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-01_channels.tsv 3943 bytes (listing 3943; downloaded)
+2026-12-03T22:00:34 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-02_eeg.vhdr 2005 bytes (listing 2005; downloaded)
+2026-12-03T22:00:35 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-02_eeg.vmrk 3000 bytes (listing 3000; downloaded)
+2026-12-03T22:00:47 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-02_eeg.eeg 91838080 bytes (listing 91838080; downloaded)
+2026-12-03T22:00:47 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-02_events.tsv 2454 bytes (listing 2454; downloaded)
+2026-12-03T22:00:48 raw check XEnvHybridGraz sub-074 ses-01: sub-74/ses-01/eeg/sub-74_ses-01_task-hybridonline_acq-graz_run-02_channels.tsv 3943 bytes (listing 3943; downloaded)
+2026-12-03T22:00:49 raw check XEnvHybridGraz sub-074 ses-01: passed (max abs difference 0.00e+00 SD, factor 1)
+2026-12-03T22:00:50 R1 check: passed
+2026-12-03T22:00:50 R2 Ma2022: median trial SD 0.357 to 8.03 microvolts, ratio 22.5 -> passes
+2026-12-03T22:00:50 R2 XEnvGraz: median trial SD 7.67 to 39.9 microvolts, ratio 5.2 -> passes
+2026-12-03T22:00:50 R2 XEnvHybridGraz: median trial SD 2.91 to 41.1 microvolts, ratio 14.1 -> passes
+2026-12-03T22:01:03 R3 ds007221: 124 subject-sessions, 11079 trials, 21 channels x 560 samples: 1 pair(s) with a trial correlated above 0.99
+2026-12-03T22:01:11 R3 figshare: 124 subject-sessions, 11889 trials, 11 channels x 560 samples: 8 pair(s) with a trial correlated above 0.99
+2026-12-03T22:01:11 R3 pair XEnvHybridGraz sub-060 ses-01 / XEnvHybridGraz sub-061 ses-01: m 80 of 80 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-008 ses-05 / Ma2022 sub-009 ses-02: m 100 of 100 trials, max r 0.999992 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-015 ses-02 / Ma2022 sub-015 ses-04: m 95 of 95 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-015 ses-05 / Ma2022 sub-017 ses-03: m 98 of 98 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-016 ses-01 / Ma2022 sub-017 ses-04: m 100 of 100 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-016 ses-02 / Ma2022 sub-018 ses-04: m 100 of 100 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-016 ses-03 / Ma2022 sub-018 ses-05: m 100 of 100 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-016 ses-04 / Ma2022 sub-019 ses-02: m 95 of 95 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:11 R3 pair Ma2022 sub-020 ses-02 / Ma2022 sub-020 ses-03: m 100 of 100 trials, max r 1.000000 -> duplicate
+2026-12-03T22:01:13 R4: smallest channel SD ratio 0.00543 (Ma2022 sub-012 ses-04) -> passes; 5 trial(s) above 5000 microvolts (kept)
+2026-12-03T22:01:14 XEnvGraz: included - 14 subjects; sessions ses-01 14, ses-02 14; O2 median z +5.32 (passes)
+2026-12-03T22:01:14 XEnvHybridGraz: included - 48 subjects; sessions ses-01 46, ses-02 48; O2 median z +0.90 (passes)
+2026-12-03T22:01:14 Ma2022: included - 25 subjects; sessions ses-01 24, ses-02 20, ses-03 22, ses-04 20, ses-05 22; O2 median z +0.25 (passes)
+2026-12-03T22:01:14 manifest 4b01f2cfa16e: included ['XEnvGraz', 'XEnvHybridGraz', 'Ma2022']; test set ['XEnvGraz', 'XEnvHybridGraz', 'Ma2022']; 230 of 248 subject-sessions usable; complete
+2026-12-04T07:04:02 ==========================================================================================
+2026-12-04T07:04:02 ProjectEEG v4.7.2 build (code release 4.7.2) - amendment 889eb67c9420, v4.7.2 settings f41184397fd5, v4.7 plan b471eb0dbea4, v4.7 settings cb9eee5b43e5
+2026-12-04T07:04:14 data/v472_manifest.json is complete (manifest 4b01f2cfa16e); nothing to do

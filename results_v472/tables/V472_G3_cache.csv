@@ -1,0 +1,10 @@
+Dataset,Session,Folds,TSMNet_From_Cache,EEGNet_DANN_From_Cache,Config_Hash
+Ma2022,ses-01,50,0,0,6327a92b59e8
+Ma2022,ses-02,50,0,0,6327a92b59e8
+Ma2022,ses-03,50,0,0,6327a92b59e8
+Ma2022,ses-04,50,0,0,6327a92b59e8
+Ma2022,ses-05,50,0,0,6327a92b59e8
+XEnvGraz,ses-01,50,0,0,6327a92b59e8
+XEnvGraz,ses-02,50,0,0,6327a92b59e8
+XEnvHybridGraz,ses-01,50,0,0,6327a92b59e8
+XEnvHybridGraz,ses-02,50,0,0,6327a92b59e8

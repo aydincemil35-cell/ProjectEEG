@@ -1,0 +1,201 @@
+Dataset,Session,Replicate,Check,Expected,Found,Ok,Config_Hash
+all,all,all,rows with a non-finite balanced accuracy or Brier score,0,0,True,6327a92b59e8
+all,all,all,duplicated rows,0,0,True,6327a92b59e8
+XEnvGraz,ses-01,1,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,1,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,2,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,2,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,3,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,3,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,4,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,4,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,5,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,5,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,6,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,6,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,7,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,7,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,8,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,8,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,9,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,9,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,10,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-01,10,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-01,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+XEnvGraz,ses-01,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 0.00148, finite True",True,6327a92b59e8
+XEnvGraz,ses-02,1,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,1,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,2,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,2,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,3,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,3,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,4,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,4,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,5,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,5,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,6,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,6,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,7,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,7,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,8,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,8,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,9,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,9,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,10,test subjects (rows of V47_subjects),14,14,True,6327a92b59e8
+XEnvGraz,ses-02,10,subjects with all 18 system x arm values,14,14,True,6327a92b59e8
+XEnvGraz,ses-02,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+XEnvGraz,ses-02,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 0.000935, finite True",True,6327a92b59e8
+XEnvHybridGraz,ses-01,1,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,1,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,2,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,2,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,3,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,3,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,4,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,4,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,5,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,5,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,6,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,6,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,7,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,7,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,8,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,8,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,9,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,9,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,10,test subjects (rows of V47_subjects),46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,10,subjects with all 18 system x arm values,46,46,True,6327a92b59e8
+XEnvHybridGraz,ses-01,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+XEnvHybridGraz,ses-01,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 0.00138, finite True",True,6327a92b59e8
+XEnvHybridGraz,ses-02,1,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,1,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,2,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,2,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,3,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,3,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,4,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,4,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,5,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,5,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,6,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,6,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,7,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,7,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,8,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,8,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,9,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,9,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,10,test subjects (rows of V47_subjects),48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,10,subjects with all 18 system x arm values,48,48,True,6327a92b59e8
+XEnvHybridGraz,ses-02,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+XEnvHybridGraz,ses-02,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 0.0019, finite True",True,6327a92b59e8
+Ma2022,ses-01,1,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,1,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,2,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,2,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,3,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,3,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,4,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,4,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,5,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,5,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,6,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,6,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,7,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,7,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,8,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,8,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,9,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,9,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,10,test subjects (rows of V47_subjects),24,24,True,6327a92b59e8
+Ma2022,ses-01,10,subjects with all 18 system x arm values,24,24,True,6327a92b59e8
+Ma2022,ses-01,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+Ma2022,ses-01,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 9.99e-05, finite True",True,6327a92b59e8
+Ma2022,ses-02,1,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,1,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,2,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,2,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,3,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,3,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,4,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,4,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,5,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,5,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,6,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,6,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,7,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,7,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,8,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,8,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,9,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,9,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,10,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-02,10,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-02,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+Ma2022,ses-02,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 9.99e-05, finite True",True,6327a92b59e8
+Ma2022,ses-03,1,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,1,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,2,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,2,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,3,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,3,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,4,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,4,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,5,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,5,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,6,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,6,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,7,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,7,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,8,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,8,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,9,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,9,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,10,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-03,10,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-03,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+Ma2022,ses-03,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 9.99e-05, finite True",True,6327a92b59e8
+Ma2022,ses-04,1,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,1,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,2,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,2,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,3,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,3,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,4,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,4,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,5,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,5,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,6,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,6,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,7,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,7,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,8,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,8,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,9,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,9,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,10,test subjects (rows of V47_subjects),20,20,True,6327a92b59e8
+Ma2022,ses-04,10,subjects with all 18 system x arm values,20,20,True,6327a92b59e8
+Ma2022,ses-04,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+Ma2022,ses-04,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 9.99e-05, finite True",True,6327a92b59e8
+Ma2022,ses-05,1,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,1,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,2,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,2,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,3,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,3,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,4,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,4,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,5,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,5,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,6,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,6,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,7,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,7,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,8,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,8,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,9,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,9,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,10,test subjects (rows of V47_subjects),22,22,True,6327a92b59e8
+Ma2022,ses-05,10,subjects with all 18 system x arm values,22,22,True,6327a92b59e8
+Ma2022,ses-05,all,evaluated subjects with fewer than 10 replicates,0,0,True,6327a92b59e8
+Ma2022,ses-05,all,TSMNet folds with diagnostics; smallest eigenvalue >= 9e-05; finite matrices,">= 1 fold per replicate, eigenvalue >= 9e-05","50 folds, smallest eigenvalue 9.99e-05, finite True",True,6327a92b59e8

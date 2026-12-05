@@ -1,0 +1,9 @@
+Hypothesis,Dataset,Locked_4.7.1_K_N,Locked_4.7.1_Estimate_pp,Locked_4.7.1_CI,Locked_4.7.1_p,Locked_4.7.1_Decision,Corrected_4.7.2_K_N,Corrected_4.7.2_Estimate_pp,Corrected_4.7.2_CI,Corrected_4.7.2_p,Corrected_4.7.2_Decision,Config_Hash
+H1,test set (mean of dataset means),3 / 87,0.05,"[-0.35, +0.46]",0.00526,rejected,3 / 87,0.0033958236320911217,"[-0.39, +0.39]",0.00881,rejected,6327a92b59e8
+H2,test set (mean of dataset means),3 / 87,1.19,"[+0.74, +1.64]","1/100,001",rejected,3 / 87,1.0775202784157543,"[+0.64, +1.52]",0.00001,rejected,6327a92b59e8
+H1,XEnvGraz,- / 14,0.53,,,,- / 14,0.5303571428571429,,,,6327a92b59e8
+H2,XEnvGraz,- / 14,2.01,,,,- / 14,2.0059523809523814,,,,6327a92b59e8
+H1,XEnvHybridGraz,- / 48,0.31,,,,- / 48,0.3950700607130208,,,,6327a92b59e8
+H2,XEnvHybridGraz,- / 48,0.84,,,,- / 48,0.8085416990948602,,,,6327a92b59e8
+H1,Ma2022,- / 25,-0.69,,,,- / 25,-0.9152397326738902,,,,6327a92b59e8
+H2,Ma2022,- / 25,0.73,,,,- / 25,0.41806675520002157,,,,6327a92b59e8

@@ -1,0 +1,4 @@
+Dataset,Subject,Session,Factor,Expected_Factor,Trials,Max_Abs_Diff_SD,Diag_vs_4.7.1_File_SD,Files,Bytes,Sizes_Equal_Listing,Status,Reason,Config_Hash
+XEnvGraz,1,ses-01,1e-06,1e-06,120,0.0,0.0,30,554951482,True,passed,,6327a92b59e8
+XEnvHybridGraz,37,ses-01,1e-06,1e-06,80,0.0,0.0,10,239972541,True,passed,,6327a92b59e8
+XEnvHybridGraz,74,ses-01,1.0,1.0,80,0.0,0.0,10,181196616,True,passed,,6327a92b59e8

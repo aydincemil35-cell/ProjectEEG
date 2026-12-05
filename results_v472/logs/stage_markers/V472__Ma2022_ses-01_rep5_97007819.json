@@ -1,0 +1,27 @@
+{
+  "key": "58ddeea88d4a6802",
+  "files": {
+    "arms": "C:\\Projeler\\ProjectEEG_v4.7\\results_v472\\tables\\subject_level\\V472__Ma2022_ses-01_rep5_97007819__arms.csv",
+    "subjects": "C:\\Projeler\\ProjectEEG_v4.7\\results_v472\\tables\\subject_level\\V472__Ma2022_ses-01_rep5_97007819__subjects.csv",
+    "training": "C:\\Projeler\\ProjectEEG_v4.7\\results_v472\\tables\\subject_level\\V472__Ma2022_ses-01_rep5_97007819__training.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.7\\results_v472\\tables\\subject_level\\V472__Ma2022_ses-01_rep5_97007819__timing.csv"
+  },
+  "file_names": {
+    "arms": "V472__Ma2022_ses-01_rep5_97007819__arms.csv",
+    "subjects": "V472__Ma2022_ses-01_rep5_97007819__subjects.csv",
+    "training": "V472__Ma2022_ses-01_rep5_97007819__training.csv",
+    "timing": "V472__Ma2022_ses-01_rep5_97007819__timing.csv"
+  },
+  "seconds": 346.7409010999836,
+  "finished": "2026-12-05T01:19:39",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261204T173543-17672",
+  "model_cache": {
+    "trained": 15,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 306.668176699779
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}

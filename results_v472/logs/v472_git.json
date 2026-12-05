@@ -1,0 +1,15 @@
+{
+  "checked": "2026-12-04T17:35:57",
+  "amendment": "docs/CONFIRMATORY_PLAN_V47_AMENDMENT_1.md",
+  "head": "f43b1b031d82ae387f61f53d3cbd4e8f5253ff97",
+  "amendment_tracked": true,
+  "amendment_clean": true,
+  "remote_branches": [
+    "origin/HEAD -> origin/main",
+    "origin/main"
+  ],
+  "pushed": true,
+  "uncommitted": [],
+  "ok": true,
+  "reason": ""
+}
