@@ -1,5 +1,148 @@
 # Changelog
 
+## v4.8.2 (2026-12-12: the v4.8 code brought in line with the frozen plan, before the run)
+
+An external review of release 4.8.1 (2026-12-12; every item checked against the code) found places where the code or
+the report did not do what the frozen plan says. None of them touches a unit, Stage R, the plan, CONFIG V48 or a frozen
+file; no v4.8 unit had been computed. The plan hash 3a6e6665bafa, the CONFIG V48 hash 2ee95f23738d and every unit key
+(v4.8 included) are unchanged, so a results folder of 4.8.1 is accepted by the lock of 4.8.2.
+
+- **Datasets reported apart (plan 3.2 rule 2, 3.3):** Batista2022 and Alawieh2025 were computed but appeared only pooled
+  in sensitivity row S5. They now have their own rows: `V48_summary` (Question Q1, Scope "reported apart"; K = 2, so
+  the conditional statistic and the DerSimonian-Laird estimate only), `V48_dataset_values`, `V48_arm_means` and
+  `V48_system_vs_comparator` ("Q1 reported apart"), and the report (sections C, E, G, H). They stay out of every main
+  mean.
+- **Sensitivity rows:** S5 (apart datasets added) only for Q1 and S7 (without Ma2022) only where Ma2022 is in the set;
+  for Q3 both rows equalled the main row under a misleading name.
+- **Reference_Drift / Session_Shift (plan 7, last line):** the frozen v4.6 and v4.7.2 unit code that Stage R reproduces
+  computes them inside the units, so "not computed" was not exact. They are dropped from `V48_subjects.csv`
+  (`run48.normalise`; the per-unit files keep them) and the report says so; they enter no analysis.
+- **Git gate (plan 9: "the plan and the code"):** `run48.git_state` now also stops on an uncommitted or new file under
+  `code/` or `docs/` (tests/ and README.md recorded only); the report lists the uncommitted files. Paths read robustly
+  from `git status --porcelain`.
+- **Report:** section H prints every arm of the four members, the system and the comparator, balanced accuracy in %
+  with 2 decimals and Brier with 4 (before: the system only, both as fractions with 2 decimals); `--report-only` reads
+  Stage V and Stage R back from `V_verification.csv` and `V48_stage_r.csv`; the run banner names the v4.8 plan hash
+  (it named the v4.2 plan); `V48_vs_locked` gives the v4.8 N of the development rows.
+- **Preflight R3 in rule order (plan 3.2):** R3 acts only between subject-sessions that rules 1 and 3 (R2 range) left
+  in; a pair with an earlier-excluded partner is listed in `V48_preflight_pairs` with `Acted_On` False. On the 4.8.0
+  inventory no such pair exists (the within-dataset pairs are Dreyer2023 13/14, both kept by rules 1-3, and three
+  Liu2024 pairs, all excluded by rule 1), so the expected lists of CONFIG V48 are unchanged.
+- **Not changed:** the personal paths in old CHANGELOG entries (accepted on 2026-11-30; they are in the public history);
+  the 4.8.0 inventory tables in `results_v48/`, which go into the results zip as the plan's input.
+- **Tests (review stubs for torch; no MNE, no network):** `tests/test_frozen.py` gets `test_frozen_v48` (42 rows, plan
+  and CONFIG V48 hashes, no earlier module imports a v4.8 module); `tests/test_v48_run.py` gets the git gate on a
+  temporary repository and R3 in rule order, and accepts release 4.8.2 (CONFIG V48 keeps version 4.8.1);
+  `tests/run_synthetic_v48.py` checks the apart rows, S5/S7, the subjects table, section H, the banner and report-only;
+  `test_release_442/443` and `run_synthetic_v472.py` accept 4.8.2.
+- **Unchanged:** every frozen file and frozen check (core code 082256fdf884, config 6327a92b59e8; v4.8: 42 rows);
+  unit-key inputs of v4.5 Part A, Part B, v4.6, v4.7, v4.7.2 and v4.8 identical to 4.8.1. Changed files: `analysis48.py`,
+  `report48.py`, `run48.py`, `preflight48.py`, `main.py` (banner, git stop message, report-only), `release.py`,
+  `README.md`, this changelog, `tests/README.txt`, `test_frozen.py`, `test_v48_run.py`, `run_synthetic_v48.py`,
+  `test_release_442.py`, `test_release_443.py`, `run_synthetic_v472.py`.
+
+## v4.8.1 (2026-12-12: the v4.8 descriptive plan, frozen, and its code)
+
+The plan of the descriptive v4.8 analysis was written from a blank page after the 4.8.0 inventory and approved by the
+user on 2026-12-11. It is frozen with this release, before any v4.8 unit is computed, and is committed and pushed before
+the run. v4.8 tests no hypothesis: every dataset in it was used before (plan section 0). No earlier plan, frozen file,
+locked result or unit key changes.
+
+- **Plan** `docs/DESCRIPTIVE_PLAN_V48.md` (hash 3a6e6665bafa) with `CONFIG V48` in `code/v48_settings.py` (hash
+  2ee95f23738d; the inventory settings hash e22f0b2a3306 is unchanged). Frozen check of v4.8: 42 rows = the 34 rows of
+  v4.7.2 + the plan + CONFIG V48 + the six modules of earlier releases that v4.8 calls, as released (`unit472.py`,
+  `build472.py`, `session2.py`, `build46.py`, `analysis46.py`, `inventory48.py`). CONFIG V48 also lists the expected
+  preflight results (subject and dataset exclusions, R6 flags, spike trials, N per dataset-session, the 18 v4.7.2
+  subject-sessions not usable by amendment 1 R3) and the SHA-256 of the 4.8.0 files table and of the three locked tables
+  (`V46_arms.csv`, `V472_arms.csv`, `V45B_arms.csv`).
+- **Import (`code/build48.py`, `main.py --v48-import FOLDER`, repeatable).** Copies the files listed by the 4.8.0
+  inventory (`results_v48/tables/V48I_files.csv`, itself checked against its SHA-256) and the three locked tables into
+  `data/v48/` and `data/`, each checked against its SHA-256 before it is placed; nothing is written into the source
+  folders and nothing is placed on a difference. A file the inventory found in several folders is imported once.
+- **Preflight (`code/preflight48.py`).** The rules of plan section 3.2 on the stored data, in order; the subject and
+  dataset decisions, the calibration block length, the runs test, the pair scan and the spike list are compared with
+  the expected lists of CONFIG V48 and the run stops on a difference. A session-2 subject without a usable session 1 is
+  not usable. Stage V (the label check) follows.
+- **Units (`code/unit48.py`, `code/run48.py`).** `two_session_unit` is `unit46.v46_unit` plus P1_SD (G1) and the TSMNet
+  clamp share (G2); `cold_unit` is the unit472 loop on session 1; the v4.7 data use `unit472.v472_unit`. 72 units (plan
+  section 9). Stage R first computes Pan2025 replicate 1 and XEnvGraz ses-01 replicate 1 and compares them row by row
+  with the locked tables (1e-9); after all units the full comparison runs; a mismatch stops the run. The v4.5 Part B
+  comparison is reported only.
+- **Analysis and report (`code/analysis48.py`, `code/report48.py`).** Completeness gate, D1/D2/D3 and D1b/D2b with the
+  small-K rule, groups, sensitivity rows S1-S7, the v4.8 estimates beside the locked summaries, subject flow with the
+  decision reason and the block length; `results_v48/reports/V48_REPORT.md` names the stop reason when the run stops.
+- **Run (`main.py --v48` with `--smoke`, `--report-only`, `--v48-skip-git-check`).** Frozen check, inputs, preflight,
+  Stage V, lock (`results_v48/logs/v48_lock.json`), Stage R, units, completeness gate, reproduction check, summaries,
+  report, results zip `ProjectEEG_v4.8.1_results*.zip`. Resumable; results are never overwritten.
+- **Found by the tests before this release and fixed in the new code:** the inventory stores v4.7.2 subjects as "1.0"
+  (now read as 1); a Stieger2021 session-2 subject whose session 1 is excluded was counted (N 60 instead of 59); the
+  reproduction comparison failed on duplicated keys (now counted and reported); `run_v48` named `V48` without
+  importing it.
+- **Tests (review stubs for torch; no MNE, no network):** new `tests/test_v48_run.py` (settings and frozen rows, units
+  against unit46/unit472, preflight rules, analysis, reproduction comparison, import), `tests/synthetic_v48.py` and
+  `tests/run_synthetic_v48.py` (synthetic v4.4-v4.7 folders and locked tables: inventory, import, every preflight stop,
+  run and resume, Stage R against unit46/unit472 rows, report-only, NaN gate, lock refusal; `--smoke`).
+  `test_release_442/443` and `run_synthetic_v472.py` accept 4.8.1; `test_v472_analysis.py` leaves out the six new
+  v4.8 modules, which use v4.7.2 code by design.
+- **Unchanged:** every frozen file and the frozen checks of v4.4-v4.7.2 (core code 082256fdf884, config 6327a92b59e8);
+  unit-key inputs of v4.5 Part A, Part B, v4.6, v4.7 and v4.7.2 identical to 4.8.0; `inventory48.py`; `.gitignore`,
+  `.gitattributes`. Changed files: `main.py` (the two options and their run functions), `release.py`,
+  `v48_settings.py`, `README.md`, this changelog, `tests/README.txt`, `test_release_442.py`, `test_release_443.py`,
+  `test_v472_analysis.py`, `run_synthetic_v472.py`.
+- **Not done:** the 4.8.0 files table leaves `expected_sha256` empty for the session-1 rows (`inventory48.py` is
+  frozen; the import checks every file against the SHA-256 the inventory measured, and the table against its own
+  SHA-256 in CONFIG V48); whether Stage R holds within 1e-9 on the user's machine is known only after the run (the
+  synthetic check is exact in this environment).
+- **Commands (the user's machine, analysis environment `base`):** `python tests/test_py311_syntax.py`,
+  `python tests/test_frozen.py`, `python tests/test_v48_run.py`, then
+  `python code/main.py --v48-import C:\Projeler\ProjectEEG_v4.4 --v48-import C:\Projeler\ProjectEEG_v4.5
+  --v48-import C:\Projeler\ProjectEEG_v4.6 --v48-import C:\Projeler\ProjectEEG_v4.7`,
+  `python code/main.py --v48 --smoke`, commit and push, `python code/main.py --v48`.
+
+## v4.8.0 (2026-12-11: read-only data inventory before the v4.8 plan)
+
+v4.8 is a descriptive re-analysis of the data the project used in v4.1-v4.7. Before its plan is written and frozen, this
+release reads every file the project holds for those datasets and records what the data are. It computes no accuracy and
+trains no model; no plan, frozen file, locked result or unit key changes. The v4.7 datasets are read from the corrected
+v4.7.2 files.
+
+- **Inventory (`code/inventory48.py`, `code/v48_settings.py`, `main.py --v48-inventory FOLDER`, repeatable; analysis
+  environment, numpy and pandas only).** The given project folders are only read. Found in each: the session-1 file
+  data_io reads for each dataset in `data/checkpoints` (PhysionetMI: the filter-only file), the included session-2 files of
+  `data/v45_manifest.json` and `data/v46_manifest.json`, the usable subject-sessions of `data/v472_manifest.json`, and the
+  session-1 checkpoint SHA-256 of `data/v44_manifest.json`. Candidates (24 datasets with their status group) are declared
+  in the settings before any file is read; other checkpoints found are listed. Settings hash printed at run time.
+- **Integrity first:** every manifest must give its stored hash (the project's own hash functions), every file the SHA-256
+  of its manifest, a v4.4 dataset's checkpoint the one of the v4.4 manifest, and a file found in several folders must be
+  byte-identical in all of them; otherwise STOP (exit code 2) before anything is measured.
+- **Per subject-session**, on the arrays as the analysis code receives them (`data_io.ensure_microvolt_scale` on the whole
+  file or session): trials and classes, grid channels and C3/Cz/C4, window, runs z of the stored class order and whether
+  the first 20 trials hold both classes, median trial SD as stored and as read (v4.7.2 R2 measure and range), flat channels
+  (R4 measure), trials above 5,000 microvolts and trials whose peak exceeds 10 x the subject-session's median peak (listed),
+  smallest/largest eigenvalue and rank of the mean trace-normalised covariance, SHA-256 of the EEG array and of the labels.
+  Per dataset-session: the summaries, O2 (median z >= -3) and the v4.7 data rules as reference columns (no decision).
+- **Copies:** exact copies (same EEG array) over everything; near copies with the v4.7.2 R3 measure (trial-level
+  correlation above 0.99; 'duplicate' if at least half of the shorter session matches, else 'partial'), inside each
+  dataset over all its sessions (common channels, shortest window) with label agreement, repeated trials inside one
+  subject-session, and across datasets on a common grid (C3, Cz, C4; first 2.5 s). The measures are build472's functions,
+  called unchanged.
+- **Outputs:** `results_v48/tables/V48I_*.csv`, `results_v48/reports/V48I_REPORT.md`, `results_v48/logs/v48_inventory.log`
+  and `v48_inventory.json`; zip `ProjectEEG_v4.8.0_inventory.zip` next to the results folder. Exit code 0 = complete,
+  1 = an expected dataset or listed file not found (the rest is measured), 2 = STOP.
+- **Tests:** new `tests/test_v48_inventory.py` (synthetic folders; no MNE, no torch); `test_release_442/443` accept 4.8.0;
+  `test_v472_analysis.py` ("no old module imports a v4.7.2 module") leaves out the two v4.8 modules, which use v4.7.2
+  code by design; the 51 modules of release 4.7.2 it checked are all still checked. `run_synthetic_v472.py` accepts the
+  results zip name of release 4.8.0 beside 4.7.2 (the zip name carries the code release; the v4.7.2 analysis itself is
+  unchanged).
+- **Unchanged:** every frozen file and the frozen checks of v4.4-v4.7.2 (core code 082256fdf884, config 6327a92b59e8);
+  unit-key inputs of v4.5 Part A, Part B, v4.6, v4.7 and v4.7.2 identical to 4.7.2; `.gitignore`, `.gitattributes`.
+  Changed files: `main.py` (the option, its folder results_v48/ and its run function), `release.py`, this changelog,
+  `tests/README.txt`, `test_release_442.py`, `test_release_443.py`, `test_v472_analysis.py`, `run_synthetic_v472.py`.
+- **Commands (the user's machine, analysis environment `base`).** `python tests/test_py311_syntax.py`,
+  `python tests/test_frozen.py`, `python tests/test_v48_inventory.py`, then
+  `python code/main.py --v48-inventory C:\Projeler\ProjectEEG_v4.4 --v48-inventory C:\Projeler\ProjectEEG_v4.5
+  --v48-inventory C:\Projeler\ProjectEEG_v4.6 --v48-inventory C:\Projeler\ProjectEEG_v4.7`.
+
 ## v4.7.2 (2026-12-03: the corrected v4.7 analysis, amendment 1, a declared deviation)
 
 Re-checks of the locked 4.7.1 analysis (run 2026-11-21; lock: plan b471eb0dbea4, settings cb9eee5b43e5, manifest

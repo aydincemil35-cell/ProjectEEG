@@ -1,0 +1,17 @@
+{
+ "code_release": "4.8.0",
+ "settings_hash": "e22f0b2a3306",
+ "written": "2026-12-11T15:01:15",
+ "exit_code": 0,
+ "folders": [
+  "C:\\Projeler\\ProjectEEG_v4.4",
+  "C:\\Projeler\\ProjectEEG_v4.5",
+  "C:\\Projeler\\ProjectEEG_v4.6",
+  "C:\\Projeler\\ProjectEEG_v4.7"
+ ],
+ "minutes": 7.01,
+ "python": "3.13.9",
+ "numpy": "2.3.5",
+ "pandas": "2.3.3",
+ "missing": []
+}

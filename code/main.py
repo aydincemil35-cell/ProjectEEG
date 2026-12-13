@@ -18,6 +18,24 @@ v4.7.2 (release 4.7.2, docs/CONFIRMATORY_PLAN_V47_AMENDMENT_1.md; outputs in res
                                               amendment is committed and pushed (--v472-skip-git-check: recorded as not
                                               verified); --report-only rebuilds the report from the saved tables
 
+v4.8 (release 4.8.0; outputs in results_v48/):
+    python code/main.py --v48-inventory FOLDER [--v48-inventory FOLDER ...]
+                                              read-only data inventory of every dataset used in v4.1-v4.7 (analysis
+                                              environment): files and SHA-256, subjects, trials, channels, trial order,
+                                              amplitude per subject-session, flat channels, large trials, covariance rank,
+                                              exact and near copies; the given folders are only read; no accuracy
+
+v4.8 (release 4.8.1, docs/DESCRIPTIVE_PLAN_V48.md; outputs in results_v48/, caches in data/cache_v48/):
+    python code/main.py --v48-import FOLDER [--v48-import FOLDER ...]
+                                              copy the files of the inventory (V48I_files.csv) and the three locked tables
+                                              into data/, each checked against its SHA-256; the folders are only read
+    python code/main.py --v48 --smoke         the v4.8 analysis on stand-in data (results_smoke/v48/; measures run time)
+    python code/main.py --v48                 the descriptive v4.8 analysis (analysis environment): frozen check, inputs,
+                                              preflight, Stage V, lock, Stage R, 72 units, completeness gate, reproduction
+                                              check, summaries, report; stops unless the plan is committed and pushed
+                                              (--v48-skip-git-check: recorded as not verified); --report-only rebuilds
+                                              the report from the saved tables
+
     python code/main.py --v45-build      (data environment) build session 2 of Lee2019_MI, BNCI2014_001 and Stieger2021 into
                                          data/session2/ with the fail-closed rules S1-S5 of docs/DEV_PLAN_V45.md; resumable;
                                          hours, mostly downloads; writes data/v45_manifest.json
@@ -165,6 +183,15 @@ def parse_args(argv=None):
     p.add_argument("--v472", action="store_true", help="v4.7.2: the corrected v4.7 analysis (analysis environment)")
     p.add_argument("--v472-skip-git-check", action="store_true", help="v4.7.2: run although the amendment is not seen as "
                    "committed and pushed (recorded in the report as not verified)")
+    p.add_argument("--v48-inventory", action="append", default=[], metavar="FOLDER",
+                   help="v4.8: read-only data inventory of an earlier project folder (repeatable; the first folder that holds "
+                        "a file is the one read, copies elsewhere must be byte-identical)")
+    p.add_argument("--v48-import", action="append", default=[], metavar="FOLDER",
+                   help="v4.8: copy the inventory's files and the locked tables from an earlier project folder (repeatable; "
+                        "read only)")
+    p.add_argument("--v48", action="store_true", help="v4.8: the descriptive analysis (docs/DESCRIPTIVE_PLAN_V48.md)")
+    p.add_argument("--v48-skip-git-check", action="store_true", help="v4.8: run although the plan is not seen as committed "
+                   "and pushed (recorded in the report as not verified)")
     return p.parse_args(argv)
 
 
@@ -215,6 +242,14 @@ def setup_runtime(args):
         # release 4.7.2 (amendment 1, G3): its own results folder and new, empty caches
         from v472_settings import V472
         default_results = V472["folders"]["results_smoke" if args.smoke else "results"]
+    elif getattr(args, "v48_inventory", None):
+        # release 4.8.0: the inventory writes only into its own results folder
+        from v48_settings import V48I
+        default_results = V48I["folders"]["results_smoke" if args.smoke else "results"]
+    elif getattr(args, "v48", False) or getattr(args, "v48_import", None):
+        # release 4.8.1: the v4.8 analysis has its own results folder and new, empty caches (plan section 2)
+        from v48_settings import V48
+        default_results = V48["folders"]["results_smoke" if args.smoke else "results"]
     else:
         default_results = "results_smoke" if args.smoke else "results"
     results_root = args.results_dir or os.path.join(config.PROJECT_ROOT, *default_results.split("/"))
@@ -222,6 +257,9 @@ def setup_runtime(args):
     cache_root, moved = (os.path.abspath(args.cache_dir), False) if args.cache_dir else _default_cache_root(data_root)
     if v472 and not args.cache_dir:
         cache_root = os.path.join(os.path.dirname(cache_root), V472["folders"]["cache"])
+    if (getattr(args, "v48", False) or getattr(args, "v48_import", None)) and not v472 and not args.cache_dir:
+        from v48_settings import V48
+        cache_root = os.path.join(os.path.dirname(cache_root), V48["folders"]["cache"])
     if args.smoke and not args.cache_dir:
         cache_root = os.path.join(cache_root, "smoke")
     config.set_paths(results_root=results_root, data_root=data_root, cache_root=cache_root)
@@ -448,6 +486,12 @@ def main(argv=None):
     t_start = time.perf_counter()
     if args.development or args.check_heldout or (args.check_data and args.v42):
         return run_development(args, t_start)
+    if args.v48_inventory:
+        return run_v48_inventory(args, t_start)
+    if args.v48_import:
+        return run_v48_import(args)
+    if args.v48:
+        return run_v48(args, t_start)
     if args.v472_build:
         return run_v472_build(args, t_start)
     if args.v472:
@@ -508,7 +552,10 @@ def _print_banner(ctx, prov, mode):
     workers = int(RUNTIME["workers"])
     print("=" * 100)
     print(f" ProjectEEG code release {config.CODE_RELEASE} (frozen core {VERSION}) | {mode}")
-    if "v4.7" in mode:
+    if "v4.8" in mode:
+        import v48_settings
+        plan_h = v48_settings.plan_hash()
+    elif "v4.7" in mode:
         import v47_settings
         plan_h = v47_settings.plan_hash()
     elif "v4.6" in mode:
@@ -1326,6 +1373,274 @@ def run_v47(args, t_start):
     if not args.smoke and not comp_ok:
         return 2
     return 1 if ctx.failures else 0
+
+
+def run_v48_inventory(args, t_start):
+    """v4.8 read-only data inventory (release 4.8.0), analysis environment. The given folders are only read."""
+    import inventory48
+    from v48_settings import V48I
+    if args.smoke:
+        print(" --v48-inventory has no smoke mode (tests/test_v48_inventory.py runs it on synthetic folders).")
+        return 2
+    code = inventory48.run_inventory(args.v48_inventory)
+    zip_path = None
+    if not args.no_zip:
+        zip_path = zip_results(V48I["folders"]["zip"])
+    print("\n" + "=" * 100)
+    if code == 0:
+        print(" Inventory complete: results_v48/reports/V48I_REPORT.md")
+    elif code == 1:
+        print(" Inventory written, but something was not found (see 'missing' above and the report). Run again with the "
+              "folder that holds it.")
+    else:
+        print(" STOP: an integrity check failed (see above); nothing was measured. Send the zip.")
+    if zip_path:
+        print(f" Send this file: {zip_path}")
+    print(f" {(time.perf_counter() - t_start) / 60.0:.1f} min")
+    print("=" * 100)
+    return code
+
+
+def run_v48_import(args):
+    """v4.8 plan section 9, step 2: the inventory's files and the locked tables, each checked against its SHA-256."""
+    import build48
+    print(f" v4.8 import from: {'; '.join(args.v48_import)}  ->  {PATHS['data']}")
+    code, rows = build48.import_inputs(args.v48_import)
+    for r in rows:
+        print(f"   {'ok ' if r.get('Ok') else 'NO '} {str(r.get('Item')):<48} {r.get('Status')}")
+    print("\n " + ("IMPORT COMPLETE. Next: the smoke test (analysis environment)  python code/main.py --v48 --smoke" if code == 0
+                   else "IMPORT NOT COMPLETE (see the NO lines). Nothing was changed in the source folders."))
+    return code
+
+
+def run_v48(args, t_start):
+    """v4.8: the descriptive analysis (docs/DESCRIPTIVE_PLAN_V48.md, sections 2-9), analysis environment."""
+    import stages
+    import confirmatory as cf
+    import build47
+    import build472
+    import build48
+    import run48
+    import report48
+    import preflight48
+    import v48_settings as v8
+    from v48_settings import V48
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    prov = write_provenance(ctx)
+    mode = ("v4.8 smoke test (stand-in data, 1 epoch, 1 replicate; numbers are NOT results)" if args.smoke else
+            ("v4.8 report only" if args.report_only else "v4.8 descriptive analysis"))
+    _print_banner(ctx, prov, mode)
+    print(f" plan {v8.plan_hash()} | CONFIG V48 {v8.v48_settings_hash()}")
+    timer = StageTimer()
+    frozen_ok, frozen_rows = run48.frozen_check()
+    for n, a, b in frozen_rows:
+        print(f"   {n}: {b}{' (as frozen)' if a == b else ' (FROZEN: ' + a + ')'}")
+    info = {"mode": mode, "prov": prov, "smoke": bool(args.smoke), "frozen_rows": frozen_rows,
+            "code_release": config.CODE_RELEASE}
+
+    def stop(msg):
+        info["stop"] = msg
+        print(f"\n STOP: {msg}")
+
+    def finish(code, res=None):
+        info["total_min"] = (time.perf_counter() - t_start) / 60.0
+        info["failures"] = dict(ctx.failures)
+        rep = report48.write_report(info, timer.rows, res)
+        zip_path = None
+        if not args.no_zip:
+            try:
+                zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_{'smoke_' if args.smoke else ''}results.zip")
+            except Exception as e:
+                print(f" [warn] could not write the results zip: {e}")
+        print("\n" + "=" * 100)
+        print(f" Finished in {info['total_min']:.1f} min (exit code {code}). Report: {rep}")
+        if args.smoke:
+            tm = stages.load_table("V48_timing")
+            if tm is not None and len(tm):
+                tot = float((tm["Frozen_Evaluation_Min"] + tm["TSMNet_And_Arms_Min"]).sum())
+                print(f"   smoke: {tot:.1f} min for {len(tm)} units (8 subjects, 2 folds, 1 epoch, 1 replicate; the real run "
+                      "has 72 units with every subject, 3 replicates and full training)")
+        if zip_path:
+            print(f" Send back this file: {zip_path}")
+        if ctx.failures:
+            print(f" {len(ctx.failures)} part(s) failed; see logs/run.log:")
+            for k, v_ in ctx.failures.items():
+                print(f"   - {k}: {v_}")
+        print("=" * 100)
+        return code
+
+    if not args.smoke and not frozen_ok:
+        stop("code, settings or plan differ from the frozen versions (see above). Restore them from the release zip.")
+        return finish(2)
+    # inputs (plan 3.1)
+    rec = None
+    if args.smoke:
+        if build47.checkpoint_path() is None:
+            stop("the smoke test needs the BNCI2014_001 checkpoint: run --v48-import first.")
+            return finish(2)
+        import session2
+        import build46
+        session2.smoke_session2([d for d in run48.SMOKE["two_session"] if V48_source(d) == "v45"])
+        build46.smoke_session2([d for d in run48.SMOKE["two_session"] if V48_source(d) == "v46"])
+        build472.smoke_data()
+        _, code_b = build472.prepare_v472()
+        if code_b != 0:
+            stop(f"the v4.7.2 build on the stand-in data ended with exit code {code_b} (see above).")
+            return finish(2)
+        info["inputs"] = "stand-in data (smoke test)"
+    else:
+        ok_in, in_rows, rec = timer.run("I", "inputs: import record, SHA-256 of every file, manifests, locked tables",
+                                        lambda c: build48.check_inputs(), ctx) or (False, [], None)
+        for r in in_rows:
+            print(f"   {'ok ' if r.get('Ok') else 'NO '} {str(r.get('Item')):<40} {r.get('Status')}")
+        info["inputs"] = ("every file as imported (SHA-256), manifests and locked tables as frozen" if ok_in else
+                          "; ".join(f"{r['Item']}: {r['Status']}" for r in in_rows if not r.get("Ok")))
+        if not ok_in:
+            stop("the inputs are not complete or differ from the import (see above). Run --v48-import first.")
+            return finish(2)
+    man472 = build472.load_manifest()
+    # public commit of the plan (plan section 9)
+    if args.smoke:
+        git = {"smoke": True}
+    elif args.report_only:
+        git = None
+        if os.path.exists(run48.git_record_path()):
+            with open(run48.git_record_path(), "r", encoding="utf-8") as fh:
+                git = json.load(fh)
+    else:
+        gs = run48.git_state()
+        print(f" plan commit: HEAD {gs.get('head') or '-'}; " + ("committed and pushed" if gs["ok"] else gs["reason"]))
+        if not gs["ok"] and not os.path.exists(run48.lock_path()):
+            if not args.v48_skip_git_check:
+                stop("plan section 9 - the plan and the code are committed and pushed to the public repository before "
+                      f"the v4.8 analysis starts ({gs['reason']}). Commit and push them, then run again. If git cannot be "
+                      "used here, --v48-skip-git-check runs anyway and the report says the commit was not verified.")
+                return finish(2)
+            gs = dict(gs, skipped=True)
+            print(" WARNING: --v48-skip-git-check: the public commit of the plan is NOT verified (recorded).")
+        git = run48.record_git(gs)
+    info["git"] = git
+    # preflight (plan 3.3)
+    pf = None
+    if args.report_only:
+        pf = {"subjects": stages.load_table("V48_preflight_subjects"), "spikes": stages.load_table("V48_spike_trials"),
+              "check": stages.load_table("V48_preflight_check")}
+        pf["ok"] = bool(pf["check"] is not None and len(pf["check"]) and pf["check"]["Ok"].astype(str).isin(["True"]).all())
+    elif not args.smoke:
+        pf = timer.run("P", "preflight: rules 1-7 recomputed on the imported files", lambda c: preflight48.run_preflight(rec), ctx)
+        if pf is None:
+            return finish(2)
+        preflight48.save(pf, ctx)
+        for _, r in pf["check"].iterrows():
+            print(f"   {'ok ' if r['Ok'] else 'NO '} {r['Item']}" + ("" if r["Ok"] else f": expected {r['Expected']} | found {r['Found']}"))
+        if not pf["ok"]:
+            info["preflight"] = pf
+            stop("the preflight does not find the lists of the plan (section 3.3; see the NO lines and "
+                  "tables/V48_preflight_check.csv). Resolved only by a declared deviation.")
+            return finish(2)
+    info["preflight"] = pf
+    if args.report_only:
+        lock_ok, lock, notes = run48.check_or_write_lock(rec, man472, ctx, None, write=False)
+        for n_ in notes:
+            print(f" [lock] {n_}")
+        if not lock_ok or not frozen_ok:
+            stop("--report-only needs the lock of this results folder and the frozen code (see above).")
+            return finish(2)
+        tables = {k: stages.load_table(n) for k, n in run48.TABLES.items()}
+        for k in ("arms", "health"):
+            if tables.get(k) is not None and len(tables[k]) and "Session" in tables[k].columns:
+                tables[k]["Session"] = tables[k]["Session"].astype(str)
+        sj = tables.get("subjects")
+        info["drift_in_subjects"] = bool(sj is not None and any(c in sj.columns for c in run48.NOT_REPORTED))
+        # Stage V and Stage R as the run recorded them (plan 8: reported regardless of outcome)
+        vv = stages.load_table("V_verification")
+        if vv is not None and len(vv):
+            info["stage_v"] = (f"{vv.iloc[0].get('Status')} (max abs difference {vv.iloc[0].get('Max_Abs_Diff')}; "
+                               "as recorded by the run)")
+        info["stage_r"] = stages.load_table("V48_stage_r")
+    else:
+        # Stage V (plan 2)
+        from data_io import inventory_row
+        row = inventory_row(cf.VERIFY_DATASET, config.EXPECTED_SUBJECT_COUNTS.get(cf.VERIFY_DATASET))
+        if row.get("Status") == "ok":
+            vres = timer.run("V", f"verification: v4.1 Stage B of {cf.VERIFY_DATASET} recomputed (weight cache off)",
+                             cf.stage_v_verification, ctx)
+            passed = cf.verification_passed(vres)
+            if vres is not None and len(vres):
+                r = vres.iloc[0]
+                info["stage_v"] = f"{r.get('Status')} (max abs difference {r.get('Max_Abs_Diff')})"
+                print(f" verification: {info['stage_v']}")
+            if not passed and not args.smoke and not args.continue_on_difference:
+                stop("this machine does not reproduce the v4.1 result exactly (tables/V_verification.csv).")
+                return finish(2)
+        elif not args.smoke:
+            stop(f"the {cf.VERIFY_DATASET} checkpoint for Stage V was not found ({row.get('Note', '')}).")
+            return finish(2)
+        lock_ok, lock, notes = run48.check_or_write_lock(rec, man472, ctx, run48.preflight_digest((pf or {}).get("check")))
+        for n_ in notes:
+            print(f" [lock] {n_}")
+        if not lock_ok and not args.smoke:
+            stop("results_v48/logs/v48_lock.json was written for other inputs, plan or code (see the [lock] lines). "
+                  "The results in this folder are locked: use a new results folder instead of overwriting them.")
+            return finish(2)
+        # Stage R (plan 5): one unit of each reproduction first
+        locked = None if args.smoke else run48.locked_tables()
+        if not args.smoke:
+            names = run48.stage_r_names(man472)
+            tr = timer.run("R", "Stage R: Pan2025 replicate 1 and XEnvGraz ses-01 replicate 1 against the locked rows",
+                           lambda c: run48.stage_collect(c, man472, only=set(names)), ctx)
+            ok_r, df_r = run48.reproduction(tr["arms"], locked, scope=[tuple(x) for x in V48["reproduction"]["stage_r"]]) \
+                if tr is not None and len(tr.get("arms", [])) else (False, None)
+            info["stage_r"] = df_r
+            if df_r is not None:
+                stages.save_table(df_r, "V48_stage_r", ctx)
+                for _, r in df_r.iterrows():
+                    print(f"   {'ok ' if r['Ok'] else 'NO '} {r['Check']}: {r['Found_Rows']} of {r['Locked_Rows']} rows, max diff "
+                          f"BAcc {r['Max_Abs_Diff_BAcc']:.2e}, Brier {r['Max_Abs_Diff_Brier']:.2e}")
+            if not ok_r:
+                stop("Stage R does not reproduce the locked rows (plan 5; tables/V48_stage_r.csv). No other unit is "
+                      "computed.")
+                return finish(2)
+        n_units = len(run48.units_v48(man472))
+        print(f"\n v4.8: {n_units} units; 1 worker (the units train networks)")
+        tables = timer.run("E", "v4.8 units (frozen evaluation, TSMNet, arms, G1, G2)",
+                           lambda c: run48.stage_collect(c, man472), ctx)
+        if tables is None:
+            return finish(2)
+    locked = None if args.smoke else run48.locked_tables()
+    comp_ok, comp = run48.completeness(tables, ctx.failures, smoke_run=bool(args.smoke))
+    stages.save_table(comp, "V48_completeness", ctx)
+    info["completeness"] = comp
+    print(f" completeness gate: {'complete' if comp_ok else 'INCOMPLETE'} ({int(comp['Ok'].sum())} of {len(comp)} checks passed)")
+    if not comp_ok:
+        for _, r in comp[~comp["Ok"]].iterrows():
+            print(f"   {r['Dataset']} {r['Session']}: {r['Check']} - expected {r['Expected']}, found {r['Found']}")
+        if not args.smoke:
+            stop("incomplete (plan section 6); no summary is computed. Send results_v48/logs/run.log.")
+            return finish(2)
+    if not args.smoke:
+        ok_rep, df_rep = run48.reproduction(tables["arms"], locked)
+        stages.save_table(df_rep, "V48_reproduction", ctx)
+        info["reproduction"] = df_rep
+        for _, r in df_rep.iterrows():
+            print(f"   {'ok ' if r['Ok'] else 'NO '} {r['Check']}: {r['Found_Rows']} of {r['Locked_Rows']} rows, max diff "
+                  f"BAcc {r['Max_Abs_Diff_BAcc']:.2e}, Brier {r['Max_Abs_Diff_Brier']:.2e}")
+        if not ok_rep:
+            stop("the reproduction check failed (plan 5; tables/V48_reproduction.csv); no summary is computed.")
+            return finish(2)
+        pb = run48.partb_comparison(tables["arms"], locked)
+        stages.save_table(pb, "V48_partb_comparison", ctx)
+        info["partb"] = pb
+    res = timer.run("S", "summaries (Q1-Q4, members, arms, sensitivity, health, subjects)",
+                    lambda c: run48.analyse(c, tables, man472, pf, locked), ctx)
+    code = 0 if not ctx.failures else 1
+    return finish(code, res)
+
+
+def V48_source(ds):
+    from v48_settings import V48
+    return V48["two_session"].get(ds)
 
 
 def run_v472_build(args, t_start):

@@ -1,0 +1,6 @@
+scope,a,b,dataset_a,dataset_b,trials_a,trials_b,matched_a,matched_b,m,shorter_trials,band,max_r,label_pairs_agree,label_pairs
+within dataset,Dreyer2023 s1 sub-013,Dreyer2023 s1 sub-014,Dreyer2023,Dreyer2023,240,240,40,40,40,240,partial,1.000000238418579,20,40
+within dataset,Liu2024 s1 sub-004,Liu2024 s1 sub-005,Liu2024,Liu2024,40,40,40,40,40,40,duplicate,1.0000001192092896,40,40
+within dataset,Liu2024 s1 sub-011,Liu2024 s1 sub-015,Liu2024,Liu2024,40,40,40,40,40,40,duplicate,1.000000238418579,40,40
+within dataset,Liu2024 s1 sub-047,Liu2024 s1 sub-049,Liu2024,Liu2024,40,40,40,40,40,40,duplicate,1.0000001192092896,40,40
+across datasets,Yang2025 s1 sub-038,XEnvHybridGraz ses-01 sub-039,Yang2025,XEnvHybridGraz,200,80,16,11,11,80,partial,0.9945642352104187,9,19

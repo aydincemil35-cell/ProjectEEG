@@ -42,8 +42,11 @@ def test_settings():
     assert (v7.FROZEN_PLAN_HASH, v7.FROZEN_SETTINGS_HASH) == ("b471eb0dbea4", "cb9eee5b43e5")
     assert v7.plan_hash() == "b471eb0dbea4" and v7.settings_hash() == "cb9eee5b43e5"
     new = ("v472_settings", "build472", "unit472", "run472", "analysis472", "report472")
+    # 4.8.0: modules of later releases (v4.8) may use v4.7.2 code; every module of release 4.7.2 is still checked
+    later = ("inventory48.py", "v48_settings.py", "build48.py", "preflight48.py", "unit48.py", "run48.py", "analysis48.py",
+             "report48.py")
     old = [f for f in os.listdir(os.path.join(ROOT, "code")) if f.endswith(".py") and not f.endswith("472.py")
-           and f not in ("main.py", "v472_settings.py")]
+           and f not in ("main.py", "v472_settings.py") + later]
     for f in old:
         src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
         for mod in new:

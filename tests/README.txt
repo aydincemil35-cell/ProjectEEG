@@ -5,10 +5,37 @@ own fake MNE/MOABB modules):
   python tests/test_frozen.py              models.py / pipeline settings equal v4.1; evaluation.py equals v4.1 apart from the
                                            4.3.1 probability clip; the v4.3.1 system files; v4.2, v4.3, v4.4 and v4.5 plan and
                                            settings hashes; no later module reaches the frozen code; 4.7.2: the v4.7.2 frozen
-                                           check (v4.7 rows, amendment 1, v4.7.2 settings, six v4.7 modules of 4.7.1)
+                                           check (v4.7 rows, amendment 1, v4.7.2 settings, six v4.7 modules of 4.7.1);
+                                           4.8.2: the v4.8 frozen check (42 rows, plan 3a6e6665bafa, CONFIG V48
+                                           2ee95f23738d) and no earlier module imports a v4.8 module
   python tests/test_py311_syntax.py       4.7.1: every .py file compiles with the running Python, without a warning;
                                            run it also in eeg_data (Python 3.11); under 3.12+ a token scan flags f-strings
                                            that Python 3.11 rejects
+  python tests/test_v48_run.py            4.8.1, the descriptive v4.8 analysis (docs/DESCRIPTIVE_PLAN_V48.md): plan and
+                                           CONFIG V48 as frozen (42 frozen rows); the lists of CONFIG V48 agree with each
+                                           other; no old module imports a v4.8 module; 72 units, Stage R first; the
+                                           two-session unit = unit46.v46_unit row for row and the single-session unit = its
+                                           session-1 rows (stand-in networks); preflight rules; small K, harm-share rounding,
+                                           S2/S3 flags; reproduction comparison; SHA-checked import; 4.8.2: R3 acts
+                                           only between subject-sessions left in by rules 1 and 3; the git gate on a
+                                           temporary repository (uncommitted plan, code or docs, unpushed commit)
+  python tests/run_synthetic_v48.py [--smoke]
+                                           4.8.1 end to end on four synthetic earlier project folders with planted data
+                                           problems: the 4.8.0 inventory, --v48-import (fail closed, read only), --v48 stops
+                                           without the import, without a pushed plan, on a preflight difference and on a
+                                           Stage R difference; 'locked' rows made by unit46/unit472 reproduced; resume;
+                                           Q1/Q2/Q3 and sensitivity rows recomputed; Part B reported; NaN gate; lock;
+                                           --v48-skip-git-check recorded; 4.8.2: the datasets reported apart have their
+                                           own rows, S5/S7 only where they apply, no Reference_Drift columns in
+                                           V48_subjects.csv, every model in report section H, --report-only keeps
+                                           Stage V and Stage R; --smoke: main.py --v48 --smoke (5 units)
+  python tests/test_v48_inventory.py      4.8.0, read-only data inventory on three synthetic project folders (no MNE, no
+                                           torch): planted volt-scaled subject, repeated trial, class-sorted labels, trial
+                                           above 5,000 uV, flat channel, exact copy, near copy across sessions and across
+                                           datasets, average reference (rank), volt-scaled session 2; nothing else reported;
+                                           source folders byte-identical afterwards; near-copy scan = brute force; STOPs
+                                           (copy differs, file differs from its manifest, hand-edited manifest, not the v4.4
+                                           checkpoint); missing dataset -> exit 1; main.py --v48-inventory end to end
   python tests/test_v472_build.py        4.7.2, amendment 1 (docs/CONFIRMATORY_PLAN_V47_AMENDMENT_1.md) section 3: median
                                            trial SD, R1 factor and copies (4.7.1 files untouched), R2 gate, R3 scan in three
                                            bands (exact copy, near copy, half copied, partial, repeats in one session), R4,

@@ -44,6 +44,8 @@ Terms: ZS = zero-shot, no labels from the user; FT / FT_New = fine-tuning with 2
 
 **Earlier rounds.** v4.1 to v4.3 developed the system on 12 other open datasets. Within them, v4.2 tested whether 20 labelled trials improve FBCSP on 5 new datasets (162 subjects): not rejected, +0.43 pp [-0.10, +0.96], p = 0.055 (`reference/v4.2/`). v4.5 studied returning users on Lee2019_MI, BNCI2014_001 and Stieger2021 (N = 123) and chose the v4.6 protocol by a fixed rule; it is development evidence only, with no test.
 
+**v4.8 (descriptive, in progress).** A descriptive re-analysis, with the v4.6 system, of the datasets used in v4.1 to v4.7.2 (first session of 16 datasets; second session of 8), under a plan written after a read-only data inventory (code release 4.8.0) and frozen before any v4.8 unit was computed (`docs/DESCRIPTIVE_PLAN_V48.md`, code release 4.8.1). It tests no hypothesis and adds no confirmatory evidence: every dataset in it was used before, so results on it were known when the plan was written. Its run first reproduces locked v4.6 and v4.7.2 rows (within 1e-9) and stops otherwise.
+
 **Limits.** Offline analysis of public data from healthy adults; effects of 0 to 2 pp; few datasets per test (v4.7: K = 3, two of them from one lab); Ma2022 could not be downloaded for v4.6 and was excluded by the build rule. Published datasets can contain errors (v4.4 incomplete download, v4.7 scale and copied recordings); both were found after locked results. No trial is rejected by any plan: in v4.7.2 five trials above 5,000 microvolts stay in, and three of them (Ma2022) push many of TSMNet's eigenvalues to its floor when they are in the training folds. Effects found during development shrank on unseen data. Details and sensitivity analyses are in each report.
 
 ## What "pre-specified" means here, and what the history can show
@@ -54,7 +56,7 @@ Terms: ZS = zero-shot, no labels from the user; FT / FT_New = fine-tuning with 2
 
 ## Where each release is
 
-The `main` branch holds the code of release 4.7.2 with the v4.7.1 and v4.7.2 results; earlier code is under the tags.
+The `main` branch holds the latest code release (4.8.2: the v4.8 descriptive plan, frozen with 4.8.1, and its code) with the v4.7.1 and v4.7.2 results; earlier code is under the tags.
 
 | Tag or commit | Code release | Contents |
 |---|---|---|
@@ -85,6 +87,19 @@ requirements_*_lock.txt   pinned analysis and data environments
 ## Running the code
 
 The run manual written for the author's Windows computer is `docs/RUNNING.md` (the README of releases 4.4 to 4.7.1, kept as it was). Paths such as `C:\Projeler` and `D:\ProjectEEG_data` are those of that computer; provenance files and logs also contain local paths. Data are downloaded by the build from the public sources (MOABB at a pinned commit, OpenNeuro, figshare) and are not part of this repository.
+
+v4.8 (releases 4.8.1 and 4.8.2) downloads nothing: it reads the files the earlier releases built (plan section 9). In the analysis environment, from the release folder:
+
+```
+python tests/test_py311_syntax.py
+python tests/test_frozen.py
+python tests/test_v48_run.py
+python code/main.py --v48-import <v4.4 folder> --v48-import <v4.5 folder> --v48-import <v4.6 folder> --v48-import <v4.7 folder>
+python code/main.py --v48 --smoke
+python code/main.py --v48
+```
+
+The import copies the files listed by the 4.8.0 inventory (`results_v48/tables/V48I_files.csv`) and the locked tables into `data/`, each checked against its SHA-256; nothing is written into the earlier folders. The plan and the code are committed and pushed before `--v48`, which checks this with read-only git queries (it stops if the plan or anything under `code/` or `docs/` is not committed, or if the commit is not on a remote branch). Outputs go to `results_v48/` (report `results_v48/reports/V48_REPORT.md`), caches to `data/cache_v48/`.
 
 ## Data
 

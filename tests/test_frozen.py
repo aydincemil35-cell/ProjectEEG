@@ -104,9 +104,30 @@ def test_frozen_v472():
             assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
 
 
+def test_frozen_v48():
+    """Release 4.8.1 (checked again by 4.8.2): the v4.8 frozen check (the 34 v4.7.2 rows plus the v4.8 plan, CONFIG V48
+    and the six modules of earlier releases that v4.8 calls) passes with the values frozen on 2026-12-12; no frozen or
+    earlier module imports a v4.8 module."""
+    import v48_settings as v8
+    ok, rows = v8.frozen_check()
+    for name, expected, actual in rows[-8:]:
+        print(f" {name:<42} expected {expected}  actual {actual}  {'ok' if expected == actual else 'DIFFERENT'}")
+    assert ok, [r for r in rows if r[1] != r[2]]
+    assert (v8.FROZEN_PLAN_HASH, v8.FROZEN_V48_SETTINGS_HASH, len(rows)) == ("3a6e6665bafa", "2ee95f23738d", 42)
+    assert v8.settings_hash() == "e22f0b2a3306"
+    new = ("v48_settings", "build48", "preflight48", "unit48", "run48", "analysis48", "report48")
+    mine = tuple(f"{m}.py" for m in new) + ("inventory48.py", "main.py")
+    for f in sorted(os.listdir(os.path.join(ROOT, "code"))):
+        if f.endswith(".py") and f not in mine:
+            src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+            for mod in new:
+                assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+
+
 if __name__ == "__main__":
     test_frozen()
     test_frozen_v45()
     test_frozen_v47()
     test_frozen_v472()
+    test_frozen_v48()
     print("test_frozen: passed")

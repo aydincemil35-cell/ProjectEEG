@@ -1,0 +1,6 @@
+folder,manifest,stored_hash,recomputed_hash,ok
+C:\Projeler\ProjectEEG_v4.4,data/v44_manifest.json,62ba1f926e96,62ba1f926e96,True
+C:\Projeler\ProjectEEG_v4.5,data/v45_manifest.json,e996a207cb41,e996a207cb41,True
+C:\Projeler\ProjectEEG_v4.6,data/v44_manifest.json,62ba1f926e96,62ba1f926e96,True
+C:\Projeler\ProjectEEG_v4.6,data/v46_manifest.json,08d06e7e53cd,08d06e7e53cd,True
+C:\Projeler\ProjectEEG_v4.7,data/v472_manifest.json,4b01f2cfa16e,4b01f2cfa16e,True
