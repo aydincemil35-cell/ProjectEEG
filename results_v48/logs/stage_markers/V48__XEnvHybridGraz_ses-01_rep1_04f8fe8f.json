@@ -1,0 +1,27 @@
+{
+  "key": "0b6d276864422948",
+  "files": {
+    "arms": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__arms.csv",
+    "subjects": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__subjects.csv",
+    "training": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__training.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__timing.csv"
+  },
+  "file_names": {
+    "arms": "V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__arms.csv",
+    "subjects": "V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__subjects.csv",
+    "training": "V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__training.csv",
+    "timing": "V48__XEnvHybridGraz_ses-01_rep1_04f8fe8f__timing.csv"
+  },
+  "seconds": 955.6461296000052,
+  "finished": "2026-12-13T22:16:42",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261213T161258-22668",
+  "model_cache": {
+    "trained": 15,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 775.667087400012
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}

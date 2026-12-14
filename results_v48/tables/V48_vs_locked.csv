@@ -1,0 +1,9 @@
+Comparison,Locked_pp,Locked_N,V48_pp,V48_N,Note,Config_Hash
+"v4.6 locked rows, D1b (six datasets, 3 replicates)",1.0645323655950172,89.0,1.064532365595017,89,same rows by plan 5; equal by construction,6327a92b59e8
+"v4.6 locked rows, D2b (six datasets, 3 replicates)",1.8759863418223477,89.0,1.875986341822348,89,same rows by plan 5; equal by construction,6327a92b59e8
+"v4.7.2 locked rows, D1 (all sessions, 10 replicates)",0.003395823632091177,87.0,0.11090336026965503,87,"v4.8: first session, 3 replicates (different averaging)",6327a92b59e8
+"v4.7.2 locked rows, D2 (all sessions, 10 replicates)",1.0775202784157543,87.0,1.0703571944522512,87,"v4.8: first session, 3 replicates (different averaging)",6327a92b59e8
+"development estimate of v4.6 (v4.5 Part B, session 2, N 123), D1b dataset-weighted",1.33,123.0,1.064532365595017,89,"development estimate, not a test result; v4.8: the six v4.6 datasets",6327a92b59e8
+"development estimate of v4.6 (v4.5 Part B, session 2, N 123), D2b dataset-weighted",2.89,123.0,1.875986341822348,89,"development estimate, not a test result; v4.8: the six v4.6 datasets",6327a92b59e8
+"development estimate of v4.7 (v4.6 session 1), D1 dataset-weighted",0.74,,0.11090336026965503,87,"development estimate, not a test result; v4.8: the v4.7 datasets, first session",6327a92b59e8
+"development estimate of v4.7 (v4.6 session 1), D2 dataset-weighted",1.04,,1.0703571944522512,87,"development estimate, not a test result; v4.8: the v4.7 datasets, first session",6327a92b59e8

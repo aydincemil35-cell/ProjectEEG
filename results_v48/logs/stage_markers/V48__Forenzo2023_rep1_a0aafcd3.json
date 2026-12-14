@@ -1,0 +1,29 @@
+{
+  "key": "67d0a394c7872183",
+  "files": {
+    "arms": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Forenzo2023_rep1_a0aafcd3__arms.csv",
+    "subjects": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Forenzo2023_rep1_a0aafcd3__subjects.csv",
+    "health": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Forenzo2023_rep1_a0aafcd3__health.csv",
+    "training": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Forenzo2023_rep1_a0aafcd3__training.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Forenzo2023_rep1_a0aafcd3__timing.csv"
+  },
+  "file_names": {
+    "arms": "V48__Forenzo2023_rep1_a0aafcd3__arms.csv",
+    "subjects": "V48__Forenzo2023_rep1_a0aafcd3__subjects.csv",
+    "health": "V48__Forenzo2023_rep1_a0aafcd3__health.csv",
+    "training": "V48__Forenzo2023_rep1_a0aafcd3__training.csv",
+    "timing": "V48__Forenzo2023_rep1_a0aafcd3__timing.csv"
+  },
+  "seconds": 451.62218310000026,
+  "finished": "2026-12-13T20:51:59",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261213T161258-22668",
+  "model_cache": {
+    "trained": 15,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 361.0954583999992
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}

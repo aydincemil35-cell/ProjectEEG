@@ -1,0 +1,17 @@
+Dataset,Session,Replicate,Fold,Subject,Clamp_Share,G2_Flag
+Brandl2020,1,3,1,10,0.0,False
+Brandl2020,1,3,1,16,0.0,False
+Brandl2020,1,3,1,2,0.0,False
+Brandl2020,1,3,1,4,0.0,False
+Brandl2020,1,3,2,12,0.0,False
+Brandl2020,1,3,2,6,0.0,False
+Brandl2020,1,3,2,9,0.0,False
+Brandl2020,1,3,3,14,0.0,False
+Brandl2020,1,3,3,3,0.0,False
+Brandl2020,1,3,3,7,0.0,False
+Brandl2020,1,3,4,13,0.0,False
+Brandl2020,1,3,4,15,0.0,False
+Brandl2020,1,3,4,5,0.0,False
+Brandl2020,1,3,5,1,0.0,False
+Brandl2020,1,3,5,11,0.0,False
+Brandl2020,1,3,5,8,0.0,False

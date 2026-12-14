@@ -1,0 +1,29 @@
+{
+  "key": "a504919a6db92a01",
+  "files": {
+    "arms": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Farabbi2020_rep1_00424509__arms.csv",
+    "subjects": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Farabbi2020_rep1_00424509__subjects.csv",
+    "health": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Farabbi2020_rep1_00424509__health.csv",
+    "training": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Farabbi2020_rep1_00424509__training.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Farabbi2020_rep1_00424509__timing.csv"
+  },
+  "file_names": {
+    "arms": "V48__Farabbi2020_rep1_00424509__arms.csv",
+    "subjects": "V48__Farabbi2020_rep1_00424509__subjects.csv",
+    "health": "V48__Farabbi2020_rep1_00424509__health.csv",
+    "training": "V48__Farabbi2020_rep1_00424509__training.csv",
+    "timing": "V48__Farabbi2020_rep1_00424509__timing.csv"
+  },
+  "seconds": 422.40221679999377,
+  "finished": "2026-12-13T17:49:00",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261213T161258-22668",
+  "model_cache": {
+    "trained": 15,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 259.38081600004807
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}

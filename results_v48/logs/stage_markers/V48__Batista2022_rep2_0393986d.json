@@ -1,0 +1,29 @@
+{
+  "key": "5e5c3f644b7b0478",
+  "files": {
+    "arms": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Batista2022_rep2_0393986d__arms.csv",
+    "subjects": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Batista2022_rep2_0393986d__subjects.csv",
+    "health": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Batista2022_rep2_0393986d__health.csv",
+    "training": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Batista2022_rep2_0393986d__training.csv",
+    "timing": "C:\\Projeler\\ProjectEEG_v4.8\\results_v48\\tables\\subject_level\\V48__Batista2022_rep2_0393986d__timing.csv"
+  },
+  "file_names": {
+    "arms": "V48__Batista2022_rep2_0393986d__arms.csv",
+    "subjects": "V48__Batista2022_rep2_0393986d__subjects.csv",
+    "health": "V48__Batista2022_rep2_0393986d__health.csv",
+    "training": "V48__Batista2022_rep2_0393986d__training.csv",
+    "timing": "V48__Batista2022_rep2_0393986d__timing.csv"
+  },
+  "seconds": 658.7248947999906,
+  "finished": "2026-12-14T03:24:25",
+  "config_hash": "6327a92b59e8",
+  "run_id": "20261213T161258-22668",
+  "model_cache": {
+    "trained": 15,
+    "hits": 0,
+    "seconds_saved": 0.0,
+    "seconds_trained": 556.487503899989
+  },
+  "process": "main",
+  "computed_because": "no marker (not computed before)"
+}
