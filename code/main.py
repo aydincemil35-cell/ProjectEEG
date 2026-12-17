@@ -36,6 +36,21 @@ v4.8 (release 4.8.1, docs/DESCRIPTIVE_PLAN_V48.md; outputs in results_v48/, cach
                                               (--v48-skip-git-check: recorded as not verified); --report-only rebuilds
                                               the report from the saved tables
 
+BCI Meeting 2027 leakage and unit-error study (releases 4.9.0-4.9.2, docs/LEAKAGE_PLAN_BCI27.md; outputs in results_bci2027/,
+caches in data/cache_bci2027/):
+    python code/main.py --bci27-import FOLDER [--bci27-import FOLDER ...]
+                                              copy the five session-1 checkpoints (from the v4.8 folder), the v4.7 manifest
+                                              and the XEnvHybridGraz 4.7.1 files (from the v4.7 folder) into data/, each
+                                              checked against its SHA-256; the folders are only read
+    python code/main.py --bci27 --smoke       every code path on the imported data (8 subjects per dataset, one epoch;
+                                              results_smoke/bci27/; numbers are not results)
+    python code/main.py --bci27               the study: frozen check, inputs, git gate, lock, units (real errors, axis U,
+                                              axis L seed 1, axis L seeds 2-3, C2), completeness gate (stops with no summary
+                                              when incomplete), summaries, report;
+                                              resumes after a stop (same command); --bci27-skip-c2 ends without C2;
+                                              --bci27-skip-git-check (recorded as not verified); --report-only rebuilds
+                                              the report with the git state and the C2 setting recorded by the run
+
     python code/main.py --v45-build      (data environment) build session 2 of Lee2019_MI, BNCI2014_001 and Stieger2021 into
                                          data/session2/ with the fail-closed rules S1-S5 of docs/DEV_PLAN_V45.md; resumable;
                                          hours, mostly downloads; writes data/v45_manifest.json
@@ -190,6 +205,12 @@ def parse_args(argv=None):
                    help="v4.8: copy the inventory's files and the locked tables from an earlier project folder (repeatable; "
                         "read only)")
     p.add_argument("--v48", action="store_true", help="v4.8: the descriptive analysis (docs/DESCRIPTIVE_PLAN_V48.md)")
+    p.add_argument("--bci27-import", action="append", default=[], metavar="FOLDER",
+                   help="BCI 2027 study: copy its inputs from these project folders (SHA-256 checked; read only)")
+    p.add_argument("--bci27", action="store_true", help="BCI 2027 leakage and unit-error study (docs/LEAKAGE_PLAN_BCI27.md)")
+    p.add_argument("--bci27-skip-c2", action="store_true", help="BCI 2027 study: end without condition C2 (recorded)")
+    p.add_argument("--bci27-skip-git-check", action="store_true", help="BCI 2027 study: run although the plan is not seen "
+                   "as committed and pushed (recorded as not verified)")
     p.add_argument("--v48-skip-git-check", action="store_true", help="v4.8: run although the plan is not seen as committed "
                    "and pushed (recorded in the report as not verified)")
     return p.parse_args(argv)
@@ -246,6 +267,10 @@ def setup_runtime(args):
         # release 4.8.0: the inventory writes only into its own results folder
         from v48_settings import V48I
         default_results = V48I["folders"]["results_smoke" if args.smoke else "results"]
+    elif getattr(args, "bci27", False) or getattr(args, "bci27_import", None):
+        # release 4.9.0: the BCI 2027 study has its own results folder and caches (plan section 2)
+        from bci27_settings import BCI27
+        default_results = BCI27["folders"]["results_smoke" if args.smoke else "results"]
     elif getattr(args, "v48", False) or getattr(args, "v48_import", None):
         # release 4.8.1: the v4.8 analysis has its own results folder and new, empty caches (plan section 2)
         from v48_settings import V48
@@ -260,6 +285,9 @@ def setup_runtime(args):
     if (getattr(args, "v48", False) or getattr(args, "v48_import", None)) and not v472 and not args.cache_dir:
         from v48_settings import V48
         cache_root = os.path.join(os.path.dirname(cache_root), V48["folders"]["cache"])
+    if (getattr(args, "bci27", False) or getattr(args, "bci27_import", None)) and not args.cache_dir:
+        from bci27_settings import BCI27
+        cache_root = os.path.join(os.path.dirname(cache_root), BCI27["folders"]["cache"])
     if args.smoke and not args.cache_dir:
         cache_root = os.path.join(cache_root, "smoke")
     config.set_paths(results_root=results_root, data_root=data_root, cache_root=cache_root)
@@ -486,6 +514,10 @@ def main(argv=None):
     t_start = time.perf_counter()
     if args.development or args.check_heldout or (args.check_data and args.v42):
         return run_development(args, t_start)
+    if args.bci27_import:
+        return run_bci27_import(args)
+    if args.bci27:
+        return run_bci27(args, t_start)
     if args.v48_inventory:
         return run_v48_inventory(args, t_start)
     if args.v48_import:
@@ -552,7 +584,10 @@ def _print_banner(ctx, prov, mode):
     workers = int(RUNTIME["workers"])
     print("=" * 100)
     print(f" ProjectEEG code release {config.CODE_RELEASE} (frozen core {VERSION}) | {mode}")
-    if "v4.8" in mode:
+    if "BCI 2027" in mode:
+        import bci27_settings
+        plan_h = bci27_settings.plan_hash()
+    elif "v4.8" in mode:
         import v48_settings
         plan_h = v48_settings.plan_hash()
     elif "v4.7" in mode:
@@ -2222,6 +2257,208 @@ def run_development(args, t_start):
             print(f"   - {k}: {v}")
     print("=" * 100)
     return 1 if ctx.failures else 0
+
+
+def run_bci27_import(args):
+    """BCI 2027 study, plan section 10: its inputs, each checked against its SHA-256; the source folders are only read."""
+    import run_bci27
+    print(f" BCI 2027 import from: {'; '.join(args.bci27_import)}  ->  {PATHS['data']}")
+    code, rows = run_bci27.import_inputs(args.bci27_import)
+    for r in rows:
+        print(f"   {'ok ' if r.get('Ok') else 'NO '} {str(r.get('Item')):<62} {r.get('Status')}")
+    print("\n " + ("IMPORT COMPLETE. Next: python code/main.py --bci27 --smoke" if code == 0 else
+                   "IMPORT NOT COMPLETE (see the NO lines). Nothing was changed in the source folders."))
+    return code
+
+
+def run_bci27(args, t_start):
+    """BCI 2027 leakage and unit-error study (docs/LEAKAGE_PLAN_BCI27.md), analysis environment."""
+    import pandas as pd
+    import stages
+    import run_bci27 as rb
+    import analysis_bci27 as an
+    import bci27_settings as bs
+    import tempfile
+    config.set_global_seed(CONFIG["SEED"], include_torch=True)
+    ctx = stages.RunContext(fresh=False)
+    # release 4.9.3 (M1): a results folder that already has a lock holds a started or finished study. Until every gate
+    # (frozen, inputs, git, lock) has passed, nothing of it is written: the provenance of this call is held in a
+    # temporary folder, and a stop writes reports/BCI27_STOP_REPORT.md only (no report, record, timing, table or zip).
+    locked = os.path.exists(rb.lock_path())
+    held = {"dir": None, "released": not locked}
+    if locked:
+        held["dir"] = tempfile.mkdtemp(prefix="bci27_provenance_")
+        logs_dir = PATHS["logs"]
+        PATHS["logs"] = held["dir"]
+        try:
+            prov = write_provenance(ctx)
+        finally:
+            PATHS["logs"] = logs_dir
+    else:
+        prov = write_provenance(ctx)
+
+    def release_provenance():
+        """M1: the held provenance goes into logs/ once every gate has passed (prov['paths'] is PATHS again). On a
+        locked folder --report-only keeps the run's provenance and writes logs/provenance_report_only.json instead."""
+        if held["released"]:
+            return
+        held["released"] = True
+        try:
+            if args.report_only:
+                with open(os.path.join(PATHS["logs"], "provenance_report_only.json"), "w", encoding="utf-8") as fh:
+                    json.dump(prov, fh, indent=2, default=str)
+            else:
+                with open(os.path.join(PATHS["logs"], "provenance.json"), "w", encoding="utf-8") as fh:
+                    json.dump(prov, fh, indent=2, default=str)
+                for n_ in ("config_used.json", "requirements_used.txt"):
+                    shutil.copyfile(os.path.join(held["dir"], n_), os.path.join(PATHS["logs"], n_))
+        finally:
+            shutil.rmtree(held["dir"], ignore_errors=True)
+            held["dir"] = None
+
+    mode = ("BCI 2027 study, smoke test (8 subjects per dataset, 1 epoch; numbers are NOT results)" if args.smoke else
+            ("BCI 2027 study, report only" if args.report_only else "BCI 2027 leakage and unit-error study"))
+    _print_banner(ctx, prov, mode)
+    print(f" plan {bs.plan_hash()} | CONFIG BCI27 {bs.settings_hash()}")
+    timer = StageTimer()
+    frozen_ok, frozen_rows = rb.frozen_check()
+    n_eq = sum(1 for _, a, b in frozen_rows if a == b)
+    print(f" frozen check: {n_eq} of {len(frozen_rows)} rows as frozen")
+    for n, a, b in frozen_rows:
+        if a != b:
+            print(f"   DIFFERS: {n}: {b} (frozen: {a})")
+    info = {"mode": mode, "smoke": bool(args.smoke), "frozen_rows": frozen_rows, "code_release": config.CODE_RELEASE}
+
+    def finish(code, res=None):
+        info["failures"] = dict(ctx.failures)
+        zip_path = None
+        if not held["released"]:
+            # M1: a stop before every gate passed, in a folder that already had a lock
+            shutil.rmtree(held["dir"], ignore_errors=True)
+            held["dir"] = None
+            rep = an.write_stop_report(info)
+        else:
+            rep = an.write_report(info, res, timer.rows)
+            if not args.no_zip and not args.report_only:
+                try:
+                    zip_path = zip_results(f"ProjectEEG_v{config.CODE_RELEASE}_bci27_{'smoke_' if args.smoke else ''}results.zip")
+                except Exception as e:
+                    print(f" [warn] could not write the results zip: {e}")
+        print("\n" + "=" * 100)
+        print(f" Finished in {(time.perf_counter() - t_start) / 60.0:.1f} min (exit code {code}). Report: {rep}")
+        if zip_path:
+            print(f" Send back this file: {zip_path}")
+        if ctx.failures:
+            print(f" {len(ctx.failures)} part(s) failed; see logs/run.log:")
+            for k, v_ in ctx.failures.items():
+                print(f"   - {k}: {v_}")
+        print("=" * 100)
+        return code
+
+    def stop(msg):
+        info["stop"] = msg
+        print(f"\n STOP: {msg}")
+
+    if not frozen_ok and not args.smoke:      # the smoke settings change CONFIG, so its frozen rows differ (as v4.8)
+        stop("code, settings or plan differ from the frozen versions (see above). Restore them from the release zip.")
+        return finish(2)
+    ok_in, in_rows, rec = rb.check_inputs()
+    for r in in_rows:
+        print(f"   {'ok ' if r.get('Ok') else 'NO '} {str(r.get('Item')):<40} {r.get('Status')}")
+    info["inputs"] = ("every file as imported (SHA-256)" if ok_in else
+                      "; ".join(f"{r['Item']}: {r['Status']}" for r in in_rows if not r.get("Ok")))
+    if not ok_in:
+        stop("the inputs are not complete or differ from the import (see above). Run --bci27-import first.")
+        return finish(2)
+    # git gate (plan 10)
+    git_pending = None
+    if args.smoke:
+        info["git_text"] = "not checked (smoke test)"
+    elif args.report_only:
+        # release 4.9.2: the state the run recorded (HEAD, or NOT verified with the reason), not a fixed text; release
+        # 4.9.3 (M2): with the later runs of the folder, and beside it the state at this --report-only (read-only git
+        # queries; logs/bci27_git.json is not written)
+        info["git_text"] = rb.git_text(rb.load_git_record()) + " (as recorded by the run, logs/bci27_git.json)"
+        info["git_now_text"] = rb.live_git_text() + " (read-only check at this --report-only; not recorded)"
+        print(f" git now: {info['git_now_text']}")
+    else:
+        gs = rb.git_state()
+        print(f" plan commit: HEAD {gs.get('head') or '-'}; " + ("committed and pushed" if gs["ok"] else gs["reason"]))
+        if not gs["ok"] and not os.path.exists(rb.lock_path()):
+            if not args.bci27_skip_git_check:
+                stop("plan section 10 - the plan and the code are committed and pushed before the study starts ("
+                     f"{gs['reason']}). Commit and push them, then run again; or --bci27-skip-git-check (recorded).")
+                return finish(2)
+            gs = dict(gs, skipped=True)
+            print(" WARNING: --bci27-skip-git-check: the public commit of the plan is NOT verified (recorded).")
+        # release 4.9.3 (M1): recorded in logs/bci27_git.json only after the lock check has passed
+        git_pending = gs
+        info["git_text"] = "this call: " + rb.git_text(gs) + " (not recorded yet)"
+    subs = rb.pool_subjects()
+    targets = rb.real_targets()
+    full_list = rb.units(subs, with_c2=True, targets=targets)
+    # C2 (plan 5): a unit run takes it from its command line; --report-only from the record of the last unit run of
+    # this results folder (release 4.9.2), the command line only when there is no record
+    skip_c2 = bool(args.bci27_skip_c2)
+    c2_src = ""
+    if args.report_only:
+        run_rec = rb.load_run_record()
+        if run_rec is not None:
+            if skip_c2 != run_rec["skip_c2"]:
+                print(f" NOTE: --bci27-skip-c2 {'given' if skip_c2 else 'not given'}, but the last run "
+                      f"{'did not compute' if run_rec['skip_c2'] else 'computed'} C2: the run record decides "
+                      "(logs/bci27_run.json).")
+            skip_c2 = run_rec["skip_c2"]
+            c2_src = " (as recorded by the last run, logs/bci27_run.json)"
+        else:
+            c2_src = " (no run record; from the command line)"
+    unit_list = rb.units(subs, with_c2=not skip_c2, targets=targets)
+    info["c2_text"] = ("not run (--bci27-skip-c2)" if skip_c2 else "run (last block)") + c2_src
+    print(f" units: {len(unit_list)} ({sum(1 for u in unit_list if u.unit.startswith(('RL_', 'RU_')))}"
+          f" real errors, {sum(1 for u in unit_list if u.unit.startswith('U_'))} axis U, "
+          f"{sum(1 for u in unit_list if u.unit.startswith('L_'))} axis L, {sum(1 for u in unit_list if u.unit.startswith('C2_'))} C2)"
+          + ("" if args.report_only else "; 1 worker (the units train networks; --workers is not used)"))
+    lock_ok, _, notes = rb.check_or_write_lock(rec, ctx, full_list, write=not args.report_only)
+    for n_ in notes:
+        print(f" [lock] {n_}")
+    info["lock_text"] = "as written by the first run of this folder" if lock_ok else "; ".join(notes)
+    if not lock_ok and not args.smoke:
+        stop("results_bci2027/logs/bci27_lock.json was written for other inputs, plan or code (see the [lock] lines). "
+             "Use a new results folder instead of overwriting locked results.")
+        return finish(2)
+    # every gate passed (release 4.9.3, M1): only now the provenance of this call and its git state are written
+    release_provenance()
+    if git_pending is not None:
+        g = rb.record_git(git_pending)
+        info["git_text"] = rb.git_text(g)
+    if args.report_only:
+        tables = {k: stages.load_table(n) for k, n in rb.TABLES.items()}
+    else:
+        rb.write_run_record(skip_c2)        # release 4.9.2: read back by --report-only
+        tables = timer.run("U", f"{len(unit_list)} units", lambda c: rb.collect(c, unit_list), ctx)
+        if tables is None:
+            return finish(2)
+    ok_c, comp = rb.completeness(tables, ctx.failures, unit_list, subs, smoke_run=bool(args.smoke), targets=targets)
+    info["completeness"] = comp
+    stages.save_table(comp, "BCI27_completeness", ctx)
+    print(f" completeness gate: {'passed' if ok_c else 'NOT passed (see tables/BCI27_completeness.csv)'} "
+          f"({int(comp['Ok'].sum())} of {len(comp)} checks)")
+    if not ok_c:
+        for _, r in comp[~comp["Ok"]].iterrows():
+            print(f"   NO  {r['Check']}: expected {r['Expected']}, found {r['Found']}")
+        if not args.smoke:      # plan 10: fail closed, no summary and no fallback decision on incomplete results
+            stop("incomplete (plan section 10); no summary and no fallback decision are computed. Run the same command "
+                 "again to compute missing units; if it stays incomplete, send results_bci2027/logs/run.log.")
+            info["removed_stale"] = an.remove_stale_tables()     # release 4.9.2: no stale summary beside this report
+            if info["removed_stale"]:
+                print(f" deleted the summary tables of an earlier complete state: {', '.join(info['removed_stale'])}")
+            return finish(2)
+    res = an.run_analysis(tables)
+    for k, name in an.TABLE_NAMES.items():
+        if isinstance(res.get(k), pd.DataFrame):
+            stages.save_table(res[k], name, ctx)
+    print(f" fallback rule: {res['decision']}")
+    return finish(0 if ok_c else 1, res)
 
 
 def _marker_matches(ctx, u):

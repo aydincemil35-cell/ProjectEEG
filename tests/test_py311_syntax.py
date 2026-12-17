@@ -4,8 +4,9 @@ Python 3.12+ accepts (code/build47.py, release 4.7.0).
 
     python tests/test_py311_syntax.py
 
-1. compile(): every .py file under code/ and tests/ compiles with the running Python, with no warning (an invalid escape
-   such as \\P in a docstring warns). Run in `eeg_data` (3.11), this is the decisive check.
+1. compile(): every .py file under code/, tests/, tools/ and docs/ (tools/ and docs/ since release 4.9.3) compiles
+   with the running Python, with no warning (an invalid escape such as \\P in a docstring warns). Run in `eeg_data`
+   (3.11), this is the decisive check.
 2. Under Python 3.12+ (Anaconda base) the same files are scanned for the f-string forms of PEP 701 that Python 3.11
    rejects: a string inside a replacement field that contains the quote of an enclosing f-string, a backslash or a
    comment inside a replacement field, and a line break inside a replacement field of a single-quoted f-string.
@@ -17,7 +18,7 @@ import warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DIRS = ("code", "tests")
+DIRS = ("code", "tests", "tools", "docs")      # tools/ and docs/ since release 4.9.3 (D2)
 
 
 def py_files():
@@ -95,6 +96,8 @@ def test_compile():
         except (SyntaxWarning, DeprecationWarning) as e:
             bad.append(f"{os.path.relpath(p, ROOT)}: {type(e).__name__}: {e}")
     assert not bad, "\n".join(bad)
+    per_dir = {d: sum(1 for p in py_files() if os.path.relpath(p, ROOT).split(os.sep)[0] == d) for d in DIRS}
+    assert all(per_dir.values()), f"a folder of DIRS has no .py file (the scan would miss it): {per_dir}"
     print(f" 1. {len(py_files())} files compile with Python {sys.version.split()[0]}, no warning")
 
 

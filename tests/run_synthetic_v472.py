@@ -179,8 +179,8 @@ def main():
         rep2 = open(os.path.join(res2, "reports", "V472_REPORT.md"), encoding="utf-8").read()
         assert "NOT VERIFIED (--v472-skip-git-check)" in rep2
         checks["skip_git_check_recorded"] = True
-        # the zip carries the code release (4.8.0-4.8.2 accepted: the v4.7.2 analysis is unchanged in releases 4.8.x)
-        assert any(f.startswith(("ProjectEEG_v4.7.2", "ProjectEEG_v4.8.0", "ProjectEEG_v4.8.1", "ProjectEEG_v4.8.2")) and f.endswith("_results.zip")
+        # the zip carries the code release (4.8.0-4.9.3 accepted: the v4.7.2 analysis is unchanged in releases 4.8.x and 4.9.x)
+        assert any(f.startswith(("ProjectEEG_v4.7.2", "ProjectEEG_v4.8.0", "ProjectEEG_v4.8.1", "ProjectEEG_v4.8.2", "ProjectEEG_v4.9.0", "ProjectEEG_v4.9.1", "ProjectEEG_v4.9.2", "ProjectEEG_v4.9.3")) and f.endswith("_results.zip")
                    for f in os.listdir(tmp)), os.listdir(tmp)
         print(" checks:", checks)
     print(f" outputs in {res_dir}")

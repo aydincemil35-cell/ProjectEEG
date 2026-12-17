@@ -45,6 +45,8 @@ def test_settings():
     # 4.8.0: modules of later releases (v4.8) may use v4.7.2 code; every module of release 4.7.2 is still checked
     later = ("inventory48.py", "v48_settings.py", "build48.py", "preflight48.py", "unit48.py", "run48.py", "analysis48.py",
              "report48.py")
+    # 4.9.0: the modules of the leakage study (BCI Meeting 2027) use v4.7.2 code (build472.r1_factor/rescale)
+    later += ("bci27_settings.py", "bci27.py", "run_bci27.py", "analysis_bci27.py")
     old = [f for f in os.listdir(os.path.join(ROOT, "code")) if f.endswith(".py") and not f.endswith("472.py")
            and f not in ("main.py", "v472_settings.py") + later]
     for f in old:

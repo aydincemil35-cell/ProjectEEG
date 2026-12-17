@@ -116,12 +116,35 @@ def test_frozen_v48():
     assert (v8.FROZEN_PLAN_HASH, v8.FROZEN_V48_SETTINGS_HASH, len(rows)) == ("3a6e6665bafa", "2ee95f23738d", 42)
     assert v8.settings_hash() == "e22f0b2a3306"
     new = ("v48_settings", "build48", "preflight48", "unit48", "run48", "analysis48", "report48")
-    mine = tuple(f"{m}.py" for m in new) + ("inventory48.py", "main.py")
+    # later releases (4.9.0) may import v4.8 modules; the rule is about the modules before v4.8
+    later = ("bci27_settings.py", "bci27.py", "run_bci27.py", "analysis_bci27.py")
+    mine = tuple(f"{m}.py" for m in new) + ("inventory48.py", "main.py") + later
     for f in sorted(os.listdir(os.path.join(ROOT, "code"))):
         if f.endswith(".py") and f not in mine:
             src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
             for mod in new:
                 assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+
+
+def test_frozen_bci27():
+    """Release 4.9.0: the frozen check of the leakage and unit-error study (the 42 v4.8 rows plus its plan, CONFIG BCI27
+    and build48.py as released in 4.8.2) passes with the values frozen on 2026-12-14; no earlier module imports a 4.9.0
+    module."""
+    import bci27_settings as bs
+    ok, rows = bs.frozen_check()
+    for name, expected, actual in rows[-3:]:
+        print(f" {name:<42} expected {expected}  actual {actual}  {'ok' if expected == actual else 'DIFFERENT'}")
+    assert ok, [r for r in rows if r[1] != r[2]]
+    assert (bs.FROZEN_PLAN_HASH, bs.FROZEN_BCI27_SETTINGS_HASH, len(rows)) == (FROZEN_BCI27[0], FROZEN_BCI27[1], 45)
+    new = ("bci27_settings", "bci27", "run_bci27", "analysis_bci27")
+    for f in sorted(os.listdir(os.path.join(ROOT, "code"))):
+        if f.endswith(".py") and f[:-3] not in new and f != "main.py":
+            src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
+            for mod in new:
+                assert f"import {mod}" not in src and f"from {mod}" not in src, (f, mod)
+
+
+FROZEN_BCI27 = ("c77712e92720", "8b6e1aadb433")
 
 
 if __name__ == "__main__":
@@ -130,4 +153,5 @@ if __name__ == "__main__":
     test_frozen_v47()
     test_frozen_v472()
     test_frozen_v48()
+    test_frozen_bci27()
     print("test_frozen: passed")

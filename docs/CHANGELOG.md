@@ -1,5 +1,209 @@
 # Changelog
 
+## v4.9.3 (2026-12-16: fixes from the review of 4.9.2, before its run)
+
+An external review of release 4.9.2 (2026-12-16; each item checked by running the code on the synthetic project of the
+tests) found three medium (M1-M3) and four lower items (D1-D4). Nothing in `bci27.py`, the plan (c77712e92720), CONFIG
+BCI27 (8b6e1aadb433) or the 45 frozen rows changes, so every unit key and every lock field is the same as in 4.9.0-4.9.2.
+No unit of the study had been computed (4.9.2 was not run).
+
+- **M1, a stop in a locked results folder (`main.py run_bci27`, `analysis_bci27.write_stop_report`):** once
+  `results_bci2027/logs/bci27_lock.json` exists, a stop before every gate has passed (frozen files, inputs, lock) changes
+  no file of the folder: the provenance of the call is held in a temporary folder until the lock check has passed, the
+  git state is recorded in `logs/bci27_git.json` only after it, and the stop writes `reports/BCI27_STOP_REPORT.md` only
+  (no `BCI27_REPORT.md`, provenance, config, requirements, run or git record, timings, tables or results zip). Before, a
+  stop rewrote `BCI27_REPORT.md` as a stop report and `logs/provenance.json`, `config_used.json` and
+  `requirements_used.txt` with the stopped call. `--report-only` in a locked folder writes its provenance to
+  `logs/provenance_report_only.json` and keeps the run's `provenance.json`. The git gate does not stop in a locked folder
+  (plan 10; unchanged), and a new or unlocked folder behaves as before.
+- **M2, git line (`run_bci27.git_text`, `live_git_text`, `main.py`):** the line names the later runs of the folder that
+  were not committed and pushed (with the reason of the last one) or ran at another HEAD; when every later run was at the
+  same clean HEAD it says so. Before, a resumed run on uncommitted code was shown as "committed and pushed".
+  `--report-only` shows the recorded state ("as recorded by the run") and, on its own line ("git now"), the state at that
+  moment from read-only git queries; it does not write `logs/bci27_git.json`.
+- **D1, completeness gate (`run_bci27.completeness`):** three new checks: the exact number of rows per axis x set x
+  condition x EA setting x model (x seed on axis L) as the unit list plans it, so a row outside the plan (for example a C2
+  row in a run without C2, an unknown set or EA setting) fails; the total number of rows; every `BAcc_Copied` and
+  `BAcc_Rest` of axis L finite (a NaN was dropped silently from the C3 parts before).
+- **D2, Python 3.11 check (`tests/test_py311_syntax.py`):** also scans `tools/` and `docs/` (126 files, was 122), and
+  fails if a scanned folder has no .py file.
+- **D3, zero-shot tests (`tests/test_bci27.py`):** the label test runs with EA on and off for the four models; a new
+  isolation test puts two test subjects A and B in one fold and checks that B scaled by 1e6 with permuted labels leaves
+  A's probabilities bit-identical (EA on and off, four models) and that `predict()` is called with one subject at a time.
+  `predict()` normalises the trials it is given together (EA, the TS-LDA alignment and TSMNet's test-time statistics),
+  so two subjects in one call would mix; `evaluate()` never makes such a call. In the test file EEGNet and TSMNet are the
+  stand-in networks; the same check with the real networks was run when the release was built (bit-identical, no
+  multi-subject call).
+- **Scenarios not tested before (`tests/test_bci27.py`):** S1 `--report-only --bci27-skip-c2` after a run that computed
+  C2 (fails if the flag overrides the run record); S2 a C2 run interrupted after it started, then `--report-only` (fails if
+  it passes with a summary without C2, keeps a stale summary, or `--bci27 --bci27-skip-c2` does not restore the summary);
+  S3 a missing TSMNet clamp share in the real-errors collapse table (fails if it counts as "no collapse"). 4.9.2 already
+  handled all three; they are now tested.
+- **Unchanged:** every frozen file and frozen check (core code 082256fdf884, config 6327a92b59e8; 45 BCI27 rows), the plan
+  and CONFIG BCI27 hashes, `bci27.py` (byte-identical) and every other file under `code/` except `main.py` (only
+  `run_bci27`), `run_bci27.py`, `analysis_bci27.py` and `release.py`. `run_bci27.lock_content(...)["unit_keys"]`: the 672
+  keys (451 without C2) are identical to 4.9.2 (0 differ; hash of the key list 76499ac7778806bc), and so is every other
+  lock field. Changed files: `main.py`, `run_bci27.py`, `analysis_bci27.py`, `release.py`, `README.md`, this changelog,
+  `tests/README.txt`, `test_bci27.py`, `test_py311_syntax.py`, `test_release_442/443.py`, `test_v48_run.py`,
+  `run_synthetic_v472.py` (the last four only accept 4.9.3).
+- **Tests:** `test_bci27.py` has 110 checks; 18 of them fail on 4.9.2 (M1, M2, D1) and all pass on 4.9.3 (S1-S3 and D3
+  pass on both: they test behaviour that was right but untested). Each new check was also run against a copy of 4.9.3
+  with one defect put back (10 defects, for example the git record written before the lock check, the provenance
+  written before the gates, a results zip or a normal report on a stop, `--report-only` writing the git record,
+  `evaluate()` predicting all test subjects in one call, no composition check, no finite check, a temporary folder
+  left behind): each made at least one check fail. Run in the sandbox from a fresh unpack of the zip with Python 3.13.18
+  and the locked analysis versions (numpy 2.3.5, pandas 2.3.3, scipy 1.16.3, scikit-learn 1.7.2, torch 2.14.0+cpu,
+  mne 1.12.1; stand-in networks where the tests use them): every test file and synthetic run; `test_bci27.py` and
+  `run_synthetic_bci27.py` also with numpy 2.5.3, pandas 3.0.5, torch 2.15.0+cpu; `test_py311_syntax.py` with Python
+  3.11.18 and 3.13.18. Not on Windows.
+- **Not changed:** M3 concerns a copy of a live folder outside the release (the release zip holds no `__pycache__`, results
+  or data); D4 and B1-B4 needed no code change; the old `C:\Users` paths in `reference/` (v4.1-v4.4.0 records), in two
+  lines of this changelog and in `test_release_443.py` (accepted 30.11.2026, already public). The README's v4.8 lines and
+  release table still wait for the user's wording.
+## v4.9.2 (2026-12-16: fixes of the BCI 2027 report layer, before its run)
+
+An external review of release 4.9.1 (2026-12-16; each item checked by running the code on the synthetic
+project of the tests) found that the report and summary layer did not do everything plan sections 7-10 say: M1, M2
+(medium), L1-L3 (low). Nothing in `bci27.py`, the plan (c77712e92720), CONFIG BCI27 (8b6e1aadb433) or the 45 frozen
+rows changes, so every unit key and every lock field is the same as in 4.9.0 and 4.9.1. No unit of the study had been
+computed (4.9.1 was not run).
+
+- **M1, git line of `--report-only` (`main.py`, `run_bci27.git_text`, `load_git_record`):** the report-only run now
+  reports the git state the run recorded in `logs/bci27_git.json` (HEAD and "committed and pushed", or "NOT verified
+  (--bci27-skip-git-check)" with the reason) instead of a fixed text; the run and the report-only run use the same text.
+- **L1, C2 setting of `--report-only` (`main.py`, `run_bci27.write_run_record`, `load_run_record`):** every unit run
+  writes `logs/bci27_run.json` (whether it computed C2); `--report-only` checks completeness against that record, and
+  uses its own `--bci27-skip-c2` only when there is no record (a different flag is reported and ignored). Before, a
+  report-only run without the flag after a run without C2 stopped with exit 2 and overwrote the report as incomplete.
+- **L1, stale summaries (`analysis_bci27.remove_stale_tables`):** when the completeness gate fails, the summary tables
+  of an earlier complete state (BCI27_summary, BCI27_fallback and the other summary tables) are deleted and the report
+  names them; the rows table is kept. To get the summary without C2 after an incomplete C2 block: `--bci27
+  --bci27-skip-c2` (every other unit is reloaded).
+- **M2, realistic units rows (`analysis_bci27.realistic`):** the real unit set runs only in each model's natural
+  configuration (plan 4, 5, 7: FBCSP, TS-LDA, EEGNet with EA, TSMNet without), so its shift (`Real_CV_Shift_pp`) now
+  stands only in the row of that EA setting, with the new column `Real_EA`; the other row leaves it empty. Before, the
+  same shift stood beside the U2 value of both EA settings.
+- **L2, collapse shares of the real errors (`analysis_bci27.real_collapse`, table `BCI27_real_collapse`, report
+  section E):** per set x model (and, for XEnvHybridGraz ses-02, per group x1e6 / microvolt) the share of test-subject
+  rows with G1b and, for TSMNet, G2 in each state, and the difference in pp (in - out, kept - removed, raw -
+  corrected). Before, `collapse()` reported axes L and U only, although the real unit set is where the v4.7 TSMNet
+  collapse was found.
+- **L3a, thresholds (`analysis_bci27.fallback`):** every comparison of the fallback rule uses the value rounded to
+  1e-9 pp (as v4.6-v4.8 round subject values): a C1 mean of exactly 1 pp is not "< 1 pp", a loss of exactly 1 pp is
+  not "more than 1 pp", a collapse difference of exactly 2 pp is "at least 2 pp", also when floating-point error puts
+  the value just across (for example 100 x (0.03 - 0.01) = 1.9999999999999998).
+- **L3b, missing values (`analysis_bci27.collapse`):** a share is NaN when any row of its group has no finite P1_SD
+  (or, for TSMNet, clamp share), so the fallback rule says "not decided" instead of counting it as "no collapse". The
+  full run's completeness gate already refused such rows; this closes the path through `collapse()` alone.
+- **L3c, banner:** the unit line says "1 worker (the units train networks; --workers is not used)".
+- **Report note (section D):** with EA on, a factor applied to all trials of a subject cancels in that subject's own
+  alignment, so U1/U2 with EA on are about zero by construction (checked with the real networks on synthetic data:
+  mean 0.000 pp for every model, one TS-LDA subject 2.5 pp); the EA-off rows carry the unit-error effect.
+- **Robustness:** `realistic()` no longer fails when there are no axis L summary rows (not reachable in a complete run).
+- **Unchanged:** every frozen file and frozen check (core code 082256fdf884, config 6327a92b59e8; 45 BCI27 rows); the
+  unit-key inputs of this and every earlier study; the units, the lock, the completeness gate and the fallback rule's
+  definition. On the same complete synthetic rows, every table of 4.9.1 (effects, summary, collapse, seed stability,
+  C3 parts, real LOSO, real CV, realistic, fallback) is identical in 4.9.2 except the intended Real_EA column and the
+  empty off-natural shift. A report-layer edit after a run keeps the lock and every unit (checked: report-only and a
+  resume after editing these files, 143 of 143 units reloaded). Changed files: `main.py`, `run_bci27.py`,
+  `analysis_bci27.py`, `release.py`, `README.md`, this changelog, `tests/README.txt`, `test_bci27.py`,
+  `run_synthetic_bci27.py`, `test_release_442/443.py`, `test_v48_run.py`, `run_synthetic_v472.py`.
+- **Tests:** `test_bci27.py` gets `test_report_layer_492` (M2, L3a, L3b, L2, L1, M1; it fails in 8 places on 4.9.1 and
+  passes on 4.9.2); `run_synthetic_bci27.py` checks report-only after a run without C2 (C2 setting and git state from
+  the records), the real-errors collapse table, the natural-EA shift and the deletion of stale summary tables (it stops
+  at the first new check on 4.9.1). Run in the sandbox with Python 3.13.18 in two environments: the locked analysis
+  versions (numpy 2.3.5, pandas 2.3.3, scipy 1.16.3, scikit-learn 1.7.2, torch 2.14.0+cpu, mne 1.12.1) and a newer set
+  (numpy 2.5.3, pandas 3.0.5, torch 2.15.0+cpu); not on Windows.
+- **Not changed:** the README's v4.8 lines ("in progress") and release table, which wait for the user's wording.
+
+## v4.9.1 (2026-12-15: fixes of the BCI 2027 run checks and summaries, before its run)
+
+An external review of release 4.9.0 (2026-12-15; every item checked against the code) found that the run and summary
+layer did not do everything plan sections 8-10 say. Nothing in `bci27.py`, the plan (c77712e92720), CONFIG BCI27
+(8b6e1aadb433) or the 45 frozen rows changes, so every unit key and every lock field is the same as in 4.9.0: a
+results folder or lock of 4.9.0 is accepted by 4.9.1. No unit of the study had been computed.
+
+- **Completeness gate fails closed (plan 10):** `main.py --bci27` now stops with exit code 2 and computes no summary and
+  no fallback decision when the gate does not pass (before: the summaries and the decision were written with exit code
+  1). The smoke test still continues, as in v4.8.
+- **Completeness gate complete (`run_bci27.completeness`):** real errors (i) every target x in/out x model once; real
+  errors (ii) per set, state, replicate and model every subject of the state once, the same subjects in every replicate
+  and model, removed = kept without the pair members, corrected = raw; axis L seeds 2-3 every seed target x condition x
+  network once; axis L seed 1 checked by count (a duplicated row fails); no duplicated row overall; every P1_SD finite
+  and every TSMNet clamp share finite (a NaN no longer counts as "no collapse").
+- **Fallback rule (plan 9, `analysis_bci27.fallback`):** decided only on complete summaries (axis L C1 one row per model,
+  axis U U1/U2 16 rows, every mean finite and over all four datasets, every collapse difference finite); otherwise
+  "not decided (incomplete summaries: ...)". "No model loses more than 1 pp" is now Mean_pp >= -1 (a loss of exactly
+  1.00 pp was counted as a loss).
+- **Realistic effects (plan 8, `analysis_bci27.realistic`):** the units row now gives the direct effect of axis U (U2,
+  per EA setting) and U2 x 11/48, beside the real-errors shift.
+- **`run_bci27.pool_subjects`** reads the subject ids from the labels of the imported checkpoint (SHA-256 checked)
+  without the EEG array, so the lock check and `--report-only` no longer load and filter the four datasets first; same
+  subjects as `bci27.pool_data` (smoke limit, then exclusions; checked in the end-to-end test).
+- **Git gate:** `run_bci27` has its own copies of the read-only helpers `_git` and `_porcelain_path` (identical to
+  run48 of 4.8.2) instead of calling the unfrozen `run48.py`.
+- **Banner:** `--bci27` prints the plan hash of the study (it printed the v4.2 plan hash; the line below it was right).
+- **Tests:** `test_bci27.py` gets `test_fallback_edges` (exactly -1 pp, 15 of 16 axis U rows missing, a non-finite mean,
+  fewer datasets, a missing collapse row, collapse +2 pp, realistic units row; it fails in 6 places on 4.9.0 and passes
+  on 4.9.1); `run_synthetic_bci27.py` checks pool_subjects against pool_data, seven broken variants of a complete rows
+  table refused by the completeness gate, and that incomplete results stop with exit 2 and no summary.
+  `test_release_442/443`, `test_v48_run.py` and `run_synthetic_v472.py` accept 4.9.1.
+- **Not changed (review items):** the Windows profile paths in old CHANGELOG entries, `tests/test_release_443.py` and
+  `reference/*/provenance.json` (known and accepted on 2026-11-30, in the public history since 2026-12-02; D482-3).
+- **Unchanged:** every frozen file and frozen check (core code 082256fdf884, config 6327a92b59e8; 45 BCI27 rows); unit-key
+  inputs of this and every earlier study. Changed files: `main.py`, `run_bci27.py`, `analysis_bci27.py`, `release.py`,
+  `README.md`, this changelog, `test_bci27.py`, `run_synthetic_bci27.py`, `test_release_442/443.py`, `test_v48_run.py`,
+  `run_synthetic_v472.py`.
+
+## v4.9.0 (2026-12-14: the leakage and unit-error study for the BCI Meeting 2027, plan frozen, and its code)
+
+A separate descriptive study, independent of the calibration studies: how much a copy of the test subject's recording in
+the training data (axis L) and data stored in another amplitude unit (axis U) change zero-shot cross-subject decoding,
+injected into four clean datasets, plus the real errors of XEnvHybridGraz, Dreyer2023 and Liu2024 kept against removed
+or corrected. The plan was approved by the user on 2026-12-14 (draft 5, after four external reviews) and is frozen with
+this release before any result of the study. No earlier plan, frozen file, locked result or unit key changes.
+
+- **Plan** `docs/LEAKAGE_PLAN_BCI27.md` (hash c77712e92720) with `CONFIG BCI27` in `code/bci27_settings.py` (hash 8b6e1aadb433).
+  Frozen check: 45 rows = the 42 v4.8 rows + the plan + CONFIG BCI27 + `build48.py` as released in 4.8.2.
+- **Import** (`main.py --bci27-import FOLDER`, repeatable; `run_bci27.import_inputs`): the five session-1 checkpoints
+  (SHA-256 of the v4.8 import record), `v47_manifest.json` (hash ea63b24a9763) and the XEnvHybridGraz 4.7.1 files of
+  ses-01 and ses-02 (48 each),
+  each checked against its SHA-256 before it is placed; the record `data/bci27/bci27_import.json` is written only when
+  complete; the source folders are only read.
+- **Computation** (`code/bci27.py`): loaders (SHA-256 checked; v4.8 exclusions; XEnvHybridGraz R1 in memory with
+  `build472.r1_factor`/`rescale`); `derive_cache` (the band covariances of the clean data reused for copies and times
+  c^2 for factors, then the EA / multi-band / log-Euclidean part line for line as
+  `evaluation.prepare_global_covariance_cache`); training with the frozen functions (`fit_classical_model`,
+  `fit_deep_model(use_dann=False, tune=False)`, `partb.fit_tsmnet`); zero-shot prediction of each test subject on its own
+  with all its trials and no label; the units of axis L (221 LOSO targets x C0/C1/C3, 20 targets with two more network
+  seeds, C2 last), axis U (4 datasets x 3 replicates x 5 folds; C0/U1/U2 for every model, U3 and reverse for FBCSP and
+  TS-LDA; EA on and off) and real errors (10 LOSO targets; 5-fold x 3 replicates in two states): 672 units, 451 without
+  C2.
+- **Run** (`code/run_bci27.py`, `main.py --bci27 [--smoke] [--report-only] [--bci27-skip-c2] [--bci27-skip-git-check]`):
+  frozen check, inputs, git gate (plan and code committed and pushed; read-only git), lock
+  `results_bci2027/logs/bci27_lock.json` (plan, settings, inputs, frozen rows, every unit key), units in the order of plan
+  10 with resume (`stages.run_unit`; the network weight cache reuses finished networks of an interrupted unit),
+  completeness gate. Outputs in `results_bci2027/`, caches in `data/cache_bci2027/`; results_v48/ and data/cache_v48/
+  are not touched.
+- **Summaries and report** (`code/analysis_bci27.py`): paired effects against C0, equal-weight mean of the dataset means
+  with its conditional 95% CI (`stats.weighted_dataset_mean`) and HKSJ (`analysis46.re_meta`), collapse shares (G1b,
+  G2) against C0, seed stability, C3 parts, real errors, realistic effects, the fallback rule of plan 9;
+  `results_bci2027/reports/BCI27_REPORT.md`.
+- **Tests** (stand-in networks `tests/fake_dann`/`fake_partb` and the stand-in MNE filter `tests/fake_mne47`; the smoke
+  part of the end-to-end test ran with real torch 2.15.0 in the sandbox, not on Windows): `tests/test_bci27.py` (frozen
+  values; derive_cache identical to the frozen function for clean data and copies, within float32 rounding for factors;
+  conditions, seeds, unit list; test labels do not change predictions; summaries and fallback);
+  `tests/run_synthetic_bci27.py` (import fail-closed and read-only, git gate, full run, resume, C2 added later, lock,
+  report-only, smoke). `tests/test_frozen.py` gets `test_frozen_bci27`, and its v4.8 rule "no earlier module imports a
+  v4.8 module" now exempts the four 4.9.0 modules (they import `build48`/`run48` helpers; the rule concerns the modules
+  before v4.8); the same exemption is added to the matching rules of `test_v472_analysis.py` (build472) and
+  `test_v48_run.py` (build48, run48). `test_release_442/443`, `test_v48_run.py` and `run_synthetic_v472.py` accept 4.9.0.
+  At release: 32 of 32 test files pass from a fresh unpack of the zip (Python 3.13.18; real torch 2.15.0 and MNE 1.12.1
+  in the sandbox, not Windows); `test_py311_syntax` passes with Python 3.11.18 and 3.13.18.
+- **Unchanged:** every frozen file and frozen check (core code 082256fdf884, config 6327a92b59e8; v4.8: 42 rows); unit-key
+  inputs of every earlier study. Changed files: `main.py` (four options, two run functions, docstring), `release.py`,
+  `README.md`, this changelog, `tests/README.txt`, the six tests named above. New: the plan, the four modules, two tests.
+
 ## v4.8.2 (2026-12-12: the v4.8 code brought in line with the frozen plan, before the run)
 
 An external review of release 4.8.1 (2026-12-12; every item checked against the code) found places where the code or

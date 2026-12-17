@@ -11,6 +11,28 @@ own fake MNE/MOABB modules):
   python tests/test_py311_syntax.py       4.7.1: every .py file compiles with the running Python, without a warning;
                                            run it also in eeg_data (Python 3.11); under 3.12+ a token scan flags f-strings
                                            that Python 3.11 rejects
+  python tests/test_bci27.py              4.9.0, the leakage and unit-error study (docs/LEAKAGE_PLAN_BCI27.md): plan,
+                                           CONFIG BCI27 and build48.py as frozen (45 rows); derive_cache identical to
+                                           evaluation.prepare_global_covariance_cache for clean data and added copies (EA
+                                           on and off), within float32 rounding for factors; C3/C2/U conditions, seeds,
+                                           seed targets; 672 units in the plan's order (451 without C2); test labels do not
+                                           change predictions; paired effects, collapse shares and the fallback rule;
+                                           4.9.2: real shift beside the natural EA setting, real-errors collapse shares,
+                                           thresholds on values rounded to 1e-9 pp, NaN collapse shares, stale tables
+                                           removed, git line and C2 setting from their records;
+                                           4.9.3: zero-shot with EA on and off, isolation of two test subjects in one
+                                           fold, later runs in the git line, NaN clamp share (S3); end to end in a
+                                           locked folder: stops change no file and write the stop report (M1), git
+                                           states of later runs and of --report-only (M2), strict completeness (D1),
+                                           --bci27-skip-c2 against the run record (S1), C2 interrupted (S2)
+  python tests/run_synthetic_bci27.py [--keep]
+                                           4.9.0 end to end on synthetic v4.8 / v4.7 folders: import fail closed and read
+                                           only; git gate; full run with stand-in networks; completeness gate; resume
+                                           (every unit reloaded, same rows); C2 added later; lock refuses changed settings;
+                                           report-only; smoke run with the real networks when torch is installed;
+                                           4.9.2: report-only after a run without C2 (C2 setting and git state from the
+                                           records), real-errors collapse table, stale summary tables deleted on a failed
+                                           gate
   python tests/test_v48_run.py            4.8.1, the descriptive v4.8 analysis (docs/DESCRIPTIVE_PLAN_V48.md): plan and
                                            CONFIG V48 as frozen (42 frozen rows); the lists of CONFIG V48 agree with each
                                            other; no old module imports a v4.8 module; 72 units, Stage R first; the

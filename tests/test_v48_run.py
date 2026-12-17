@@ -46,8 +46,8 @@ def test_settings():
     assert ok and not bad and len(rows) == len(r472) + 2 + 6 == 34 + 8, (len(rows), bad)
     assert v8.FROZEN_PLAN_HASH == v8.plan_hash() and v8.FROZEN_V48_SETTINGS_HASH == v8.v48_settings_hash()
     assert v8.settings_hash() == "e22f0b2a3306" == V["inventory"]["settings_hash"], v8.settings_hash()
-    # CONFIG V48 was frozen with release 4.8.1 and keeps its version; 4.8.2 changes no frozen value
-    assert V["version"] == "4.8.1" and config.CODE_RELEASE in ("4.8.1", "4.8.2"), config.CODE_RELEASE
+    # CONFIG V48 was frozen with release 4.8.1 and keeps its version; 4.8.2 and 4.9.x change no frozen value
+    assert V["version"] == "4.8.1" and config.CODE_RELEASE in ("4.8.1", "4.8.2", "4.9.0", "4.9.1", "4.9.2", "4.9.3"), config.CODE_RELEASE
     analysed = v8.analysed_datasets()
     units = v8.unit_datasets()
     kinds = list(V["cold"]) + list(V["two_session"]) + list(V["v47"])
@@ -69,9 +69,10 @@ def test_settings():
     assert all(e[0] in units for e in V["expected"]["excluded"] + V["expected"]["r6_flags"])
     assert all(len(s) == 64 for s in [V["inventory"]["files_table_sha256"]] + [t["sha256"] for t in V["locked_tables"].values()])
     assert [list(x) for x in V["reproduction"]["stage_r"]] == [["Pan2025", None, 1], ["XEnvGraz", "ses-01", 1]]
-    # no module of an earlier release imports a v4.8 module
+    # no module of an earlier release imports a v4.8 module (4.9.0: the leakage-study modules of a later release may)
     new = ("v48_settings", "build48", "preflight48", "unit48", "run48", "analysis48", "report48", "inventory48")
-    mine = tuple(f"{m}.py" for m in new) + ("main.py",)
+    later = ("bci27_settings.py", "bci27.py", "run_bci27.py", "analysis_bci27.py")
+    mine = tuple(f"{m}.py" for m in new) + ("main.py",) + later
     for f in os.listdir(os.path.join(ROOT, "code")):
         if f.endswith(".py") and f not in mine:
             src = open(os.path.join(ROOT, "code", f), encoding="utf-8").read()
